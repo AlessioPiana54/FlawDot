@@ -1,12 +1,16 @@
 packages:
   - "packages/*"
-# Supply-chain settings (Semgrep p/default checks them). Release age is 1 day, not the 7 days (10080) Semgrep suggests:
-# the pinned Vite 8.3 / rolldown / oxlint-tsgolint releases are younger than 7 days and `pnpm install` would fail. Semgrep
-# reports this as MEDIUM (non-blocking). Raise it once they age out. Also: no exotic sources, no trust downgrades.
-minimumReleaseAge: 1440
+# Supply-chain settings (Semgrep p/default checks them): releases must be 7 days old (10080 minutes), no exotic
+# sources, no trust downgrades.
+minimumReleaseAge: 10080
 blockExoticSubdeps: true
 trustPolicy: no-downgrade
+# cross-spawn 7.0.6 has GHSA-ghv9-86vm-4v8m (CRITICAL); 7.1.0 fixes it and is younger than 7 days (published 2026-11-28),
+# so 7.1.2 is excluded from the age check until 2026-12-06 and forced for the whole tree. Remove both then.
+overrides:
+  cross-spawn: 7.1.2
 minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2
   - "@oxlint/binding-android-arm-eabi@1.94.0"
   - "@oxlint/binding-android-arm64@1.94.0"
   - "@oxlint/binding-darwin-arm64@1.94.0"
