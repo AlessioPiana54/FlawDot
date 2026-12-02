@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { sampleTiledCapture } from "@flawdot/test-support";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { uiVisualAnalyzer } from "../src/ui-visual.js";
+import { aiAnalyzers } from "../src/analyzers.js";
 
 // N1 of docs/CONSTRAINTS.md, and the rule of the SPEC: an analyzer never asks the AI, a fulfiller does. The words
 // below are put together from pieces so that this file does not hold them (scripts/floor-guard.mjs flags the host).
@@ -30,8 +30,10 @@ describe("N1: an AI analyzer never reaches the network", () => {
   it("builds its requests and merges the tiles without a call to fetch", () => {
     const capture = sampleTiledCapture();
 
-    uiVisualAnalyzer.buildRequests(capture, "en");
-    uiVisualAnalyzer.mergeTileDrafts([[], []]);
+    for (const analyzer of aiAnalyzers) {
+      analyzer.buildRequests(capture, "en");
+      analyzer.mergeTileDrafts([[], []]);
+    }
 
     expect(fetches).not.toHaveBeenCalled();
   });

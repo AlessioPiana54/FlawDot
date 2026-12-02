@@ -10,13 +10,14 @@ only (A1).
 
 ## What is in it
 
-| Export                        | What it does                                                                                                                      |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `uiVisualAnalyzer`            | The analyzer of layout, type, color and images (category `ui`). Task 20 adds `ux-usability` and `conversion` the same way.        |
-| `createAiAnalyzer(pack)`      | The factory: an analyzer is its pack and nothing else (`kind`, `id`, `category`, `ruleKeys`, `buildRequests`, `mergeTileDrafts`). |
-| `packById(id)`                | The pack of an analyzer. Throws `INTERNAL` if there is none.                                                                      |
-| `promptVersion(pack)`         | `ui-visual@1`: the id and the version of the pack. It goes in every request and in the key of every saved answer.                 |
-| `renderInstructions(pack, l)` | The text of the pack with the limits of `core-model` filled in, and one last line with the language of the report.                |
+| Export                                                          | What it does                                                                                                                               |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `uiVisualAnalyzer`, `uxUsabilityAnalyzer`, `conversionAnalyzer` | The three analyzers: the look of the page (category `ui`), the use of it (`ux`) and whether it leads a visitor to its goal (`conversion`). |
+| `aiAnalyzers`                                                   | The three, in the order of the report: the look, the use, the goal. The kernel runs them in this order.                                    |
+| `createAiAnalyzer(pack)`                                        | The factory: an analyzer is its pack and nothing else (`kind`, `id`, `category`, `ruleKeys`, `buildRequests`, `mergeTileDrafts`).          |
+| `packById(id)`                                                  | The pack of an analyzer. Throws `INTERNAL` if there is none.                                                                               |
+| `promptVersion(pack)`                                           | `ui-visual@1`: the id and the version of the pack. It goes in every request and in the key of every saved answer.                          |
+| `renderInstructions(pack, l)`                                   | The text of the pack with the limits of `core-model` filled in, and one last line with the language of the report.                         |
 
 What a request holds: the instructions (the text of the pack, nothing from the page), the image of the tile, the
 elements of the tile as `mark`, `tag`, `role`, `name` and `box` (never the selector), the page URL, and the schema of the
@@ -39,7 +40,7 @@ pnpm prettier --write packages/analyzer-ai/src/pack.generated.ts
 ```
 
 Three tests keep the files honest: `pack-sync` (the generated file is the one of the text), `pack-version` (the text and
-the schema of the answer do not change under the same `version`) and the list of rules in `ui-visual.test.ts`.
+the schema of the answer do not change under the same `version`) and the closed lists of rules of the three analyzers in `analyzers.test.ts`.
 
 **The rules of the closed list and the `version`:**
 
@@ -56,6 +57,10 @@ the schema of the answer do not change under the same `version`) and the list of
 - **The accessibility rules are not repeated.** The pack tells the AI what axe already checks, by name. That list is
   written by hand: this package may not import `analyzer-rules`. When the rules of axe change, check the section _Do not
   report_.
+- **Three areas that do not overlap.** The _Do not report_ section of each pack names the analyzer that covers the rest, so
+  that one defect is not counted twice: the look is `ui-visual`, the use is `ux-usability`, the goal is `conversion`. A
+  sign-up or checkout form belongs to `conversion`, any other form to `ux-usability`. The rule keys are different in every
+  pack, and a test checks it.
 - **Two tiles, one problem.** `mergeTileDrafts` keeps one draft for the same element and the same rule, the one with the
   most confidence, because the fingerprint does not tell them apart. Two different problems of the whole page with the
   same rule key become one too.

@@ -108,7 +108,9 @@ function readRuleKeys(text: string): ParsedRule[] {
         `Rule keys: key "${key}" must be lowercase words joined by hyphens, at most ${String(KEY_MAX)} long`,
       );
     }
-    if (key.startsWith("other")) fail(`Rule keys: key "${key}" must not start with "other"`);
+    if (key === "other" || key.startsWith("other-")) {
+      fail(`Rule keys: key "${key}" must not be "other" or start with "other-"`);
+    }
     if (seen.has(key)) fail(`Rule keys: key "${key}" is listed twice`);
     seen.add(key);
     const en = parts[1]?.trim() ?? "";

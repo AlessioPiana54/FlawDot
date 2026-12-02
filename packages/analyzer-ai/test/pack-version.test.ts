@@ -8,9 +8,19 @@ import { GENERATED_PACKS } from "../src/pack.generated.js";
 // tell a typo from a change of meaning, so it only asks that a change is a decision: raise `version` in the pack
 // (or say in the commit why not) and then write the new hashes here.
 const RELEASED: Record<string, { version: string; sourceSha256: string; schemaSha256: string }> = {
+  conversion: {
+    version: "1",
+    sourceSha256: "7a8402e14bb10f7cbd3848024a7caeecdc72f8ebfd3cc36fcb74eac130d37d37",
+    schemaSha256: "c5d85ad32e4f8693ffb112c3ce743b5798f4b14453f732529a76d9489dafe100",
+  },
   "ui-visual": {
     version: "1",
-    sourceSha256: "5d9df281082393809943cb948a853473deb6ea9da79bc279988941770321f4eb",
+    sourceSha256: "6268ba7ea941587a656a3c9a7bb367ebc8fb32998d52a9beed0055e91b391ddf",
+    schemaSha256: "c5d85ad32e4f8693ffb112c3ce743b5798f4b14453f732529a76d9489dafe100",
+  },
+  "ux-usability": {
+    version: "1",
+    sourceSha256: "c00650034b98be2d39bc93e5c3cb482de5eaf1dfe8f080852e6ce9d1f815b1b6",
     schemaSha256: "c5d85ad32e4f8693ffb112c3ce743b5798f4b14453f732529a76d9489dafe100",
   },
 };

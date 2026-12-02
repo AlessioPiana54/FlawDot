@@ -153,6 +153,14 @@ describe("parsePackMarkdown", () => {
     expect(() => parsePackMarkdown(source)).toThrow("before the first section");
   });
 
+  it("accepts a key that only begins with the letters other, such as otherwise-stated", () => {
+    const source = pack({ bodies: { "Rule keys": "- `otherwise-stated` | A | B | c" } });
+
+    expect(parsePackMarkdown(source).ruleKeys.map((rule) => rule.key)).toEqual([
+      "otherwise-stated",
+    ]);
+  });
+
   it("refuses a file with no front matter", () => {
     expect(() => parsePackMarkdown("## Role and task\nHi")).toThrow("front matter");
   });

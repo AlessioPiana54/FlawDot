@@ -1,33 +1,11 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { createFakeProvider, createProviderFulfiller, writeFixture } from "@flawdot/ai-provider";
-import {
-  findingDraftSchema,
-  parseAiResponse,
-  toDrafts,
-  type FindingDraft,
-} from "@flawdot/core-model";
+import { findingDraftSchema } from "@flawdot/core-model";
 import { sampleTiledCapture } from "@flawdot/test-support";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { uiVisualAnalyzer } from "../src/ui-visual.js";
+import { describe, expect, it } from "vitest";
+import { uiVisualAnalyzer } from "../src/analyzers.js";
+import { finding, runAnalyzer } from "./support/run-analyzer.js";
 
-// The whole way of one page without Chromium and without a key: the requests of the analyzer, a provider that answers
-// from files written for exactly those requests, the shared `toDrafts`, and the merge of the tiles.
-
-const finding = (overrides: Record<string, unknown>): Record<string, unknown> => ({
-  mark: 1,
-  severity: "medium",
-  ruleKey: "weak-visual-hierarchy",
-  title: "A title",
-  explanation: "Why it matters.",
-  fix: "How to fix it.",
-  evidence: null,
-  principle: { code: null, label: "Visual hierarchy" },
-  confidence: 0.7,
-  ...overrides,
-});
-
+// An analyzer, a fake provider and the merge, together. The three analyzers are the same code with another pack, so the
+// way is tried with one of them; what is different between them is in `analyzers.test.ts`.
 const ANSWERS: Record<number, unknown[]> = {
   0: [
     finding({ mark: 2, ruleKey: " Weak-Visual-Hierarchy ", confidence: 0.6, title: "first sight" }),
@@ -42,37 +20,7 @@ const ANSWERS: Record<number, unknown[]> = {
 };
 
 describe("an analyzer, a fake provider and the merge, together", () => {
-  let dir = "";
-  beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), "flawdot-analyzer-ai-"));
-  });
-  afterEach(async () => {
-    await rm(dir, { recursive: true, force: true });
-  });
-
-  async function drafts(capture = sampleTiledCapture()): Promise<FindingDraft[]> {
-    const requests = uiVisualAnalyzer.buildRequests(capture, "en");
-    for (const request of requests) {
-      const response = parseAiResponse({ findings: ANSWERS[request.tile] ?? [] });
-      await writeFixture(dir, request, { kind: "answer", response, model: "claude-code" });
-    }
-    const fulfiller = createProviderFulfiller(createFakeProvider({ fixturesDir: dir }), {
-      tier: "accurate",
-    });
-    const perTile: FindingDraft[][] = [];
-    for (const request of requests) {
-      const answer = await fulfiller.fulfill(request, new AbortController().signal);
-      if (answer === "not_analyzed") throw new Error("the fake provider did not answer");
-      perTile.push(
-        toDrafts(answer.response, capture, {
-          model: answer.model,
-          category: uiVisualAnalyzer.category,
-          allowedRuleKeys: uiVisualAnalyzer.ruleKeys,
-        }).drafts,
-      );
-    }
-    return uiVisualAnalyzer.mergeTileDrafts(perTile);
-  }
+  const drafts = () => runAnalyzer(uiVisualAnalyzer, sampleTiledCapture(), ANSWERS);
 
   it("asks one question for each tile, and the provider has an answer written for each of them", async () => {
     expect(uiVisualAnalyzer.buildRequests(sampleTiledCapture(), "en")).toHaveLength(2);
@@ -81,8 +29,7 @@ describe("an analyzer, a fake provider and the merge, together", () => {
 
   it("keeps the problems on elements that exist with enough confidence, and drops the rest", async () => {
     const result = await drafts();
-    const capture = sampleTiledCapture();
-    const marks = new Set(capture.elements.map((element) => Number(element.mark)));
+    const marks = new Set(sampleTiledCapture().elements.map((element) => Number(element.mark)));
 
     for (const one of result) {
       expect(findingDraftSchema.safeParse(one).success).toBe(true);
