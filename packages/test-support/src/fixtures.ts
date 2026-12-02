@@ -1,5 +1,6 @@
 import {
   DEFAULT_VIEWPORTS,
+  captureSchema,
   findingIdSchema,
   findingSchema,
   markIdSchema,
@@ -9,6 +10,7 @@ import {
   runSchema,
   type AiAnalysisRequest,
   type AiAnalysisResponse,
+  type Capture,
   type Clock,
   type Finding,
   type FindingId,
@@ -116,6 +118,88 @@ export function sampleAiResponse(): AiAnalysisResponse {
         confidence: 0.8,
       },
     ],
+  });
+}
+
+const selectorOf = (mark: number): string => `#e${String(mark)}`;
+
+/**
+ * A valid capture of `https://example.com/` on a desktop screen (1440 x 900, ratio 1) with three elements in it, a
+ * different selector each, and no tiles. Every field can be replaced; the result is checked by `captureSchema`.
+ */
+export function sampleCapture(overrides: Partial<Capture> = {}): Capture {
+  return captureSchema.parse({
+    runId: runId(1),
+    page: { url: "https://example.com/", templateKey: "/", templateSize: 1 },
+    viewport: DEFAULT_VIEWPORTS.desktop,
+    screenshot: { path: "runs/run-1/desktop.png", width: 1440, height: 900 },
+    marked: { path: "runs/run-1/desktop.marked.png" },
+    elements: [
+      {
+        mark: 1,
+        selector: selectorOf(1),
+        box: { x: 10, y: 20, width: 100, height: 40 },
+        tag: "button",
+        role: "button",
+        name: "Buy now",
+      },
+      {
+        mark: 2,
+        selector: selectorOf(2),
+        box: { x: 10, y: 100, width: 600, height: 60 },
+        tag: "h1",
+        role: "heading",
+        name: "Welcome",
+      },
+      {
+        mark: 3,
+        selector: selectorOf(3),
+        box: { x: 10, y: 860, width: 80, height: 20 },
+        tag: "a",
+        role: "link",
+        name: "Terms",
+      },
+    ],
+    title: "A page",
+    capturedAt: "2026-01-01T00:00:00.000Z",
+    ...overrides,
+  });
+}
+
+/**
+ * `sampleCapture()` for a page 1620 px tall, cut into two tiles as the capture does: 0 to 900 and 810 to 1620, so
+ * they overlap by 90 px. The element 1 is only in the first tile, the element 3 (moved to y 1400) only in the second,
+ * and the element 2 (moved to y 850) in both, with the same mark.
+ */
+export function sampleTiledCapture(overrides: Partial<Capture> = {}): Capture {
+  const base = sampleCapture();
+  const [one, two, three] = base.elements;
+  if (one === undefined || two === undefined || three === undefined) {
+    throw new Error("sampleCapture() has three elements");
+  }
+  return captureSchema.parse({
+    ...base,
+    screenshot: { path: "runs/run-1/desktop.png", width: 1440, height: 1620 },
+    tiles: [
+      {
+        index: 0,
+        top: 0,
+        height: 900,
+        image: { path: "runs/run-1/desktop-tile-0.png", width: 1440, height: 900 },
+      },
+      {
+        index: 1,
+        top: 810,
+        height: 810,
+        image: { path: "runs/run-1/desktop-tile-1.png", width: 1440, height: 810 },
+      },
+    ],
+    elements: [
+      one,
+      { ...two, box: { ...two.box, y: 850, height: 30 } },
+      { ...three, box: { ...three.box, y: 1400 } },
+    ],
+    ...overrides,
   });
 }
 

@@ -1,4 +1,4 @@
-import { FlawDotError, findingSchema, runSchema } from "@flawdot/core-model";
+import { FlawDotError, elementsInTile, findingSchema, runSchema } from "@flawdot/core-model";
 import { describe, expect, it } from "vitest";
 import {
   ManualClock,
@@ -6,6 +6,8 @@ import {
   makeFinding,
   makeRun,
   rejectionOf,
+  sampleCapture,
+  sampleTiledCapture,
   throwOf,
   ulid,
   useFixture,
@@ -115,5 +117,39 @@ describe("useFixture while the file is being loaded", () => {
 
   it("refuses to be read", () => {
     expect(message).toContain("only available inside a test");
+  });
+});
+
+describe("sampleCapture", () => {
+  it("is one screen tall, has three elements with different selectors and no tiles", () => {
+    const capture = sampleCapture();
+
+    expect(capture.tiles).toBeUndefined();
+    expect(capture.screenshot.height).toBe(900);
+    expect(capture.elements.map((element) => Number(element.mark))).toEqual([1, 2, 3]);
+    expect(new Set(capture.elements.map((element) => element.selector)).size).toBe(3);
+  });
+
+  it("lets a field be replaced and still checks the whole capture", () => {
+    expect(sampleCapture({ title: "Other" }).title).toBe("Other");
+    expect(() => sampleCapture({ elements: [] })).not.toThrow();
+  });
+});
+
+describe("sampleTiledCapture", () => {
+  it("has two tiles that overlap by 90 px, and the element 2 sits in the overlap", () => {
+    const capture = sampleTiledCapture();
+    const tiles = capture.tiles ?? [];
+    const marksIn = (index: number): number[] =>
+      elementsInTile(capture.elements, tiles[index] ?? { top: 0, height: 1 }).map((element) =>
+        Number(element.mark),
+      );
+
+    expect(tiles.map((tile) => [tile.top, tile.height])).toEqual([
+      [0, 900],
+      [810, 810],
+    ]);
+    expect(marksIn(0)).toEqual([1, 2]);
+    expect(marksIn(1)).toEqual([2, 3]);
   });
 });

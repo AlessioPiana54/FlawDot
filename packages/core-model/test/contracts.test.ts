@@ -129,7 +129,9 @@ describe("an analyzer is either a rule analyzer or an AI analyzer", () => {
     kind: "ai",
     id: "conversion",
     category: "conversion",
+    ruleKeys: new Set(["weak-cta"]),
     buildRequests: () => [request],
+    mergeTileDrafts: () => [],
   } satisfies AnalyzerPlugin;
 
   // The switch has no default: if a third kind is added to the union, this stops compiling.

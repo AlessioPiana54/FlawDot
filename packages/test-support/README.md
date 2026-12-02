@@ -1,7 +1,7 @@
 # @flawdot/test-support
 
 What every adapter of a port must pass, written once. It holds the **contract suites** and a few helpers for tests. It is a
-private workspace package, and **only tests import it** (it is a dev dependency, and the `src` of `storage`, `kernel` and `ai-provider` is
+private workspace package, and **only tests import it** (it is a dev dependency, and the `src` of `storage`, `kernel`, `ai-provider` and `analyzer-ai` is
 forbidden from importing it by `.oxlintrc.json`). It depends on `@flawdot/core-model` and on `vitest`, which it takes from the root so that
 the suites register in the same Vitest as the tests that call them.
 

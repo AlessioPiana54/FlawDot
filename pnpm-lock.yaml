@@ -210,6 +210,22 @@ importers:
         specifier: 24.19.2
         version: 24.19.2
 
+  packages/analyzer-ai:
+    dependencies:
+      '@flawdot/core-model':
+        specifier: workspace:*
+        version: link:../core-model
+    devDependencies:
+      '@flawdot/ai-provider':
+        specifier: workspace:*
+        version: link:../ai-provider
+      '@flawdot/test-support':
+        specifier: workspace:*
+        version: link:../test-support
+      '@types/node':
+        specifier: 24.19.2
+        version: 24.19.2
+
   packages/analyzer-rules:
     dependencies:
       '@axe-core/playwright':

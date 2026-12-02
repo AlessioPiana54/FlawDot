@@ -123,10 +123,22 @@ export interface AiAnalyzer {
   kind: "ai";
   id: AiAnalyzerId;
   category: Category;
+  /**
+   * The rule keys the analyzer asks the AI to use, in lowercase and without the `other:` prefix. The kernel hands them
+   * to `toDrafts` as `allowedRuleKeys`; a key outside this set becomes `other:<slug>`.
+   */
+  readonly ruleKeys: ReadonlySet<string>;
   /** One request per tile of the page. */
   buildRequests(capture: Capture, language: ReportLanguage): AiAnalysisRequest[];
+  /**
+   * Joins the drafts of the tiles of one page into one list, in tile order: the same element and the same rule seen
+   * in two overlapping tiles is one problem, so only the draft with the highest confidence stays (the earlier tile on
+   * a tie). The kernel calls it with the drafts that `toDrafts` returned for each tile, before numbering. It lives on
+   * the analyzer because the kernel may not import a plugin package (A1).
+   */
+  mergeTileDrafts(perTile: readonly (readonly FindingDraft[])[]): FindingDraft[];
   // There is no method for reading the answers: the shared `toDrafts` does it for every analyzer, and the kernel
-  // calls it with the `category` and the rule keys that the analyzer states (`category` above, its rule list).
+  // calls it with the `category` and the `ruleKeys` that the analyzer states.
 }
 
 export type AnalyzerPlugin = RuleAnalyzer | AiAnalyzer;

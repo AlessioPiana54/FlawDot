@@ -64,10 +64,12 @@ describe("createFlawDot", () => {
       kind: "ai",
       id: "ui-visual",
       category: "ui",
+      ruleKeys: new Set(),
       buildRequests: () => {
         asked += 1;
         return [];
       },
+      mergeTileDrafts: () => [],
     };
     const { kernel, storage } = makeKernel({ extraAnalyzers: [aiAnalyzer] });
 
