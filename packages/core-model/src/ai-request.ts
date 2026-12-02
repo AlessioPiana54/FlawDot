@@ -24,6 +24,13 @@ export type AiAnalyzerId = "ui-visual" | "ux-usability" | "conversion";
 /** Who wrote an answer: one of the two Claude models of the web app, or Claude Code in MCP mode. */
 export type AiModel = "claude-sonnet-5-5" | "claude-haiku-5-5" | "claude-code";
 
+/** What a report and a result call a model: the one name for the PDF, the text for Claude Code and the screen. */
+export const AI_MODEL_LABEL: Readonly<Record<AiModel, string>> = {
+  "claude-sonnet-5-5": "Claude Sonnet 5.5",
+  "claude-haiku-5-5": "Claude Haiku 5.5",
+  "claude-code": "Claude Code (subscription)",
+};
+
 /** The question for one tile of a page. Everything a fulfiller needs travels in it, whatever answers it. */
 export interface AiAnalysisRequest {
   /** Identifies this request, so that an answer from Claude Code can be matched to it. */

@@ -21,6 +21,7 @@
     "sharp": "0.35.5"
   },
   "devDependencies": {
+    "@flawdot/analyzer-ai": "workspace:*",
     "@flawdot/analyzer-rules": "workspace:*",
     "@flawdot/annotation": "workspace:*",
     "@flawdot/capture": "workspace:*",

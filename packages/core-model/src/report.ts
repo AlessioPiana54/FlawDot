@@ -5,11 +5,12 @@ import {
   httpUrlSchema,
   reportLanguageSchema,
   runStatusSchema,
+  severitySchema,
   viewportNameSchema,
 } from "./domain.js";
 import { flawDotErrorShapeSchema } from "./errors.js";
 import { findingSchema } from "./finding.js";
-import { projectIdSchema, runIdSchema } from "./ids.js";
+import { findingIdSchema, projectIdSchema, runIdSchema } from "./ids.js";
 import { bandSchema, categoryWeightsSchema } from "./scoring.js";
 
 // What a report is made of. It is built from what is saved (the findings, the "ignore" states, the outcome of each
@@ -22,6 +23,39 @@ const score = z.int().min(0).max(100).nullable(); // null is "—": that categor
 /** A finding is not extended with a field: its schema has a rule of its own, so the pair is kept apart. */
 export const reportFindingSchema = z.object({ finding: findingSchema, ignored: z.boolean() });
 export type ReportFinding = z.infer<typeof reportFindingSchema>;
+
+/**
+ * The findings of one rule on one page, as one entry: "Image has no text alternative, 33 elements, circles 3-8 and
+ * 10". It is built once, in the kernel, so the screen, the PDF and the text for Claude Code say the same thing. The
+ * ignored findings are not in it. The members are in `findingIds`, in the order of their circle numbers.
+ */
+export const ruleGroupSchema = z.object({
+  ruleKey: z.string().min(1),
+  category: categorySchema,
+  /** The most serious of the members. */
+  severity: severitySchema,
+  source: z.enum(["rule", "ai"]),
+  title: z.string().min(1),
+  /** How many elements it is about: the count of the rule (axe counts the ones beyond the circles), or the members. */
+  elements: z.int().positive(),
+  /** The circle numbers of the members that have one, rising. */
+  numbers: z.array(z.int().positive()),
+  /** Whether a member is a problem of the whole page, with no circle. */
+  onPage: z.boolean(),
+  findingIds: z.array(findingIdSchema).min(1),
+});
+export type RuleGroup = z.infer<typeof ruleGroupSchema>;
+
+/**
+ * The suggestions of the AI of one category: the first ones are shown and the rest is behind "Show N more". They are
+ * all numbered and all count in the score; this only says which are folded. The ones of a rule are never folded.
+ */
+export const suggestionListSchema = z.object({
+  category: categorySchema,
+  shown: z.array(findingIdSchema),
+  more: z.array(findingIdSchema),
+});
+export type SuggestionList = z.infer<typeof suggestionListSchema>;
 
 /** One page at one viewport. `not_run`: the run was cancelled before it got there. */
 export const reportPageSchema = z.object({
@@ -40,6 +74,10 @@ export const reportPageSchema = z.object({
   band: bandSchema.nullable(),
   /** In the order of the circle numbers, the ones with no number last. Ignored ones are here, marked. */
   findings: z.array(reportFindingSchema),
+  /** The same findings by rule, for a page that is done. */
+  groups: z.array(ruleGroupSchema).optional(),
+  /** The suggestions of the AI by category, with the ones behind "Show N more", for a page that is done. */
+  suggestions: z.array(suggestionListSchema).optional(),
 });
 export type ReportPage = z.infer<typeof reportPageSchema>;
 
@@ -63,6 +101,8 @@ export const reportDataSchema = z.object({
     analyzedCategories: z.array(categorySchema),
     needsReview: count,
     models: z.array(z.string()),
+    /** The prompt version of each AI analyzer that asked, by analyzer id. */
+    promptVersions: z.record(z.string().min(1), z.string().min(1)).optional(),
     formula: z.object({
       scoreK: z.number(),
       penalty: z.object({ critical: z.number(), medium: z.number(), low: z.number() }),

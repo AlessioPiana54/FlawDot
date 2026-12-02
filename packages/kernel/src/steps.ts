@@ -3,23 +3,48 @@ import {
   numberFindings,
   originOf,
   toFinding,
+  type AiAnalyzer,
   type Annotator,
   type Capture,
+  type Finding,
+  type FindingDraft,
   type FindingRepository,
   type IdGenerator,
   type InputPlugin,
   type LivePage,
   type RuleAnalyzer,
 } from "@flawdot/core-model";
+import { analyzeWithAi } from "./ai-analysis.js";
+import { dedupeAiAgainstRules } from "./dedupe.js";
 import { toErrorShape } from "./errors.js";
-import { capturedOf, locate, type Step } from "./task.js";
+import { capturedOf, locate, type RunContext, type Step, type TaskState } from "./task.js";
 
 export interface StepDeps {
   readonly input: Pick<InputPlugin, "capture">;
   readonly analyzers: readonly RuleAnalyzer[];
+  readonly aiAnalyzers: readonly AiAnalyzer[];
   readonly findings: Pick<FindingRepository, "saveAll">;
   readonly annotator: Annotator;
   readonly ids: IdGenerator;
+}
+
+/** The findings of some drafts of an analyzer, with the ids that the run gives and the place of this page. */
+function findingsFrom(
+  drafts: readonly FindingDraft[],
+  task: TaskState,
+  ctx: RunContext,
+  ids: StepDeps["ids"],
+): Finding[] {
+  return drafts.map((draft) =>
+    toFinding(draft, {
+      id: ids.findingId(),
+      runId: ctx.runId,
+      pageUrl: task.target.url,
+      templateKey: task.target.templateKey,
+      viewport: task.viewport.name,
+      language: ctx.language,
+    }),
+  );
 }
 
 /**
@@ -50,17 +75,7 @@ function captureStep(deps: StepDeps): Step {
               { language: ctx.language, livePage: live },
               ctx.signal,
             );
-            const found = drafts.map((draft) =>
-              toFinding(draft, {
-                id: deps.ids.findingId(),
-                runId: ctx.runId,
-                pageUrl: task.target.url,
-                templateKey: task.target.templateKey,
-                viewport: task.viewport.name,
-                language: ctx.language,
-              }),
-            );
-            task.findings.push(...found);
+            task.findings.push(...findingsFrom(drafts, task, ctx, deps.ids));
             task.needsReview += needsReview;
             if (!task.analyzed.includes(analyzer.category)) task.analyzed.push(analyzer.category);
           } catch (error) {
@@ -93,6 +108,60 @@ function captureStep(deps: StepDeps): Step {
     },
   };
 }
+
+/**
+ * Asks the AI about the page, one analyzer at a time on every tile, with the capture that is already there (the page does
+ * not need to be open). It never throws: an analyzer that fails is a problem of that analyzer, and the others stay. The
+ * findings get their ids after all of them are done, in the order of the analyzers, so that the same answers give the
+ * same ids whoever answers first. A category is analyzed only if every tile of its analyzer was answered. When nobody
+ * answers (`none`) the step does nothing, and sends no `phase: "ai"`. It is `interruptible`, because a cancel while the
+ * AI is busy must not save what it brought.
+ */
+function aiStep(deps: StepDeps): Step {
+  return {
+    name: "ai",
+    interruptible: true,
+    async run(task, ctx) {
+      if (!ctx.ai.enabled || deps.aiAnalyzers.length === 0) return;
+      ctx.emit({ type: "phase", ...locate(task, ctx.runId), phase: "ai" });
+      const capture = capturedOf(task);
+      const results = await Promise.all(
+        deps.aiAnalyzers.map(async (analyzer) => ({
+          analyzer,
+          result: await analyzeWithAi(analyzer, capture, ctx.language, ctx.ai, ctx.signal),
+        })),
+      );
+      for (const { analyzer, result } of results) {
+        if (result.kind === "analyzed") {
+          try {
+            // A draft that toDrafts accepted but the finding schema does not is a failure of this analyzer, as for the rules.
+            task.findings.push(...findingsFrom(result.drafts, task, ctx, deps.ids));
+            if (!task.analyzed.includes(analyzer.category)) task.analyzed.push(analyzer.category);
+            task.promptVersions[analyzer.id] = result.promptVersion;
+          } catch (error) {
+            task.problems.push({
+              analyzer: analyzer.id,
+              error: toErrorShape(
+                error,
+                `The ${analyzer.id} analyzer failed unexpectedly on ${originOf(task.target.url)}.`,
+              ),
+            });
+          }
+        } else if (result.kind === "failed" && result.report) {
+          task.problems.push({ analyzer: analyzer.id, error: result.error });
+        }
+      }
+    },
+  };
+}
+
+/** Drops the finding of the AI that a rule of axe already made on the same element, before the numbers are given. */
+const dedupeStep: Step = {
+  name: "dedupe",
+  async run(task) {
+    task.findings = dedupeAiAgainstRules(task.findings).kept;
+  },
+};
 
 /**
  * Numbers the findings that count. An ignored problem is not numbered and is not drawn, so the others are numbered as
@@ -159,7 +228,8 @@ const doneStep: Step = {
   },
 };
 
-/** The steps of a task, in order. The AI step of a later task goes after the capture. */
+/** The steps of a task, in order. The two of the AI are there only when the kernel has an AI analyzer. */
 export function createSteps(deps: StepDeps): readonly Step[] {
-  return [captureStep(deps), numberStep, persistStep(deps), doneStep];
+  const ai = deps.aiAnalyzers.length > 0 ? [aiStep(deps), dedupeStep] : [];
+  return [captureStep(deps), ...ai, numberStep, persistStep(deps), doneStep];
 }

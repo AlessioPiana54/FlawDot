@@ -20,6 +20,7 @@ import {
   type Run,
   type RunSummary,
 } from "@flawdot/core-model";
+import { groupByRule, suggestionLists } from "./report-groups.js";
 
 export interface ReportInput {
   readonly run: Run;
@@ -64,6 +65,11 @@ function analyzedPage(
     }
   }
   const score = pageScore(categories, weights);
+  const entries = [...found].sort(byNumberThenId).map((finding) => ({
+    finding,
+    ignored: states.get(finding.fingerprint)?.kind === "ignored",
+  }));
+  const suggestions = suggestionLists(entries);
   return {
     status: "done",
     error: null,
@@ -72,10 +78,10 @@ function analyzedPage(
     categories,
     score,
     band: score === null ? null : band(score),
-    findings: [...found].sort(byNumberThenId).map((finding) => ({
-      finding,
-      ignored: states.get(finding.fingerprint)?.kind === "ignored",
-    })),
+    findings: entries,
+    groups: groupByRule(entries),
+    // Only a page that has suggestions of the AI has lists of them.
+    ...(suggestions.length > 0 ? { suggestions } : {}),
   };
 }
 
@@ -145,6 +151,7 @@ export function buildReport(input: ReportInput): ReportData {
       analyzedCategories: run.analyzedCategories ?? [],
       needsReview: run.needsReview ?? 0,
       models: [...models].sort(),
+      ...(run.promptVersions === undefined ? {} : { promptVersions: run.promptVersions }),
       formula: {
         scoreK: SCORE_K,
         penalty: { ...PENALTY },

@@ -15,6 +15,7 @@ import {
   type RunId,
   type Viewport,
 } from "@flawdot/core-model";
+import type { AiSession } from "./ai-session.js";
 
 /** What every task of a run shares, and nothing a task changes: it can be read from many tasks at the same time. */
 export interface RunContext {
@@ -25,6 +26,8 @@ export interface RunContext {
   /** The "ignore" states of the project, by fingerprint, as they were when the run started. */
   readonly states: ReadonlyMap<string, FindingState>;
   readonly signal: AbortSignalLike;
+  /** The AI of this run: its fulfiller, its limit on the requests and what is known of the key. */
+  readonly ai: AiSession;
   emit(event: ProgressEvent): void;
 }
 
@@ -46,6 +49,8 @@ export interface TaskState {
   analyzed: Category[];
   needsReview: number;
   problems: AnalysisProblem[];
+  /** The prompt version of each AI analyzer that was asked about this page, by analyzer id. */
+  promptVersions: Record<string, string>;
   annotatedPath: string | null;
 }
 
@@ -69,12 +74,13 @@ export const newTask = (target: PageTarget, viewport: Viewport): TaskState => ({
   analyzed: [],
   needsReview: 0,
   problems: [],
+  promptVersions: {},
   annotatedPath: null,
 });
 
 /**
- * One step of a task. The steps are an ordered list that is set up in one place, so a step is added (the AI, in a
- * later task) without touching the others. A step that is `interruptible` is the part that waits for a browser: a
+ * One step of a task. The steps are an ordered list that is set up in one place, so a step can be added without touching
+ * the others. A step that is `interruptible` is the part that waits for a browser: a
  * cancel stops the task before it and right after it. Once the findings start to be saved the task goes to the end,
  * because a cancelled task must not leave findings behind.
  */
@@ -85,6 +91,11 @@ export interface Step {
 }
 
 export type TaskResult =
-  | { readonly kind: "done"; readonly outcome: Extract<CaptureOutcome, { status: "done" }> }
+  | {
+      readonly kind: "done";
+      readonly outcome: Extract<CaptureOutcome, { status: "done" }>;
+      /** What the run keeps of `TaskState.promptVersions`: set only when an AI analyzer was asked. */
+      readonly promptVersions?: Readonly<Record<string, string>>;
+    }
   | { readonly kind: "failed"; readonly outcome: Extract<CaptureOutcome, { status: "failed" }> }
   | { readonly kind: "cancelled" };

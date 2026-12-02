@@ -132,7 +132,7 @@ export const runSchema = z
     // "running": still going. "completed": every page done. "cancelled": the user stopped it.
     // "partial": it ended, but some pages failed or were never reached.
     status: runStatusSchema,
-    // What the run learned while it went. All three are written when it finishes, and older runs have none.
+    // What the run learned while it went. All four are written when it finishes, and older runs have none.
     /** How many places axe could not decide (counted in elements), added up over every capture. */
     needsReview: z.int().nonnegative().optional(),
     /** The categories that were analyzed in every capture that is done, in the order of `CATEGORIES`. */
@@ -141,6 +141,11 @@ export const runSchema = z
       .refine((categories) => hasNoDuplicates(categories), { message: "A category appears twice" })
       .optional(),
     captures: z.array(captureOutcomeSchema).optional(),
+    /**
+     * The version of the prompt of each AI analyzer that asked (`ui-visual@1`), by analyzer id. A request, and so a
+     * saved answer, is tied to it. Written when the run finishes; a run with no AI, or an older one, has none.
+     */
+    promptVersions: z.record(z.string().min(1), z.string().min(1)).optional(),
   })
   .refine((run) => (run.status === "running") === (run.finishedAt === null), {
     message: "A run has an end time exactly when it is no longer running",

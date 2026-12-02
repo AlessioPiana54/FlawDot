@@ -3,7 +3,7 @@ import { createAxeAnalyzer, defaultCatalog, WCAG_CRITERIA } from "@flawdot/analy
 import { createSharpAnnotator } from "@flawdot/annotation";
 import { createChromiumProvider, createUrlCapture, type BrowserProvider } from "@flawdot/capture";
 import type { Clock, SettingsRepository } from "@flawdot/core-model";
-import { createFlawDot, type FlawDot } from "@flawdot/kernel";
+import { createFlawDot, createNoAiFulfiller, type FlawDot } from "@flawdot/kernel";
 import { createDirectoryArtifactStore, createInMemoryStorage } from "@flawdot/storage";
 import { createIdGenerator, systemClock } from "./system.js";
 
@@ -48,6 +48,8 @@ export function composeCore(options: CoreOptions): CoreGraph {
         annotator,
         clock,
         ids,
+        // Nobody answers the AI yet: the key (Task 35) and Claude Code (Task 22) are connected there.
+        ai: () => createNoAiFulfiller(),
       }),
     close: () => browser.close(),
   };

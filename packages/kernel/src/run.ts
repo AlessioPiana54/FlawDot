@@ -16,6 +16,7 @@ import {
   type RunSummary,
   type SettingsRepository,
 } from "@flawdot/core-model";
+import type { AiSession } from "./ai-session.js";
 import type { EventChannel } from "./event-channel.js";
 import { toErrorShape } from "./errors.js";
 import { loadReport } from "./load-report.js";
@@ -67,6 +68,9 @@ async function runTask(
         needsReview: task.needsReview,
         analysisFailures: task.problems.length,
       },
+      ...(Object.keys(task.promptVersions).length > 0
+        ? { promptVersions: task.promptVersions }
+        : {}),
     };
   } catch (error) {
     // Once the user has cancelled, whatever the work throws is that: the browser is closed under it.
@@ -101,6 +105,10 @@ export function foldRun(
     (o): o is Extract<CaptureOutcome, { status: "done" }> => o.status === "done",
   );
   const anyFailed = outcomes.some((o) => o.status === "failed");
+  const promptVersions = Object.assign(
+    {},
+    ...results.map((result) => (result.kind === "done" ? result.promptVersions : undefined)),
+  ) as Record<string, string>;
   const status = interrupted ? "cancelled" : anyFailed ? "partial" : "completed";
   return {
     ...run,
@@ -112,6 +120,7 @@ export function foldRun(
       (category) => done.length > 0 && done.every((o) => o.analyzed.includes(category)),
     ),
     captures: outcomes,
+    ...(Object.keys(promptVersions).length > 0 ? { promptVersions } : {}),
   };
 }
 
@@ -121,6 +130,8 @@ export interface ExecuteArgs {
   readonly entry: "web" | "mcp";
   readonly repos: RunRepositories;
   readonly steps: readonly Step[];
+  /** The AI of this run: made by the caller from the mode of the plan. */
+  readonly ai: AiSession;
   readonly clock: Clock;
   readonly signal: AbortSignalLike;
   readonly events: EventChannel;
@@ -166,6 +177,7 @@ export async function executeRun(args: ExecuteArgs): Promise<RunSummary> {
       limits: settings.captureLimits,
       states,
       signal,
+      ai: args.ai,
       emit: (event) => events.emit(event),
     };
     ctx.emit({ type: "run_started", runId, total: plan.pages.length * plan.viewports.length });
