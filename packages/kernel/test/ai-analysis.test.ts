@@ -4,6 +4,7 @@ import {
   type AiAnalysisRequest,
   type AiAnalyzer,
   type AiFulfillment,
+  type AbortSignalLike,
   type FindingDraft,
 } from "@flawdot/core-model";
 import { sampleAiRequest, sampleCapture, sampleTiledCapture } from "@flawdot/test-support";
@@ -291,6 +292,92 @@ describe("analyzeWithAi", () => {
     );
 
     expect(result.kind === "failed" && result.error.code).toBe("AI_BAD_RESPONSE");
+  });
+
+  describe("when a tile times out", () => {
+    /** A request that waits until its signal aborts, as a request in the queue of Claude Code does. */
+    const waitsForAbort = (given: AbortSignalLike): Promise<never> =>
+      new Promise((_resolve, reject) => {
+        const stop = () => reject(new FlawDotError("CANCELLED", "The request was given up."));
+        if (given.aborted) stop();
+        else given.addEventListener("abort", stop, { once: true });
+      });
+    const twoTiles = (): {
+      subject: AiAnalyzer;
+      capture: ReturnType<typeof sampleTiledCapture>;
+    } => ({
+      subject: analyzer(),
+      capture: sampleTiledCapture(),
+    });
+
+    it("stops the other tiles of the page: the analyzer is lost on this page already, and they would wait their own time", async () => {
+      const { subject, capture } = twoTiles();
+      const seen: AbortSignalLike[] = [];
+      const ask = (request: AiAnalysisRequest, given: AbortSignalLike) => {
+        seen.push(given);
+        if (request.tile === 1) return Promise.reject(new FlawDotError("TIMEOUT", "Too slow."));
+        return waitsForAbort(given);
+      };
+
+      const result = await analyzeWithAi(subject, capture, "en", { ask }, signal);
+
+      // The error is the timeout, not the "given up" of the tile that was stopped, though that tile comes first.
+      expect(result).toEqual({
+        kind: "failed",
+        error: { code: "TIMEOUT", message: "Too slow.", retryable: true },
+        report: true,
+      });
+      expect(seen.every((one) => one.aborted)).toBe(true);
+    });
+
+    it("does not stop the other tiles for a failure that is not a timeout", async () => {
+      const { subject, capture } = twoTiles();
+      const seen: AbortSignalLike[] = [];
+      const ask = async (request: AiAnalysisRequest, given: AbortSignalLike) => {
+        seen.push(given);
+        if (request.tile === 1) throw new FlawDotError("AI_BAD_RESPONSE", "Not valid.");
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        return fulfillment();
+      };
+
+      const result = await analyzeWithAi(subject, capture, "en", { ask }, signal);
+
+      expect(result.kind === "failed" && result.error.code).toBe("AI_BAD_RESPONSE");
+      expect(seen.some((one) => one.aborted)).toBe(false);
+    });
+
+    it("still stops every tile when the run is cancelled, and says nothing about a failure", async () => {
+      const { subject, capture } = twoTiles();
+      const controller = new AbortController();
+      const ask = (_request: AiAnalysisRequest, given: AbortSignalLike) => waitsForAbort(given);
+
+      const pending = analyzeWithAi(subject, capture, "en", { ask }, controller.signal);
+      controller.abort();
+
+      expect(await pending).toMatchObject({ kind: "failed", report: false });
+    });
+
+    it("leaves no listener on the signal of the run when it is done", async () => {
+      const { subject, capture } = twoTiles();
+      let listeners = 0;
+      const counting: AbortSignalLike = {
+        aborted: false,
+        addEventListener: () => {
+          listeners += 1;
+        },
+        removeEventListener: () => {
+          listeners -= 1;
+        },
+      };
+      const ask = (request: AiAnalysisRequest) =>
+        request.tile === 1
+          ? Promise.reject(new FlawDotError("TIMEOUT", "Too slow."))
+          : Promise.resolve(fulfillment());
+
+      await analyzeWithAi(subject, capture, "en", { ask }, counting);
+
+      expect(listeners).toBe(0);
+    });
   });
 
   it("tells a refused key as any other failure: whether it is the first time is decided when the page is done", async () => {

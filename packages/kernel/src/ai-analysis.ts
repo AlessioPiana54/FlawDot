@@ -1,4 +1,5 @@
 import {
+  isFlawDotError,
   originOf,
   toDrafts,
   type AbortSignalLike,
@@ -91,18 +92,41 @@ export async function analyzeWithAi(
     const first = requests[0];
     if (first === undefined) return { kind: "not_analyzed" };
 
-    const asked = await Promise.all(
-      requests.map((request) =>
-        session.ask(request, signal).then(
-          (answer) => ({ ok: true, answer }) as const,
-          (error: unknown) => ({ ok: false, error }) as const,
+    // A tile that times out has already lost the analyzer on this page (all or nothing), and each tile that still waits
+    // would wait its own 10 minutes. So the first timeout gives up the other tiles of this page and nothing else: the
+    // other pages and analyzers go on, and so does a tile that failed for another reason.
+    const siblings = new AbortController();
+    const giveUp = (): void => siblings.abort();
+    if (signal.aborted) giveUp();
+    else signal.addEventListener("abort", giveUp, { once: true });
+    let timedOut = false;
+    let asked;
+    try {
+      asked = await Promise.all(
+        requests.map((request) =>
+          session.ask(request, siblings.signal).then(
+            (answer) => ({ ok: true, answer }) as const,
+            (error: unknown) => {
+              if (isFlawDotError(error) && error.code === "TIMEOUT") {
+                timedOut = true;
+                giveUp();
+              }
+              return { ok: false, error } as const;
+            },
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      signal.removeEventListener("abort", giveUp);
+    }
+    // The tiles that were given up say CANCELLED, which is not what went wrong: the error to keep is the real one.
+    const givenUp = (error: unknown): boolean =>
+      timedOut && !signal.aborted && isFlawDotError(error) && error.code === "CANCELLED";
     const fulfillments: AiFulfillment[] = [];
     let nobodyAnswered = false;
     for (const one of asked) {
-      if (!one.ok) return failed(one.error); // the first tile in tile order, whoever failed first
+      if (!one.ok && !givenUp(one.error)) return failed(one.error); // the first tile in tile order, whoever failed first
+      if (!one.ok) continue;
       if (one.answer === "not_analyzed") nobodyAnswered = true;
       else fulfillments.push(one.answer);
     }
