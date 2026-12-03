@@ -16,6 +16,7 @@ import {
   type RunSummary,
   type SettingsRepository,
 } from "@flawdot/core-model";
+import type { AiSession } from "./ai-session.js";
 import type { EventChannel } from "./event-channel.js";
 import { toErrorShape } from "./errors.js";
 import { loadReport } from "./load-report.js";
@@ -63,10 +64,14 @@ async function runTask(
         status: "done",
         screenshot: capturedOf(task).screenshot, // a task that has no capture must not look done
         annotatedPath: task.annotatedPath,
-        analyzed: CATEGORIES.filter((category) => task.analyzed.includes(category)),
+        ...categoriesOf(task),
         needsReview: task.needsReview,
         analysisFailures: task.problems.length,
+        ...(Object.keys(task.names).length > 0 ? { names: task.names } : {}),
       },
+      ...(Object.keys(task.promptVersions).length > 0
+        ? { promptVersions: task.promptVersions }
+        : {}),
     };
   } catch (error) {
     // Once the user has cancelled, whatever the work throws is that: the browser is closed under it.
@@ -78,6 +83,19 @@ async function runTask(
     ctx.emit({ type: "capture_failed", ...locate(task, ctx.runId), error: shape });
     return { kind: "failed", outcome: { ...base, status: "failed", error: shape } };
   }
+}
+
+/**
+ * The categories of a task for its outcome, in the order of `CATEGORIES`. One that was analyzed is never also not
+ * applicable (two analyzers can share a category: the one that scored it wins), and `notApplicable` is written only
+ * when there is one, as `names` is, so an outcome that has none is the one that older runs have.
+ */
+function categoriesOf(task: TaskState) {
+  const analyzed = CATEGORIES.filter((category) => task.analyzed.includes(category));
+  const notApplicable = CATEGORIES.filter(
+    (category) => task.notApplicable.includes(category) && !analyzed.includes(category),
+  );
+  return { analyzed, ...(notApplicable.length > 0 ? { notApplicable } : {}) };
 }
 
 /** A run that is over: it has an end time and one of the three states that a run can end in. */
@@ -101,17 +119,25 @@ export function foldRun(
     (o): o is Extract<CaptureOutcome, { status: "done" }> => o.status === "done",
   );
   const anyFailed = outcomes.some((o) => o.status === "failed");
+  const promptVersions = Object.assign(
+    {},
+    ...results.map((result) => (result.kind === "done" ? result.promptVersions : undefined)),
+  ) as Record<string, string>;
   const status = interrupted ? "cancelled" : anyFailed ? "partial" : "completed";
   return {
     ...run,
     status,
     finishedAt: now.toISOString(),
     needsReview: done.reduce((sum, o) => sum + o.needsReview, 0),
-    // Only what was analyzed in every capture that is done: a category that failed anywhere has no honest total.
+    // Only what was analyzed in every capture that is done: a category that failed anywhere has no honest total. A page
+    // where the category does not apply is covered (nothing is missing there), but one page at least must have scored it.
     analyzedCategories: CATEGORIES.filter(
-      (category) => done.length > 0 && done.every((o) => o.analyzed.includes(category)),
+      (category) =>
+        done.some((o) => o.analyzed.includes(category)) &&
+        done.every((o) => o.analyzed.includes(category) || o.notApplicable?.includes(category)),
     ),
     captures: outcomes,
+    ...(Object.keys(promptVersions).length > 0 ? { promptVersions } : {}),
   };
 }
 
@@ -121,6 +147,8 @@ export interface ExecuteArgs {
   readonly entry: "web" | "mcp";
   readonly repos: RunRepositories;
   readonly steps: readonly Step[];
+  /** The AI of this run: made by the caller from the mode of the plan. */
+  readonly ai: AiSession;
   readonly clock: Clock;
   readonly signal: AbortSignalLike;
   readonly events: EventChannel;
@@ -166,6 +194,7 @@ export async function executeRun(args: ExecuteArgs): Promise<RunSummary> {
       limits: settings.captureLimits,
       states,
       signal,
+      ai: args.ai,
       emit: (event) => events.emit(event),
     };
     ctx.emit({ type: "run_started", runId, total: plan.pages.length * plan.viewports.length });

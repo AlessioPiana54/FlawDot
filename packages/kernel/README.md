@@ -65,7 +65,9 @@ own text: it can hold a path, a page text or a secret.
 
 `buildReport` is a pure function of the run, its findings, the ignore states and the weights. A page that failed or was never
 reached has no score and no findings, so it can never look like a perfect page. A category has a score only if an analyzer
-finished it on that page. The total of a page is the weighted mean of the categories that have one. The run keeps what it
+finished it on that page. A category that every tile of an AI analyzer judged not to apply to the page (`applicable: false`,
+and no problem left) has no score either, but it is shown as "n/a" (`ReportPage.notApplicable`) and is not a gap in the summary of
+the run. The total of a page is the weighted mean of the categories that have one. The run keeps what it
 learned (`captures`, `needsReview`, `analyzedCategories`) so the report can be built later, in another process.
 
 ## Known limits

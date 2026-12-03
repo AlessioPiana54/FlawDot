@@ -2,6 +2,8 @@ import {
   FlawDotError,
   analysisPlanSchema,
   parseOrThrow,
+  type AiFulfiller,
+  type AiMode,
   type AnalysisPlan,
   type Annotator,
   type Clock,
@@ -13,6 +15,7 @@ import {
   type RunSummary,
   type AnalyzerPlugin,
 } from "@flawdot/core-model";
+import { createAiSession } from "./ai-session.js";
 import { createEventChannel } from "./event-channel.js";
 import { loadReport } from "./load-report.js";
 import { executeRun, type RunRepositories } from "./run.js";
@@ -50,9 +53,30 @@ export interface FlawDotDeps {
   readonly annotator: Annotator;
   readonly clock: Clock;
   readonly ids: IdGenerator;
+  /**
+   * Who answers the AI for a mode of the plan: the one that builds the kernel knows the key, the queue of Claude Code
+   * and the fake of the tests. It is called once for each run, with the mode of its plan. A fulfiller that says `none`
+   * leaves the AI steps off whatever the plan says: the categories of the AI have no score.
+   */
+  readonly ai: (mode: AiMode) => AiFulfiller;
 }
 
 const nothing = (): void => undefined;
+
+/** The fulfiller for a plan. Whatever goes wrong here is told before the run has an id, as a plan that is not valid. */
+function fulfillerFor(make: FlawDotDeps["ai"], mode: AiMode): AiFulfiller {
+  let fulfiller: AiFulfiller;
+  try {
+    fulfiller = make(mode);
+  } catch (error) {
+    throw error instanceof FlawDotError
+      ? error
+      : new FlawDotError("INTERNAL", "The AI of the analysis could not be set up.", {
+          cause: error,
+        });
+  }
+  return fulfiller;
+}
 
 export function createFlawDot(deps: FlawDotDeps): FlawDot {
   const input = deps.inputs.find((candidate) => candidate.id === "url");
@@ -62,6 +86,7 @@ export function createFlawDot(deps: FlawDotDeps): FlawDot {
   const steps = createSteps({
     input,
     analyzers: deps.analyzers.flatMap((analyzer) => (analyzer.kind === "rule" ? [analyzer] : [])),
+    aiAnalyzers: deps.analyzers.flatMap((analyzer) => (analyzer.kind === "ai" ? [analyzer] : [])),
     findings: deps.repos.findings,
     annotator: deps.annotator,
     ids: deps.ids,
@@ -71,6 +96,7 @@ export function createFlawDot(deps: FlawDotDeps): FlawDot {
     analyze(candidate) {
       // The plan comes from outside. A bad one is refused before the run has an id, so no run exists to be left behind.
       const plan = parseOrThrow(analysisPlanSchema, candidate, { what: "analysis plan" });
+      const ai = createAiSession(fulfillerFor(deps.ai, plan.ai));
       const runId = deps.ids.runId();
       const controller = new AbortController();
       const channel = createEventChannel();
@@ -81,6 +107,7 @@ export function createFlawDot(deps: FlawDotDeps): FlawDot {
         entry: deps.entry,
         repos: deps.repos,
         steps,
+        ai,
         clock: deps.clock,
         signal: controller.signal,
         events: channel,

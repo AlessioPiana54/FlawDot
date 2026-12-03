@@ -10,6 +10,7 @@ import {
   type ElementPath,
   type FindingDraft,
   type ReportLanguage,
+  type RuleOffenders,
 } from "@flawdot/core-model";
 import {
   targetKey,
@@ -123,7 +124,7 @@ function draftFor(
   const title = firstText([texts?.title, violation.help, violation.id], TITLE_MAX);
   return {
     category: "accessibility",
-    severity: severityOf(violation.impact),
+    severity: severityOf(violation),
     ruleKey: violation.id,
     title,
     explanation: firstText(
@@ -139,6 +140,53 @@ function draftFor(
     source: { kind: "rule", engine: "axe-core", ruleId: violation.id },
     location,
   };
+}
+
+/** Where the offending elements of one rule land: on the first node of each mark, and the first node of the rest. */
+function placeOnMarks(
+  placed: readonly Placed[],
+  elements: readonly Element[],
+  boxes: ReadonlyMap<string, Box>,
+): {
+  onMarks: Map<number, { element: Element; node: ParsedNode }>;
+  onPage: ParsedNode | undefined;
+} {
+  const onMarks = new Map<number, { element: Element; node: ParsedNode }>();
+  let onPage: ParsedNode | undefined;
+  for (const { node, placement } of placed) {
+    let element: Element | undefined;
+    if (placement.kind === "element") element = placement.element;
+    if (placement.kind === "measure") {
+      const measured = boxes.get(targetKey(placement.target));
+      element = measured === undefined ? undefined : markForBox(elements, measured);
+    }
+    if (element === undefined) {
+      onPage ??= node;
+    } else if (!onMarks.has(element.mark)) {
+      onMarks.set(element.mark, { element, node });
+    }
+  }
+  return { onMarks, onPage };
+}
+
+/**
+ * The marks that each rule found, all of them: `axeResultsToDrafts` makes a finding for the first 10 only, and the
+ * others are in its `count`. The kernel needs them to see that a suggestion of the AI on the 11th element says what axe
+ * already said. A rule with no element on a mark is left out.
+ */
+export function axeOffenders(
+  results: ParsedAxeResults,
+  capture: Pick<Capture, "elements">,
+  boxes: ReadonlyMap<string, Box>,
+): RuleOffenders[] {
+  const offenders: RuleOffenders[] = [];
+  plan(results, capture.elements).forEach((placed, ruleIndex) => {
+    const violation = results.violations[ruleIndex];
+    if (violation === undefined) return;
+    const { onMarks } = placeOnMarks(placed, capture.elements, boxes);
+    if (onMarks.size > 0) offenders.push({ ruleId: violation.id, marks: [...onMarks.keys()] });
+  });
+  return offenders;
 }
 
 const byPosition = (a: Element, b: Element): number =>
@@ -165,22 +213,7 @@ export function axeResultsToDrafts(
   plan(results, capture.elements).forEach((placed, ruleIndex) => {
     const violation = results.violations[ruleIndex];
     if (violation === undefined) return;
-    const onMarks = new Map<number, { element: Element; node: ParsedNode }>();
-    let onPage: ParsedNode | undefined;
-
-    for (const { node, placement } of placed) {
-      let element: Element | undefined;
-      if (placement.kind === "element") element = placement.element;
-      if (placement.kind === "measure") {
-        const measured = boxes.get(targetKey(placement.target));
-        element = measured === undefined ? undefined : markForBox(capture.elements, measured);
-      }
-      if (element === undefined) {
-        onPage ??= node;
-      } else if (!onMarks.has(element.mark)) {
-        onMarks.set(element.mark, { element, node });
-      }
-    }
+    const { onMarks, onPage } = placeOnMarks(placed, capture.elements, boxes);
 
     const kept = [...onMarks.values()]
       .sort((a, b) => byPosition(a.element, b.element))

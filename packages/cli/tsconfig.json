@@ -11,6 +11,8 @@
     { "path": "../core-model" },
     { "path": "../kernel" },
     { "path": "../capture" },
+    { "path": "../ai-provider" },
+    { "path": "../analyzer-ai" },
     { "path": "../analyzer-rules" },
     { "path": "../annotation" },
     { "path": "../storage" },

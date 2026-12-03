@@ -1,11 +1,16 @@
 import { join } from "node:path";
+import { aiAnalyzers } from "@flawdot/analyzer-ai";
 import { createAxeAnalyzer, defaultCatalog, WCAG_CRITERIA } from "@flawdot/analyzer-rules";
 import { createSharpAnnotator } from "@flawdot/annotation";
 import { createChromiumProvider, createUrlCapture, type BrowserProvider } from "@flawdot/capture";
-import type { Clock, SettingsRepository } from "@flawdot/core-model";
-import { createFlawDot, type FlawDot } from "@flawdot/kernel";
+import type { AiFulfiller, AiMode, Clock, SettingsRepository } from "@flawdot/core-model";
+import { createFlawDot, createNoAiFulfiller, type FlawDot } from "@flawdot/kernel";
 import { createDirectoryArtifactStore, createInMemoryStorage } from "@flawdot/storage";
 import { createIdGenerator, systemClock } from "./system.js";
+
+export interface KernelOptions {
+  readonly ai?: (mode: AiMode) => AiFulfiller;
+}
 
 export interface CoreOptions {
   /** Where the screenshots are written, under `artifacts/`. */
@@ -21,7 +26,11 @@ export interface CoreOptions {
  */
 export interface CoreGraph {
   readonly settings: Pick<SettingsRepository, "get">;
-  createKernel(entry: "web" | "mcp"): FlawDot;
+  /**
+   * `ai` says who answers the AI for the mode of a plan. By default nobody does, and then the step of the AI does not
+   * run: the AI analyzers are in the kernel all the time, and a plan without AI never asks them.
+   */
+  createKernel(entry: "web" | "mcp", options?: KernelOptions): FlawDot;
   /** Closes the browser. What was captured stays on disk. */
   close(): Promise<void>;
 }
@@ -39,15 +48,17 @@ export function composeCore(options: CoreOptions): CoreGraph {
 
   return {
     settings: storage.settings,
-    createKernel: (entry) =>
+    createKernel: (entry, kernelOptions) =>
       createFlawDot({
         entry,
         inputs: [input],
-        analyzers: [analyzer],
+        analyzers: [analyzer, ...aiAnalyzers],
         repos: storage,
         annotator,
         clock,
         ids,
+        // The key of the web app (Task 35) is connected here; Claude Code is connected by `composeMcp`.
+        ai: kernelOptions?.ai ?? (() => createNoAiFulfiller()),
       }),
     close: () => browser.close(),
   };

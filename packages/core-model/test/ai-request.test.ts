@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   MAX_AI_FINDINGS,
   MIN_AI_CONFIDENCE,
+  droppedInAnswer,
   elementSchema,
   findingDraftSchema,
   toDrafts,
@@ -313,5 +314,52 @@ describe("toDrafts: the rule key", () => {
 
   it("does not leave a hyphen at the end of a cut name", () => {
     expect(keyOf(`${"a".repeat(39)} b`)).toBe(`other:${"a".repeat(39)}`);
+  });
+});
+
+describe("droppedInAnswer: what toDrafts would drop, from the marks of a tile alone", () => {
+  const marks = [1, 2, 3];
+
+  it("says nothing for an answer that is all kept, and for an empty one", () => {
+    expect(droppedInAnswer(answer(found(), found({ mark: null, title: "Page" })), marks)).toEqual(
+      [],
+    );
+    expect(droppedInAnswer(answer(), marks)).toEqual([]);
+  });
+
+  it("names a finding that is not sure enough, a copy, a mark that is not in the tile, and the ones beyond the 20", () => {
+    const many = Array.from({ length: 21 }, (_, index) =>
+      found({ mark: 2, title: `Problem ${String(index)}`, confidence: 0.5 }),
+    );
+    const dropped = droppedInAnswer(
+      answer(
+        found({ confidence: 0.1 }),
+        found({ title: "Same" }),
+        found({ title: "Same", confidence: 0.4 }),
+        found({ mark: 9 }),
+        ...many,
+      ),
+      marks,
+    );
+
+    expect(dropped.map((one) => [one.index, one.reason])).toEqual([
+      [0, "low_confidence"],
+      [2, "duplicate"],
+      [3, "unknown_mark"],
+      [23, "over_limit"],
+      [24, "over_limit"],
+    ]);
+  });
+
+  it("is what toDrafts drops on the same marks, whatever the answer", () => {
+    const mixed = answer(
+      found({ confidence: 0.2 }),
+      found({ title: "Same" }),
+      found({ title: "Same" }),
+      found({ mark: 3, ruleKey: "something new" }),
+      found({ mark: 9 }),
+    );
+
+    expect(droppedInAnswer(mixed, marks)).toEqual(toDrafts(mixed, capture, options).dropped);
   });
 });

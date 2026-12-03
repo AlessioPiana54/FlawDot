@@ -239,6 +239,151 @@
       }
     },
     {
+      "files": ["packages/ai-provider/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/storage",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "sharp",
+                  "@anthropic-ai/*"
+                ],
+                "message": "ai-provider may import only core-model; tests may also use test-support. The Anthropic SDK comes with the ClaudeProvider (Task 35), not before (ADR-0001, A1, N1)."
+              },
+              { "group": ["../../*"], "message": "Imports must stay inside the package." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/ai-provider/src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/storage",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "sharp",
+                  "@anthropic-ai/*",
+                  "@flawdot/test-support",
+                  "vitest"
+                ],
+                "message": "ai-provider src may import only core-model; the contract suites are for tests only (A1)."
+              },
+              { "group": ["../../*"], "message": "Imports must stay inside the package." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/analyzer-ai/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-rules",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/storage",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "sharp",
+                  "axe-core",
+                  "@axe-core/*",
+                  "@anthropic-ai/*"
+                ],
+                "message": "analyzer-ai may import only core-model; its tests may also use ai-provider and test-support. No other plugin, no browser, no Anthropic SDK (ADR-0001, A1, N1)."
+              },
+              { "group": ["../../*"], "message": "Imports must stay inside the package." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/analyzer-ai/src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-rules",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/storage",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "sharp",
+                  "axe-core",
+                  "@axe-core/*",
+                  "@anthropic-ai/*",
+                  "@flawdot/ai-*",
+                  "@flawdot/test-support",
+                  "vitest"
+                ],
+                "message": "analyzer-ai src may import only core-model; the fake provider and the contract suites are for tests only (A1)."
+              },
+              { "group": ["../../*"], "message": "Imports must stay inside the package." }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["packages/kernel/**/*.ts"],
       "rules": {
         "no-restricted-imports": [

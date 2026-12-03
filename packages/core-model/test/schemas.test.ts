@@ -106,6 +106,32 @@ describe("the AI answer", () => {
     expect(error.message).toMatch(/^Invalid AI answer: /);
   });
 
+  describe("`applicable`: the check does not apply to the page", () => {
+    it("is optional: an answer without it is the same as before, and means that the check applies", () => {
+      expect(parseAiResponse({ findings: [] })).not.toHaveProperty("applicable");
+    });
+
+    it.each([true, false])("accepts %s and keeps it", (applicable) => {
+      expect(parseAiResponse({ findings: [], applicable })).toEqual({ findings: [], applicable });
+    });
+
+    it("accepts false together with findings: the kernel decides what wins, not the schema", () => {
+      const answer = { findings: [answerFinding()], applicable: false };
+      expect(parseAiResponse(answer)).toEqual(answer);
+    });
+
+    it.each([
+      ["text", "false"],
+      ["a number", 0],
+      ["null", null],
+      ["a list", [false]],
+    ])("rejects %s with AI_BAD_RESPONSE", (_what, applicable) => {
+      expect(failureOf(() => parseAiResponse({ findings: [], applicable })).code).toBe(
+        "AI_BAD_RESPONSE",
+      );
+    });
+  });
+
   it("refuses a flood of findings before looking at each one", () => {
     // 50 000 empty objects would each make Zod build several issues; the count is checked first.
     const flood = { findings: Array.from({ length: 50_000 }, () => ({})) };
@@ -157,6 +183,17 @@ describe("the record_findings tool call", () => {
     expect(error.cause).toBeUndefined();
   });
 
+  it("carries `applicable` like an AI answer does, and refuses a value that is not a boolean", () => {
+    const call = { requestId: "req-1", findings: [], applicable: false };
+    expect(parseRecordFindings(call)).toEqual(call);
+    expect(parseRecordFindings({ requestId: "req-1", findings: [] })).not.toHaveProperty(
+      "applicable",
+    );
+    expect(
+      failureOf(() => parseRecordFindings({ requestId: "r", findings: [], applicable: "no" })).code,
+    ).toBe("INVALID_INPUT");
+  });
+
   it("accepts a request id of exactly 100 characters", () => {
     expect(
       recordFindingsSchema.safeParse({ requestId: "r".repeat(100), findings: [] }).success,
@@ -191,6 +228,11 @@ describe("the JSON Schema handed to the AI", () => {
       "principle",
       "confidence",
     ]);
+  });
+
+  it("has `applicable` as a boolean that the AI may leave out", () => {
+    expect(at(AI_RESPONSE_JSON_SCHEMA, "properties", "applicable", "type")).toBe("boolean");
+    expect(at(AI_RESPONSE_JSON_SCHEMA, "required")).not.toContain("applicable");
   });
 
   it("forbids extra keys at every level, like the Zod schema does", () => {

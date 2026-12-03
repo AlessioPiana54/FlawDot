@@ -98,6 +98,19 @@ describe("the accessibility analyzer", () => {
     });
   });
 
+  it("tells the marks that each rule found, so that the kernel can see what axe already said", async () => {
+    const analyzer = createAxeAnalyzer({
+      ...deps,
+      runAxe: () => Promise.resolve(savedAxeResult("violations")),
+    });
+    const result = await analyzer.analyze(
+      captureOf([element(1, "p.low", box(20, 20, 400, 24))]),
+      context((selector) => Promise.resolve(selector === "#low" ? box(20, 20, 400, 24) : null)),
+      neverAborted,
+    );
+    expect(result.offenders).toEqual([{ ruleId: "color-contrast", marks: [1] }]);
+  });
+
   it("passes the way to an element in an iframe or in a shadow root to the live page as the path axe gave", async () => {
     const asked: unknown[] = [];
     const analyzer = createAxeAnalyzer({

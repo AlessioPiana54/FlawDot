@@ -11,6 +11,7 @@ import {
   fakeInput,
   makeKernel,
   makePlan,
+  noAnswer,
   returning,
 } from "./support/fakes.js";
 
@@ -27,6 +28,7 @@ describe("createFlawDot", () => {
         annotator: fakeAnnotator().annotator,
         clock,
         ids: fakeIds(),
+        ai: noAnswer,
       });
 
     expect(build).toThrow(FlawDotError);
@@ -46,6 +48,7 @@ describe("createFlawDot", () => {
         annotator: fakeAnnotator().annotator,
         clock,
         ids: fakeIds(),
+        ai: noAnswer,
       }),
     ).toThrow("input for URLs");
   });
@@ -58,16 +61,18 @@ describe("createFlawDot", () => {
     expect((await storage.runs.get(runId(1))).ai).toEqual({ kind: "subscription" });
   });
 
-  it("leaves the analyzers of the AI alone: no step asks them anything yet", async () => {
+  it("leaves the analyzers of the AI alone when nobody answers the AI: nothing asks them anything", async () => {
     let asked = 0;
     const aiAnalyzer: AiAnalyzer = {
       kind: "ai",
       id: "ui-visual",
       category: "ui",
+      ruleKeys: new Set(),
       buildRequests: () => {
         asked += 1;
         return [];
       },
+      mergeTileDrafts: () => [],
     };
     const { kernel, storage } = makeKernel({ extraAnalyzers: [aiAnalyzer] });
 

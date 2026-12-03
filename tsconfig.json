@@ -20,6 +20,12 @@
       "path": "packages/storage"
     },
     {
+      "path": "packages/ai-provider"
+    },
+    {
+      "path": "packages/analyzer-ai"
+    },
+    {
       "path": "packages/kernel"
     },
     {

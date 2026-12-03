@@ -10,7 +10,7 @@ import {
   type RuleAnalysis,
   type RuleAnalyzer,
 } from "@flawdot/core-model";
-import { axeResultsToDrafts, targetsToMeasure, type ConvertDeps } from "./adapter.js";
+import { axeOffenders, axeResultsToDrafts, targetsToMeasure, type ConvertDeps } from "./adapter.js";
 import { parseAxeResults, targetKey } from "./axe-results.js";
 import { runAxe as defaultRunAxe, type AxeRunner } from "./axe-runner.js";
 import { cancelled, withinDeadline } from "./deadline.js";
@@ -73,9 +73,11 @@ export function createAxeAnalyzer(deps: AxeAnalyzerDeps): RuleAnalyzer {
     }
     if (signal.aborted) throw cancelled();
 
+    const offenders = axeOffenders(parsed, capture, boxes);
     return {
       drafts: axeResultsToDrafts(parsed, capture, deps, ctx.language, boxes),
       needsReview: parsed.needsReview,
+      ...(offenders.length > 0 ? { offenders } : {}),
     };
   }
 

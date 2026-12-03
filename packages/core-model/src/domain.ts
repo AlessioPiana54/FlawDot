@@ -84,31 +84,56 @@ export type RunStatus = z.infer<typeof runStatusSchema>;
 const hasNoDuplicates = (values: readonly string[]): boolean =>
   new Set(values).size === values.length;
 
+/** The longest accessible name of an element that is kept (the capture cuts a longer one). */
+export const ELEMENT_NAME_MAX = 120;
+
 /**
  * What happened to one page and viewport of a run. Nothing else keeps it: a capture that failed has no findings, and
  * without this record it would look like a page with no problems (a score of 100). A pair that is not here was never
  * reached (the run was cancelled before it).
  */
 export const captureOutcomeSchema = z.discriminatedUnion("status", [
-  z.object({
-    url: httpUrlSchema,
-    viewport: viewportNameSchema,
-    status: z.literal("done"),
-    screenshot: z.object({
-      path: nonEmpty,
-      width: z.int().positive(),
-      height: z.int().positive(),
+  z
+    .object({
+      url: httpUrlSchema,
+      viewport: viewportNameSchema,
+      status: z.literal("done"),
+      screenshot: z.object({
+        path: nonEmpty,
+        width: z.int().positive(),
+        height: z.int().positive(),
+      }),
+      /** The picture with the circles, or null when drawing it failed (the findings are saved all the same). */
+      annotatedPath: nonEmpty.nullable(),
+      /** The categories that an analyzer finished on this capture. A category that is not here has no score ("—"). */
+      analyzed: z.array(categorySchema).refine((categories) => hasNoDuplicates(categories), {
+        message: "A category appears twice",
+      }),
+      /**
+       * The categories that an analyzer judged not to apply to this page (a conversion check of a page with nothing to
+       * buy or sign up for). Like one that is not in `analyzed` it has no score, but it is not a gap: it is excluded from
+       * the total as a fact of the page. Never also in `analyzed`. Absent when there are none: older runs have none.
+       */
+      notApplicable: z
+        .array(categorySchema)
+        .refine((categories) => hasNoDuplicates(categories), {
+          message: "A category appears twice",
+        })
+        .optional(),
+      needsReview: z.int().nonnegative(),
+      /** How many analyzers failed on this capture (each one also sent an `analysis_failed` event). */
+      analysisFailures: z.int().nonnegative(),
+      /**
+       * The visible name of each element that has a problem on this capture, by its mark (the number, as text). The report
+       * is built from what is saved and never sees the capture, so the names that it shows are kept here. An element with
+       * no name has no entry. Absent when no element has a name: older runs have none.
+       */
+      names: z.record(z.string().regex(/^[1-9]\d*$/), z.string().max(ELEMENT_NAME_MAX)).optional(),
+    })
+    .refine((outcome) => !outcome.notApplicable?.some((c) => outcome.analyzed.includes(c)), {
+      message: "A category cannot be analyzed and not applicable on the same capture",
+      path: ["notApplicable"],
     }),
-    /** The picture with the circles, or null when drawing it failed (the findings are saved all the same). */
-    annotatedPath: nonEmpty.nullable(),
-    /** The categories that an analyzer finished on this capture. A category that is not here has no score ("—"). */
-    analyzed: z.array(categorySchema).refine((categories) => hasNoDuplicates(categories), {
-      message: "A category appears twice",
-    }),
-    needsReview: z.int().nonnegative(),
-    /** How many analyzers failed on this capture (each one also sent an `analysis_failed` event). */
-    analysisFailures: z.int().nonnegative(),
-  }),
   z.object({
     url: httpUrlSchema,
     viewport: viewportNameSchema,
@@ -132,15 +157,23 @@ export const runSchema = z
     // "running": still going. "completed": every page done. "cancelled": the user stopped it.
     // "partial": it ended, but some pages failed or were never reached.
     status: runStatusSchema,
-    // What the run learned while it went. All three are written when it finishes, and older runs have none.
+    // What the run learned while it went. All four are written when it finishes, and older runs have none.
     /** How many places axe could not decide (counted in elements), added up over every capture. */
     needsReview: z.int().nonnegative().optional(),
-    /** The categories that were analyzed in every capture that is done, in the order of `CATEGORIES`. */
+    /**
+     * The categories that were analyzed in every capture that is done, in the order of `CATEGORIES`. A capture where the
+     * category was judged not to apply (`notApplicable`) is covered, if another one scored it.
+     */
     analyzedCategories: z
       .array(categorySchema)
       .refine((categories) => hasNoDuplicates(categories), { message: "A category appears twice" })
       .optional(),
     captures: z.array(captureOutcomeSchema).optional(),
+    /**
+     * The version of the prompt of each AI analyzer that asked (`ui-visual@1`), by analyzer id. A request, and so a
+     * saved answer, is tied to it. Written when the run finishes; a run with no AI, or an older one, has none.
+     */
+    promptVersions: z.record(z.string().min(1), z.string().min(1)).optional(),
   })
   .refine((run) => (run.status === "running") === (run.finishedAt === null), {
     message: "A run has an end time exactly when it is no longer running",
@@ -180,7 +213,6 @@ export const boxSchema = z.object({
 });
 export type Box = z.infer<typeof boxSchema>;
 
-export const ELEMENT_NAME_MAX = 120;
 /** A CSS selector is built by the capture code and stored in every finding: a limit keeps it bounded. */
 export const SELECTOR_MAX = 2000;
 

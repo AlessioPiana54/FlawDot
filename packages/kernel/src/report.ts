@@ -20,6 +20,7 @@ import {
   type Run,
   type RunSummary,
 } from "@flawdot/core-model";
+import { groupByRule, suggestionLists } from "./report-groups.js";
 
 export interface ReportInput {
   readonly run: Run;
@@ -64,18 +65,34 @@ function analyzedPage(
     }
   }
   const score = pageScore(categories, weights);
+  const entries = [...found].sort(byNumberThenId).map((finding) => {
+    const name =
+      finding.location.kind === "element"
+        ? outcome.names?.[String(finding.location.mark)]
+        : undefined;
+    return {
+      finding,
+      ignored: states.get(finding.fingerprint)?.kind === "ignored",
+      ...(name === undefined ? {} : { name }),
+    };
+  });
+  const suggestions = suggestionLists(entries);
   return {
     status: "done",
     error: null,
     screenshot: outcome.screenshot,
     annotatedPath: outcome.annotatedPath,
     categories,
+    // The page says which `null` is "not applicable"; the others are "not analyzed". Written only when there is one.
+    ...(outcome.notApplicable === undefined || outcome.notApplicable.length === 0
+      ? {}
+      : { notApplicable: outcome.notApplicable }),
     score,
     band: score === null ? null : band(score),
-    findings: [...found].sort(byNumberThenId).map((finding) => ({
-      finding,
-      ignored: states.get(finding.fingerprint)?.kind === "ignored",
-    })),
+    findings: entries,
+    groups: groupByRule(entries),
+    // Only a page that has suggestions of the AI has lists of them.
+    ...(suggestions.length > 0 ? { suggestions } : {}),
   };
 }
 
@@ -145,6 +162,7 @@ export function buildReport(input: ReportInput): ReportData {
       analyzedCategories: run.analyzedCategories ?? [],
       needsReview: run.needsReview ?? 0,
       models: [...models].sort(),
+      ...(run.promptVersions === undefined ? {} : { promptVersions: run.promptVersions }),
       formula: {
         scoreK: SCORE_K,
         penalty: { ...PENALTY },

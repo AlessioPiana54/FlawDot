@@ -7,7 +7,7 @@ import {
   type ViewportName,
 } from "./domain.js";
 import type { FindingDraft } from "./finding.js";
-import type { RunId } from "./ids.js";
+import type { MarkId, RunId } from "./ids.js";
 import type { AiAnalysisResponse } from "./schemas.js";
 
 // What travels between the kernel, an AI provider and the MCP server: one request per tile of a page, one answer
@@ -23,6 +23,13 @@ export type AiAnalyzerId = "ui-visual" | "ux-usability" | "conversion";
 
 /** Who wrote an answer: one of the two Claude models of the web app, or Claude Code in MCP mode. */
 export type AiModel = "claude-sonnet-5-5" | "claude-haiku-5-5" | "claude-code";
+
+/** What a report and a result call a model: the one name for the PDF, the text for Claude Code and the screen. */
+export const AI_MODEL_LABEL: Readonly<Record<AiModel, string>> = {
+  "claude-sonnet-5-5": "Claude Sonnet 5.5",
+  "claude-haiku-5-5": "Claude Haiku 5.5",
+  "claude-code": "Claude Code (subscription)",
+};
 
 /** The question for one tile of a page. Everything a fulfiller needs travels in it, whatever answers it. */
 export interface AiAnalysisRequest {
@@ -73,8 +80,6 @@ export interface ToDraftsOptions {
 interface Candidate {
   index: number;
   finding: AiAnalysisResponse["findings"][number];
-  /** The element the finding points at, or null for a problem of the whole page. */
-  element: Element | null;
 }
 
 /** Most severe first, then most certain, then first in the answer: the order in which findings are kept. */
@@ -103,6 +108,67 @@ function normalizeRuleKey(ruleKey: string, allowed: ReadonlySet<string>): string
 }
 
 /**
+ * Decides which findings of an answer are kept and which are dropped, and why. It looks at the mark only through
+ * `isKnownMark`, so it can run on the capture (`toDrafts`) and on the elements of a request (`droppedInAnswer`): the two
+ * must never disagree. The kept ones are the best 20 distinct ones, in rank order.
+ */
+function selectFindings(
+  response: AiAnalysisResponse,
+  isKnownMark: (mark: MarkId) => boolean,
+  allowedRuleKeys: ReadonlySet<string>,
+): { kept: Array<Candidate & { ruleKey: string }>; dropped: DroppedFinding[] } {
+  const dropped: DroppedFinding[] = [];
+  const valid: Candidate[] = [];
+
+  for (const [index, finding] of response.findings.entries()) {
+    if (finding.mark !== null && !isKnownMark(finding.mark)) {
+      dropped.push({ index, mark: finding.mark, reason: "unknown_mark" });
+    } else if (finding.confidence < MIN_AI_CONFIDENCE) {
+      dropped.push({ index, mark: finding.mark, reason: "low_confidence" });
+    } else {
+      valid.push({ index, finding });
+    }
+  }
+
+  // The same mark, rule and title is the same problem said twice (it would also have the same fingerprint). The
+  // best of them is kept, and the copies must not use up places of the 20.
+  const seen = new Set<string>();
+  const distinct: Array<Candidate & { ruleKey: string }> = [];
+  for (const candidate of valid.sort(byRank)) {
+    const ruleKey = normalizeRuleKey(candidate.finding.ruleKey, allowedRuleKeys);
+    const identity = JSON.stringify([candidate.finding.mark, ruleKey, candidate.finding.title]);
+    if (seen.has(identity)) {
+      dropped.push({ index: candidate.index, mark: candidate.finding.mark, reason: "duplicate" });
+    } else {
+      seen.add(identity);
+      distinct.push({ ...candidate, ruleKey });
+    }
+  }
+
+  for (const { index, finding } of distinct.slice(MAX_AI_FINDINGS)) {
+    dropped.push({ index, mark: finding.mark, reason: "over_limit" });
+  }
+  return {
+    kept: distinct.slice(0, MAX_AI_FINDINGS),
+    dropped: dropped.sort((a, b) => a.index - b.index),
+  };
+}
+
+/**
+ * What `toDrafts` would drop from an answer to a tile that has these marks, without the capture: a mark that is not in
+ * the tile, a finding that is not sure enough, a copy, one beyond the 20. The MCP server tells Claude Code, so that "Recorded
+ * 12" is not read as "12 will be in the report". A rule key that is not on the list of its analyzer is not a drop (it
+ * becomes `other:<slug>`), and the list is not needed here.
+ */
+export function droppedInAnswer(
+  response: AiAnalysisResponse,
+  marks: Iterable<number>,
+): DroppedFinding[] {
+  const known = new Set(marks);
+  return selectFindings(response, (mark) => known.has(mark), new Set()).dropped;
+}
+
+/**
  * Turns the answer to one tile into finding drafts. The answer is already validated (`parseAiResponse`), so what
  * is left to do is to decide what to keep. A finding is dropped, never an error, when its mark is not in the
  * capture, when the AI is not sure enough, or when there are too many; each drop is reported in `dropped` with
@@ -119,63 +185,38 @@ export function toDrafts(
   const elementByMark = new Map(
     capture.elements.map((element) => [element.mark, element] as const),
   );
-  const dropped: DroppedFinding[] = [];
-  const valid: Candidate[] = [];
+  const { kept, dropped } = selectFindings(
+    response,
+    (mark) => elementByMark.has(mark),
+    options.allowedRuleKeys,
+  );
 
-  for (const [index, finding] of response.findings.entries()) {
-    const element = finding.mark === null ? null : elementByMark.get(finding.mark);
-    if (element === undefined) {
-      dropped.push({ index, mark: finding.mark, reason: "unknown_mark" });
-    } else if (finding.confidence < MIN_AI_CONFIDENCE) {
-      dropped.push({ index, mark: finding.mark, reason: "low_confidence" });
-    } else {
-      valid.push({ index, finding, element });
-    }
-  }
-
-  // The same mark, rule and title is the same problem said twice (it would also have the same fingerprint). The
-  // best of them is kept, and the copies must not use up places of the 20.
-  const seen = new Set<string>();
-  const distinct: Array<Candidate & { ruleKey: string }> = [];
-  for (const candidate of valid.sort(byRank)) {
-    const ruleKey = normalizeRuleKey(candidate.finding.ruleKey, options.allowedRuleKeys);
-    const identity = JSON.stringify([candidate.finding.mark, ruleKey, candidate.finding.title]);
-    if (seen.has(identity)) {
-      dropped.push({ index: candidate.index, mark: candidate.finding.mark, reason: "duplicate" });
-    } else {
-      seen.add(identity);
-      distinct.push({ ...candidate, ruleKey });
-    }
-  }
-
-  for (const { index, finding } of distinct.slice(MAX_AI_FINDINGS)) {
-    dropped.push({ index, mark: finding.mark, reason: "over_limit" });
-  }
-
-  const drafts = distinct
-    .slice(0, MAX_AI_FINDINGS)
+  const drafts = kept
     .sort((a, b) => a.index - b.index)
-    .map(({ finding, element, ruleKey }): FindingDraft => ({
-      category: options.category,
-      severity: finding.severity,
-      ruleKey,
-      title: finding.title,
-      explanation: finding.explanation,
-      fix: finding.fix,
-      evidence: finding.evidence,
-      principle: { code: finding.principle.code, label: finding.principle.label },
-      source: { kind: "ai", confidence: finding.confidence, model: options.model },
-      location:
-        element === null
-          ? { kind: "page" }
-          : {
-              kind: "element",
-              mark: element.mark,
-              selector: element.selector,
-              box: element.box,
-              count: 1,
-            },
-    }));
+    .map(({ finding, ruleKey }): FindingDraft => {
+      const element = finding.mark === null ? undefined : elementByMark.get(finding.mark);
+      return {
+        category: options.category,
+        severity: finding.severity,
+        ruleKey,
+        title: finding.title,
+        explanation: finding.explanation,
+        fix: finding.fix,
+        evidence: finding.evidence,
+        principle: { code: finding.principle.code, label: finding.principle.label },
+        source: { kind: "ai", confidence: finding.confidence, model: options.model },
+        location:
+          element === undefined
+            ? { kind: "page" }
+            : {
+                kind: "element",
+                mark: element.mark,
+                selector: element.selector,
+                box: element.box,
+                count: 1,
+              },
+      };
+    });
 
-  return { drafts, dropped: dropped.sort((a, b) => a.index - b.index) };
+  return { drafts, dropped };
 }

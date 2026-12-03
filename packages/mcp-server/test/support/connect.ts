@@ -4,6 +4,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { defaultSettings, type AnalysisPlan, type ReportData } from "@flawdot/core-model";
 import { runId } from "@flawdot/test-support";
 import { createMcpServer, type McpServerDeps } from "../../src/index.js";
+import { createRequestQueue, type RequestQueue } from "../../src/request-queue.js";
 import { fakeHandle, type FakeHandle } from "./fake-handle.js";
 import { makeReport } from "./report.js";
 
@@ -17,6 +18,8 @@ export const R2 = runId(2);
 export interface Connected {
   readonly client: Client;
   readonly server: ReturnType<typeof createMcpServer>;
+  /** The queue of the requests for Claude Code: a test puts requests in it, as the kernel would. */
+  readonly queue: RequestQueue;
   /** The run that the next `analyze` hands out. Tests drive it by hand. */
   readonly handles: FakeHandle[];
   readonly analyze: ReturnType<typeof vi.fn<(plan: AnalysisPlan) => FakeHandle>>;
@@ -36,12 +39,14 @@ export async function connect(override: Partial<McpServerDeps> = {}): Promise<Co
   });
   const report = vi.fn((_id: string): Promise<ReportData> => Promise.resolve(makeReport()));
   const logs: string[] = [];
+  const queue = createRequestQueue();
 
   const server = createMcpServer({
     flawdot: { analyze, report: (id) => report(id) },
     settings: { get: () => Promise.resolve(defaultSettings()) },
     images: () => Promise.resolve({ data: PNG_BASE64, mimeType: "image/png" }),
     ai: { kind: "none" },
+    inbox: queue,
     version: "1.2.3",
     log: (line) => logs.push(line),
     nextWaitMs: 30,
@@ -55,6 +60,7 @@ export async function connect(override: Partial<McpServerDeps> = {}): Promise<Co
   return {
     client,
     server,
+    queue,
     handles,
     analyze,
     report,

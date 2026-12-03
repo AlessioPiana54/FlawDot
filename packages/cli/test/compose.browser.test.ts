@@ -40,6 +40,48 @@ afterEach(async () => {
   rmSync(home, { recursive: true, force: true });
 });
 
+type Block = { type: string; text?: string; data?: string };
+type Called = Awaited<ReturnType<Client["callTool"]>>;
+
+/**
+ * Plays Claude Code: asks `flawdot_next`, and while it hands out a task answers it with `flawdot_record_findings`
+ * (one suggestion on the first circle of the first task, a good empty answer for the others), until the result comes.
+ * It counts the tasks, so a test can see that the AI really was asked.
+ */
+async function playClaudeCode(client: Client, runId: string) {
+  let tasks = 0;
+  for (let round = 0; round < 80; round += 1) {
+    const result = await client.callTool({ name: "flawdot_next", arguments: { runId } });
+    const text = (result.content as Block[]).find((block) => block.type === "text")?.text ?? "";
+    if (!text.startsWith("Task for the analysis")) return { result: result as Called, tasks };
+    tasks += 1;
+    const requestId = /requestId: (\S+)/.exec(text)?.[1];
+    const mark = /^ (\d+)\. /m.exec(text)?.[1];
+    const findings =
+      tasks === 1 && mark !== undefined
+        ? [
+            {
+              mark: Number(mark),
+              severity: "medium",
+              ruleKey: "weak-affordance",
+              title: "The picture does not say what it is for",
+              explanation: "A visitor cannot tell what the picture is.",
+              fix: "Say in words what the picture shows.",
+              evidence: null,
+              principle: { code: null, label: "Recognition rather than recall" },
+              confidence: 0.8,
+            },
+          ]
+        : [];
+    const recorded = await client.callTool({
+      name: "flawdot_record_findings",
+      arguments: { requestId, findings },
+    });
+    expect(recorded.isError).toBeFalsy();
+  }
+  throw new Error("flawdot_next never gave the result");
+}
+
 describe("flawdot mcp with a real browser", () => {
   it("analyzes a page and gives back the problems and the shrunk picture", async () => {
     const core = composeCore({ home });
@@ -56,14 +98,18 @@ describe("flawdot mcp with a real browser", () => {
       const runId = /Run id: (\w+)/.exec(JSON.stringify(started))?.[1];
       expect(runId).toBeDefined();
 
-      const result = await client.callTool({ name: "flawdot_next", arguments: { runId } });
+      const { result, tasks } = await playClaudeCode(client, String(runId));
 
       expect(result.isError).toBeFalsy();
-      const blocks = result.content as { type: string; text?: string; data?: string }[];
+      const blocks = result.content as Block[];
       const text = blocks.find((block) => block.type === "text")?.text ?? "";
       expect(text).toContain("completed");
       expect(text).toMatch(/\d+\. \[critical\] Image has no text alternative/);
       expect(text).toContain("Verified");
+      // Claude Code was asked about every tile of the tall page, by the three checks, and its suggestion is in the result
+      expect(tasks).toBeGreaterThanOrEqual(3);
+      expect(text).toContain("AI suggestion");
+      expect(text).toContain("Claude Code (subscription)");
 
       const image = blocks.find((block) => block.type === "image");
       const metadata = await sharp(Buffer.from(image?.data ?? "", "base64")).metadata();

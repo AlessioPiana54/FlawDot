@@ -120,8 +120,21 @@ const scan = (baseRef) => {
   }
 
   for (const f of deleted) if (isTest(f)) flag("test-deleted", f, "file deleted");
+  // Assertions that were removed with the user's ok (docs/CONSTRAINTS.md section 7, E3): the exact file and the exact
+  // line. Anything else that is removed is still a violation. The entry goes when the branch is merged.
+  const APPROVED_REMOVED_ASSERTIONS = [
+    { file: "packages/kernel/test/dedupe.test.ts", text: "expect(kept).toEqual([axe]);" }, // E3
+    { file: "packages/kernel/test/dedupe.test.ts", text: "expect(dropped).toEqual([duplicate]);" }, // E3
+  ];
+  const isApprovedRemoval = (f, text) =>
+    APPROVED_REMOVED_ASSERTIONS.some((a) => a.file === f && a.text === text.trim());
   for (const { file: f, text } of removed) {
-    if (isTest(f) && !deleted.includes(f) && /\b(expect|assert)\b/.test(text)) {
+    if (
+      isTest(f) &&
+      !deleted.includes(f) &&
+      /\b(expect|assert)\b/.test(text) &&
+      !isApprovedRemoval(f, text)
+    ) {
       flag("assertion-removed", f, text);
     }
   }

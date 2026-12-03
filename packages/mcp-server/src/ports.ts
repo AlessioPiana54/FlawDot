@@ -1,5 +1,6 @@
 import type { AiMode, SettingsRepository } from "@flawdot/core-model";
 import type { FlawDot } from "@flawdot/kernel";
+import type { RequestInbox } from "./request-queue.js";
 import type { Log } from "./result.js";
 
 /** A picture ready to go in a result: PNG bytes as base64. */
@@ -25,6 +26,12 @@ export interface McpServerDeps {
    * fulfiller: it is not for a tool to say.
    */
   readonly ai: AiMode;
+  /**
+   * The side of the queue of the AI that Claude Code uses: the tasks `flawdot_next` hands out and the answers that
+   * `flawdot_record_findings` takes. The other side, `submit`, is for the kernel: the one that builds the server gives
+   * the same object to both, so the server does not know the fulfiller.
+   */
+  readonly inbox: RequestInbox;
   readonly version: string;
   /** Where the detail of an unexpected error goes. The cli gives stderr. The server never writes to stdout. */
   readonly log: Log;

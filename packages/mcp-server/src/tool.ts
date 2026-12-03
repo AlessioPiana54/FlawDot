@@ -13,6 +13,12 @@ export interface ToolDeps extends Omit<McpServerDeps, "version" | "nextWaitMs"> 
 /** What a call brings with it. `signal` aborts when the client cancels the call or closes the connection. */
 export interface ToolContext {
   readonly signal: AbortSignal;
+  /**
+   * Tells the client how far a long call is. It is there only when the client asked for it (it sent a progress token),
+   * so a tool does not know the token: it calls this when it is set, and does nothing when it is not. It does not wait
+   * and never throws.
+   */
+  readonly progress?: (update: { progress: number; total: number; message: string }) => void;
 }
 
 export interface ToolSpec<Schema extends z.ZodObject> {

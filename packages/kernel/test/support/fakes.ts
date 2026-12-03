@@ -3,6 +3,12 @@ import {
   captureSchema,
   findingDraftSchema,
   type AbortSignalLike,
+  type AiAnalysisRequest,
+  type AiAnalyzer,
+  type AiAnalyzerId,
+  type AiFulfiller,
+  type AiFulfillment,
+  type AiMode,
   type AnalysisPlan,
   type AnalyzerPlugin,
   type AnalyzerContext,
@@ -22,8 +28,19 @@ import {
   type ViewportName,
 } from "@flawdot/core-model";
 import { createInMemoryStorage, type InMemoryStorage } from "@flawdot/storage";
-import { ManualClock, findingId, runId } from "@flawdot/test-support";
-import { createFlawDot, type FlawDot, type RunHandle } from "../../src/index.js";
+import {
+  ManualClock,
+  findingId,
+  runId,
+  sampleAiRequest,
+  sampleTiledCapture,
+} from "@flawdot/test-support";
+import {
+  createFlawDot,
+  createNoAiFulfiller,
+  type FlawDot,
+  type RunHandle,
+} from "../../src/index.js";
 
 export const ORIGIN = "https://example.com";
 export const URL_A = `${ORIGIN}/`;
@@ -80,6 +97,8 @@ export interface Behaviour {
   afterAnalysis?: () => void;
   /** It does not call `onLive`: an input that forgot the analyzers. */
   skipsLive?: true;
+  /** The page is cut into two tiles and has three elements, the marks 1 to 3 (what the AI is asked about). */
+  tiled?: true;
 }
 
 export interface CaptureCall {
@@ -114,7 +133,9 @@ export function fakeInput(script: Record<string, Behaviour> = {}) {
         });
         throw new FlawDotError("CANCELLED", "The capture was cancelled.");
       }
-      const capture = makeCapture(page, viewport, ctx.runId);
+      const capture = behaviour.tiled
+        ? sampleTiledCapture({ runId: ctx.runId, page, viewport })
+        : makeCapture(page, viewport, ctx.runId);
       if (!behaviour.skipsLive) await onLive?.(live, capture);
       behaviour.afterAnalysis?.();
       return capture;
@@ -188,6 +209,65 @@ export function fakeAnalyzer(
   return { analyzer, calls };
 }
 
+export interface FakeAiAnalyzerOptions {
+  /** How many requests it asks for each page. By default one for each tile of the capture. */
+  requests?: number;
+  /** The rule keys that it states. */
+  ruleKeys?: string[];
+}
+
+/** An analyzer of the AI that asks one question for each tile. What it asks is only a question: it knows no pack. */
+export function fakeAiAnalyzer(
+  id: AiAnalyzerId,
+  category: Category,
+  options: FakeAiAnalyzerOptions = {},
+): AiAnalyzer {
+  return {
+    kind: "ai",
+    id,
+    category,
+    ruleKeys: new Set(options.ruleKeys ?? ["weak-affordance"]),
+    buildRequests: (capture) =>
+      Array.from({ length: options.requests ?? capture.tiles?.length ?? 1 }, (_, tile) =>
+        sampleAiRequest({
+          analyzer: id,
+          tile,
+          requestId: `${id}-${String(tile)}`,
+          promptVersion: `${id}@1`,
+          runId: capture.runId,
+          pageUrl: capture.page.url,
+        }),
+      ),
+    mergeTileDrafts: (perTile) => perTile.flat(),
+  };
+}
+
+type Answer = AiFulfillment | "not_analyzed";
+
+/** A fulfiller that answers as the script says. It counts the requests and how many were with it at the same time. */
+export function scriptedAi(
+  mode: AiMode["kind"],
+  answer: (request: AiAnalysisRequest, signal: AbortSignalLike) => Promise<Answer> | Answer,
+) {
+  const requests: AiAnalysisRequest[] = [];
+  let active = 0;
+  let peak = 0;
+  const fulfiller: AiFulfiller = {
+    mode,
+    fulfill: async (request, signal) => {
+      requests.push(request);
+      active += 1;
+      peak = Math.max(peak, active);
+      try {
+        return await answer(request, signal);
+      } finally {
+        active -= 1;
+      }
+    },
+  };
+  return { fulfiller, requests, peak: () => peak, factory: () => fulfiller };
+}
+
 export const returning = (drafts: FindingDraft[], needsReview = 0) =>
   fakeAnalyzer(() => ({ drafts, needsReview }));
 
@@ -212,7 +292,14 @@ export function fakeAnnotator(options: AnnotatorOptions = {}) {
   return { annotator, calls };
 }
 
+/** Nobody answers the AI: the AI step stays off, as for a run with the rules only. */
+export const noAnswer = (): AiFulfiller => createNoAiFulfiller();
+
 export interface KernelOptions {
+  /** Who answers the AI for the mode of a plan. By default nobody does. */
+  ai?: (mode: AiMode) => AiFulfiller;
+  /** Analyzers of the AI, given to the kernel next to the rule analyzers. */
+  aiAnalyzers?: AiAnalyzer[];
   input?: ReturnType<typeof fakeInput>;
   analyzers?: ReturnType<typeof fakeAnalyzer>[];
   /** Analyzers of other kinds, given to the kernel next to the rule analyzers. */
@@ -235,11 +322,16 @@ export function makeKernel(options: KernelOptions = {}) {
   const kernel: FlawDot = createFlawDot({
     entry: options.entry ?? "web",
     inputs: [input.input],
-    analyzers: [...analyzers.map((a) => a.analyzer), ...(options.extraAnalyzers ?? [])],
+    analyzers: [
+      ...analyzers.map((a) => a.analyzer),
+      ...(options.aiAnalyzers ?? []),
+      ...(options.extraAnalyzers ?? []),
+    ],
     repos: options.wrap?.(storage) ?? storage,
     annotator: annotator.annotator,
     clock,
     ids,
+    ai: options.ai ?? noAnswer,
   });
   return { kernel, storage, clock, ids, input, analyzers, annotator };
 }

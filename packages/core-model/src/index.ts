@@ -8,6 +8,7 @@ export * from "./scoring.js";
 export * from "./numbering.js";
 export * from "./settings.js";
 export * from "./schemas.js";
+export * from "./ai-axe.js";
 export * from "./ai-request.js";
 export * from "./plugins.js";
 export * from "./errors.js";
