@@ -84,6 +84,9 @@ export type RunStatus = z.infer<typeof runStatusSchema>;
 const hasNoDuplicates = (values: readonly string[]): boolean =>
   new Set(values).size === values.length;
 
+/** The longest accessible name of an element that is kept (the capture cuts a longer one). */
+export const ELEMENT_NAME_MAX = 120;
+
 /**
  * What happened to one page and viewport of a run. Nothing else keeps it: a capture that failed has no findings, and
  * without this record it would look like a page with no problems (a score of 100). A pair that is not here was never
@@ -108,6 +111,12 @@ export const captureOutcomeSchema = z.discriminatedUnion("status", [
     needsReview: z.int().nonnegative(),
     /** How many analyzers failed on this capture (each one also sent an `analysis_failed` event). */
     analysisFailures: z.int().nonnegative(),
+    /**
+     * The visible name of each element that has a problem on this capture, by its mark (the number, as text). The report
+     * is built from what is saved and never sees the capture, so the names that it shows are kept here. An element with
+     * no name has no entry. Absent when no element has a name: older runs have none.
+     */
+    names: z.record(z.string().regex(/^[1-9]\d*$/), z.string().max(ELEMENT_NAME_MAX)).optional(),
   }),
   z.object({
     url: httpUrlSchema,
@@ -185,7 +194,6 @@ export const boxSchema = z.object({
 });
 export type Box = z.infer<typeof boxSchema>;
 
-export const ELEMENT_NAME_MAX = 120;
 /** A CSS selector is built by the capture code and stored in every finding: a limit keeps it bounded. */
 export const SELECTOR_MAX = 2000;
 

@@ -92,7 +92,7 @@ describe("main: flawdot mcp, over real pipes", () => {
     const result = initialized["result"] as { serverInfo: { name: string; version: string } };
     expect(result.serverInfo).toMatchObject({ name: "flawdot", version: "1.2.3" });
     const tools = (listed["result"] as { tools: { name: string }[] }).tools.map((t) => t.name);
-    expect(tools.sort()).toEqual(["flawdot_analyze", "flawdot_next"]);
+    expect(tools.sort()).toEqual(["flawdot_analyze", "flawdot_next", "flawdot_record_findings"]);
   });
 
   it("writes only protocol messages to stdout, and nothing to stderr, in a whole session", async () => {

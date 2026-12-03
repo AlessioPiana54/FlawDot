@@ -65,10 +65,17 @@ function analyzedPage(
     }
   }
   const score = pageScore(categories, weights);
-  const entries = [...found].sort(byNumberThenId).map((finding) => ({
-    finding,
-    ignored: states.get(finding.fingerprint)?.kind === "ignored",
-  }));
+  const entries = [...found].sort(byNumberThenId).map((finding) => {
+    const name =
+      finding.location.kind === "element"
+        ? outcome.names?.[String(finding.location.mark)]
+        : undefined;
+    return {
+      finding,
+      ignored: states.get(finding.fingerprint)?.kind === "ignored",
+      ...(name === undefined ? {} : { name }),
+    };
+  });
   const suggestions = suggestionLists(entries);
   return {
     status: "done",

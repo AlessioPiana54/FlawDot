@@ -73,15 +73,36 @@ describe("the built flawdot", () => {
     await client.connect(transport);
     try {
       const { tools } = await client.listTools();
-      expect(tools.map((tool) => tool.name).sort()).toEqual(["flawdot_analyze", "flawdot_next"]);
+      expect(tools.map((tool) => tool.name).sort()).toEqual([
+        "flawdot_analyze",
+        "flawdot_next",
+        "flawdot_record_findings",
+      ]);
 
       const started = await client.callTool({
         name: "flawdot_analyze",
         arguments: { url, viewports: ["desktop"] },
       });
       const runId = /Run id: (\w+)/.exec(JSON.stringify(started))?.[1];
-      const result = await client.callTool({ name: "flawdot_next", arguments: { runId } });
 
+      // Claude Code: answer every task that flawdot_next hands out with an empty list, until the result comes
+      let result = await client.callTool({ name: "flawdot_next", arguments: { runId } });
+      let tasks = 0;
+      const textOf = (called: typeof result): string =>
+        (called.content as { type: string; text?: string }[]).find((b) => b.type === "text")
+          ?.text ?? "";
+      while (textOf(result).startsWith("Task for the analysis") && tasks < 80) {
+        tasks += 1;
+        const requestId = /requestId: (\S+)/.exec(textOf(result))?.[1];
+        const recorded = await client.callTool({
+          name: "flawdot_record_findings",
+          arguments: { requestId, findings: [] },
+        });
+        expect(recorded.isError).toBeFalsy();
+        result = await client.callTool({ name: "flawdot_next", arguments: { runId } });
+      }
+
+      expect(tasks).toBeGreaterThan(0);
       expect(result.isError).toBeFalsy();
       const blocks = result.content as { type: string; text?: string }[];
       expect(blocks.find((block) => block.type === "text")?.text).toMatch(

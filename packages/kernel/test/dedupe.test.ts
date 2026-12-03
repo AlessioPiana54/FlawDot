@@ -71,12 +71,50 @@ describe("dedupeAiAgainstRules", () => {
     expect(dedupeAiAgainstRules(findings).kept).toEqual(findings);
   });
 
-  it("never drops a problem of the whole page, whichever side it is on", () => {
-    const findings = [rule("heading-order", null), ai("hard-to-scan-content", null)];
-    const mixed = [rule("heading-order", 5), ai("hard-to-scan-content", null)];
+  describe("a problem of the whole page", () => {
+    it("is dropped when a rule of axe made an equivalent problem of the whole page, and the rule stays", () => {
+      const axe = rule("page-has-heading-one", null);
+      const duplicate = ai("hard-to-scan-content", null);
 
-    expect(dedupeAiAgainstRules(findings).kept).toEqual(findings);
-    expect(dedupeAiAgainstRules(mixed).kept).toEqual(mixed);
+      const { kept, dropped } = dedupeAiAgainstRules([duplicate, axe]);
+
+      expect(kept).toEqual([axe]);
+      expect(dropped).toEqual([duplicate]);
+    });
+
+    it("stays when the rule of axe is on an element: only the same side is the same problem", () => {
+      const mixed = [rule("heading-order", 5), ai("hard-to-scan-content", null)];
+
+      expect(dedupeAiAgainstRules(mixed).kept).toEqual(mixed);
+    });
+
+    it("stays when the rule of the whole page is not one that says the same thing", () => {
+      const findings = [rule("document-title", null), ai("hard-to-scan-content", null)];
+
+      expect(dedupeAiAgainstRules(findings).kept).toEqual(findings);
+    });
+
+    it("stays when its key is not in the table, an other:<slug> key included", () => {
+      const findings = [
+        rule("page-has-heading-one", null),
+        ai("weak-affordance", null),
+        ai("other:something-else", null),
+      ];
+
+      expect(dedupeAiAgainstRules(findings).kept).toEqual(findings);
+    });
+
+    it("does not drop a problem on an element because of a rule of the whole page", () => {
+      const findings = [rule("page-has-heading-one", null), ai("hard-to-scan-content", 5)];
+
+      expect(dedupeAiAgainstRules(findings).kept).toEqual(findings);
+    });
+
+    it("looks at the source: a rule with the key of an AI rule does not drop the AI one", () => {
+      const findings = [rule("hard-to-scan-content", null), ai("hard-to-scan-content", null)];
+
+      expect(dedupeAiAgainstRules(findings).kept).toEqual(findings);
+    });
   });
 
   it("drops the duplicate when any of the rules on that element is in the table", () => {

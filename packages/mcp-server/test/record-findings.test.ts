@@ -1,0 +1,176 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { sampleAiRequest } from "@flawdot/test-support";
+import { connect, textOf, R1, type Connected } from "./support/connect.js";
+
+const finding = (overrides: Record<string, unknown> = {}) => ({
+  mark: 1,
+  severity: "medium",
+  ruleKey: "weak-affordance",
+  title: "A problem",
+  explanation: "Why.",
+  fix: "How.",
+  evidence: null,
+  principle: { code: null, label: "A principle" },
+  confidence: 0.8,
+  ...overrides,
+});
+
+let c: Connected | undefined;
+afterEach(async () => {
+  await c?.close();
+  c = undefined;
+});
+
+/** A request that waits in the queue, as the kernel would have put it. Its promise is returned to see it settle. */
+function ask(connected: Connected, requestId = "req-1") {
+  const controller = new AbortController();
+  const answered = connected.queue.submit(
+    sampleAiRequest({ requestId, runId: R1 }),
+    controller.signal,
+  );
+  answered.catch(() => undefined);
+  return { answered, controller };
+}
+
+const record = (connected: Connected, args: Record<string, unknown>) =>
+  connected.client.callTool({ name: "flawdot_record_findings", arguments: args });
+
+describe("flawdot_record_findings", () => {
+  it("is listed, with the answer it takes in its schema", async () => {
+    c = await connect({ ai: { kind: "subscription" } });
+
+    const { tools } = await c.client.listTools();
+
+    const tool = tools.find((one) => one.name === "flawdot_record_findings");
+    expect(tool?.inputSchema.properties).toHaveProperty("requestId");
+    expect(tool?.inputSchema.properties).toHaveProperty("findings");
+    expect(tool?.annotations).toMatchObject({ readOnlyHint: false, idempotentHint: false });
+  });
+
+  it.each([
+    { kind: "none" },
+    { kind: "byok", model: "claude-sonnet-5-5", tier: "accurate" },
+  ] as const)(
+    "is not offered when Claude Code is not the one that answers the AI (%j)",
+    async (ai) => {
+      c = await connect({ ai });
+
+      const { tools } = await c.client.listTools();
+
+      expect(tools.map((tool) => tool.name)).not.toContain("flawdot_record_findings");
+    },
+  );
+
+  it("gives the answer to the request that waits, and says how many findings it took", async () => {
+    c = await connect({ ai: { kind: "subscription" } });
+    const { answered } = ask(c);
+
+    const result = await record(c, { requestId: "req-1", findings: [finding(), finding()] });
+
+    expect(result.isError).toBeFalsy();
+    expect(textOf(result)).toContain("Recorded 2 findings");
+    expect(textOf(result)).toContain("flawdot_next");
+    await expect(answered).resolves.toMatchObject({ findings: [{ mark: 1 }, { mark: 1 }] });
+  });
+
+  it("takes an answer with no finding, a tile with no problem", async () => {
+    c = await connect({ ai: { kind: "subscription" } });
+    const { answered } = ask(c);
+
+    const result = await record(c, { requestId: "req-1", findings: [] });
+
+    expect(textOf(result)).toContain("Recorded 0 findings");
+    await expect(answered).resolves.toEqual({ findings: [] });
+  });
+
+  it("says that a request is unknown, and where to find the current one", async () => {
+    c = await connect({ ai: { kind: "subscription" } });
+
+    const result = await record(c, { requestId: "nope", findings: [] });
+
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toMatch(/unknown/i);
+    expect(textOf(result)).toContain("flawdot_next");
+  });
+
+  it("says that a request was already answered", async () => {
+    c = await connect({ ai: { kind: "subscription" } });
+    ask(c);
+    await record(c, { requestId: "req-1", findings: [] });
+
+    const result = await record(c, { requestId: "req-1", findings: [] });
+
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toMatch(/already/i);
+  });
+
+  it("says that a request expired when nobody waits for it any more", async () => {
+    c = await connect({ ai: { kind: "subscription" } });
+    const { controller } = ask(c);
+    controller.abort();
+
+    const result = await record(c, { requestId: "req-1", findings: [] });
+
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toMatch(/expired|no longer/i);
+  });
+
+  it("refuses a mark that is not in the tile, names it and the ones that are, and keeps the request", async () => {
+    c = await connect({ ai: { kind: "subscription" } });
+    const { answered } = ask(c);
+
+    const result = await record(c, {
+      requestId: "req-1",
+      findings: [finding({ mark: 1 }), finding({ mark: 42 })],
+    });
+
+    expect(result.isError).toBe(true);
+    const text = textOf(result);
+    expect(text).toContain("42");
+    expect(text).toMatch(/marks? (in this tile|of this tile)/i);
+    expect(text).toContain("1");
+    expect(text).toMatch(/same requestId|try again/i);
+    expect(c.queue.peek(R1)?.requestId).toBe("req-1");
+    // the same request can still be answered, and then it settles
+    await record(c, { requestId: "req-1", findings: [finding({ mark: 1 })] });
+    await expect(answered).resolves.toMatchObject({ findings: [{ mark: 1 }] });
+  });
+
+  describe("a call that is not valid", () => {
+    it.each([
+      ["a key that was not asked for", { requestId: "req-1", findings: [], extra: 1 }],
+      [
+        "a text that is too long",
+        { requestId: "req-1", findings: [finding({ title: "x".repeat(5000) })] },
+      ],
+      ["a confidence above 1", { requestId: "req-1", findings: [finding({ confidence: 2 })] }],
+      [
+        "a finding with a key that was not asked for",
+        { requestId: "req-1", findings: [{ ...finding(), position: 3 }] },
+      ],
+      ["no request id", { findings: [] }],
+    ])("is an error with %s, and the request is not used", async (_label, args) => {
+      c = await connect({ ai: { kind: "subscription" } });
+      ask(c);
+
+      const result = await record(c, args);
+
+      expect(result.isError).toBe(true);
+      expect(c.queue.peek(R1)?.requestId).toBe("req-1");
+    });
+
+    it("is an error, with a short text, when there are far too many findings", async () => {
+      c = await connect({ ai: { kind: "subscription" } });
+      ask(c);
+
+      const result = await record(c, {
+        requestId: "req-1",
+        findings: Array.from({ length: 5000 }, () => ({})),
+      });
+
+      expect(result.isError).toBe(true);
+      expect(textOf(result).length).toBeLessThan(2000);
+      expect(c.queue.peek(R1)?.requestId).toBe("req-1");
+    });
+  });
+});

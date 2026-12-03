@@ -27,8 +27,12 @@ export interface AiSession {
    * queue of Claude Code, not while it waits for a place here.
    */
   ask(request: AiAnalysisRequest, signal: AbortSignalLike): Promise<AiFulfillment | "not_analyzed">;
-  /** Whether a failure is to be told: a refused key only the first time, any other failure always. */
-  shouldReport(error: FlawDotErrorShape): boolean;
+  /**
+   * Gives the right to tell a refused key to the first caller of the run, and to nobody after it. It is called at the
+   * moment the event goes out, never earlier: if the page is lost before that (the save fails), the right is still there
+   * for the next page. It does not wait for anything, so two pages that are done together cannot both get it.
+   */
+  claimAuthReport(): boolean;
 }
 
 export function createAiSession(
@@ -54,8 +58,7 @@ export function createAiSession(
           throw error;
         }
       }),
-    shouldReport(error) {
-      if (error.code !== "AI_AUTH") return true;
+    claimAuthReport() {
       const first = !refusalTold;
       refusalTold = true;
       return first;

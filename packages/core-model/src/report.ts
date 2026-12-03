@@ -1,5 +1,6 @@
 import * as z from "zod";
 import {
+  ELEMENT_NAME_MAX,
   aiModeSchema,
   categorySchema,
   httpUrlSchema,
@@ -20,8 +21,15 @@ import { bandSchema, categoryWeightsSchema } from "./scoring.js";
 const count = z.int().nonnegative();
 const score = z.int().min(0).max(100).nullable(); // null is "—": that category was not analyzed
 
-/** A finding is not extended with a field: its schema has a rule of its own, so the pair is kept apart. */
-export const reportFindingSchema = z.object({ finding: findingSchema, ignored: z.boolean() });
+/**
+ * A finding is not extended with a field: its schema has a rule of its own, so the pair is kept apart. `name` is the
+ * visible name of the element of the finding, when it has one: it is page text, and is shown quoted, as data.
+ */
+export const reportFindingSchema = z.object({
+  finding: findingSchema,
+  ignored: z.boolean(),
+  name: z.string().max(ELEMENT_NAME_MAX).optional(),
+});
 export type ReportFinding = z.infer<typeof reportFindingSchema>;
 
 /**

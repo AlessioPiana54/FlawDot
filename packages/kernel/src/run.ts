@@ -67,6 +67,7 @@ async function runTask(
         analyzed: CATEGORIES.filter((category) => task.analyzed.includes(category)),
         needsReview: task.needsReview,
         analysisFailures: task.problems.length,
+        ...(Object.keys(task.names).length > 0 ? { names: task.names } : {}),
       },
       ...(Object.keys(task.promptVersions).length > 0
         ? { promptVersions: task.promptVersions }

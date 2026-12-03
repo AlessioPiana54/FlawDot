@@ -30,6 +30,21 @@ describe("captureOutcome", () => {
     expect(captureOutcomeSchema.safeParse({ ...done, annotatedPath: null }).success).toBe(true);
   });
 
+  it("accepts the visible names of the elements that have a problem, by mark", () => {
+    const named = { ...done, names: { "1": "Buy now", "12": "Terms" } };
+
+    expect(captureOutcomeSchema.parse(named)).toEqual(named);
+  });
+
+  it.each([
+    ["a name that is not text", { ...done, names: { "1": 5 } }],
+    ["a name over 120 characters", { ...done, names: { "1": "x".repeat(121) } }],
+    ["a key that is not a mark", { ...done, names: { first: "Buy now" } }],
+    ["a mark that is zero", { ...done, names: { "0": "Buy now" } }],
+  ])("rejects %s in the names", (_label, outcome) => {
+    expect(captureOutcomeSchema.safeParse(outcome).success).toBe(false);
+  });
+
   it.each([
     ["a failed capture with no error", { ...failed, error: undefined }],
     ["a done capture with no screenshot", { ...done, screenshot: undefined }],

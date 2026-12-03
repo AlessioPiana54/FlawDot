@@ -197,6 +197,52 @@ describe("the AI step", () => {
     expect(report.appendix.analyzedCategories).toEqual(["accessibility"]);
   });
 
+  it("still tells a refused key on the next page when the first page is lost before it could tell it", async () => {
+    const ai = scriptedAi("subscription", () => {
+      throw new FlawDotError("AI_AUTH", "The key was refused.");
+    });
+    let saves = 0;
+    const { kernel } = makeKernel({
+      input: tiledInput(),
+      aiAnalyzers: [ux],
+      ai: ai.factory,
+      wrap: (storage) => ({
+        ...storage,
+        findings: {
+          ...storage.findings,
+          saveAll: async (batch) => {
+            saves += 1;
+            if (saves === 1) throw new Error("The disk is full.");
+            await storage.findings.saveAll(batch);
+          },
+        },
+      }),
+    });
+
+    const events = await collect(kernel.analyze(plan([target(URL_A), target(URL_B)])));
+
+    expect(events.filter((one) => one.type === "capture_failed")).toHaveLength(1);
+    const failures = events.filter((one) => one.type === "analysis_failed");
+    expect(failures).toMatchObject([{ error: { code: "AI_AUTH" } }]);
+  });
+
+  it("tells a refused key with the first analyzer of the list, not with the one that failed first", async () => {
+    const ai = scriptedAi("subscription", async (request) => {
+      if (request.analyzer === "ux-usability") await new Promise<void>((r) => setImmediate(r));
+      throw new FlawDotError("AI_AUTH", "The key was refused.");
+    });
+    const { kernel } = makeKernel({
+      input: tiledInput(),
+      aiAnalyzers: [ux, conversion],
+      ai: ai.factory,
+    });
+
+    const events = await collect(kernel.analyze(plan()));
+
+    const failures = events.filter((one) => one.type === "analysis_failed");
+    expect(failures).toMatchObject([{ analyzer: "ux-usability" }]);
+  });
+
   it("never has more than 4 requests with the fulfiller at the same time", async () => {
     const wide = fakeAiAnalyzer("ui-visual", "ui", { requests: 9 });
     const ai = scriptedAi("subscription", async () => {

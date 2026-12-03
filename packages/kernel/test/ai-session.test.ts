@@ -127,17 +127,18 @@ describe("createAiSession", () => {
   });
 });
 
-describe("shouldReport", () => {
-  const shape = (code: "AI_AUTH" | "TIMEOUT") => ({ code, message: "m", retryable: false });
-
-  it("says a refused key once, and every other failure each time", () => {
+describe("claimAuthReport", () => {
+  it("gives the right to tell a refused key to the first caller only", () => {
     const session = createAiSession(holding().fulfiller);
 
-    expect([1, 2, 3].map(() => session.shouldReport(shape("AI_AUTH")))).toEqual([
-      true,
-      false,
-      false,
-    ]);
-    expect([1, 2].map(() => session.shouldReport(shape("TIMEOUT")))).toEqual([true, true]);
+    expect([1, 2, 3].map(() => session.claimAuthReport())).toEqual([true, false, false]);
+  });
+
+  it("is not shared between sessions, so a refused key of one run does not silence another", () => {
+    const first = createAiSession(holding().fulfiller);
+    const second = createAiSession(holding().fulfiller);
+
+    expect(first.claimAuthReport()).toBe(true);
+    expect(second.claimAuthReport()).toBe(true);
   });
 });

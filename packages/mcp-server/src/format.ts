@@ -1,10 +1,13 @@
-import type {
-  AnalysisPlan,
-  Category,
-  ReportData,
-  ReportFinding,
-  ReportPage,
-  Severity,
+import {
+  AI_MODEL_LABEL,
+  type AiModel,
+  type AnalysisPlan,
+  type Category,
+  type ReportData,
+  type ReportFinding,
+  type ReportPage,
+  type RuleGroup,
+  type Severity,
 } from "@flawdot/core-model";
 import type { Progress } from "./runs.js";
 
@@ -22,10 +25,11 @@ export const MAX_TEXT = 20_000;
 
 const FIX_MAX = 240;
 const EVIDENCE_MAX = 120;
-const SELECTOR_MAX = 100;
+const SELECTOR_TAIL_MAX = 80;
+export const NAME_MAX = 80;
 const TITLE_MAX = 160;
 const MESSAGE_MAX = 300;
-const ADDRESS_MAX = 200;
+export const ADDRESS_MAX = 200;
 const PATH_MAX = 300;
 
 const CATEGORY_LABEL: Record<Category, string> = {
@@ -48,13 +52,12 @@ const BAND_LABEL = {
 // as spaces for the collapse below, so they are not listed here.
 const INVISIBLE = /[\p{Cc}\p{Cf}]/gu;
 
+/** One line: no control or invisible characters, every run of blanks is one space, no blank at the ends. */
+const flatten = (text: string): string => text.replace(INVISIBLE, " ").replace(/\s+/g, " ").trim();
+
 function clean(text: string, max: number): string {
   // A page can send millions of characters: cut a generous length before the work, then at the limit by characters.
-  const flat = text
-    .slice(0, max * 4 + 8)
-    .replace(INVISIBLE, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  const flat = flatten(text.slice(0, max * 4 + 8));
   const characters = Array.from(flat);
   return characters.length > max ? `${characters.slice(0, max - 1).join("")}…` : flat;
 }
@@ -67,6 +70,62 @@ export const plain = (text: string, max: number): string => clean(text, max);
 
 const plural = (count: number, one: string, many: string): string =>
   `${String(count)} ${count === 1 ? one : many}`;
+
+/** Circle numbers as a person writes them: "3-8, 10". A run of three or more is a range, a shorter one is listed. */
+export function formatNumbers(numbers: readonly number[]): string {
+  const sorted = [...new Set(numbers)].sort((a, b) => a - b);
+  const parts: string[] = [];
+  let index = 0;
+  while (index < sorted.length) {
+    let end = index;
+    while (end + 1 < sorted.length && sorted[end + 1] === (sorted[end] ?? 0) + 1) end += 1;
+    const first = sorted[index] ?? 0;
+    const last = sorted[end] ?? first;
+    if (end - index >= 2) parts.push(`${String(first)}-${String(last)}`);
+    else for (let n = index; n <= end; n += 1) parts.push(String(sorted[n]));
+    index = end + 1;
+  }
+  return parts.join(", ");
+}
+
+/**
+ * The end of a selector, which is the part that tells the element: whole segments (split at " > ") from the last one,
+ * up to `max` characters, with a mark that the start was cut. A segment that is too long alone is cut at its start.
+ * A selector is page text: it is cleaned (no lines, no invisible characters) like the rest.
+ */
+export function selectorTail(selector: string, max: number): string {
+  const sliced = selector.length > max * 4 + 8;
+  const piece = flatten(selector.slice(-(max * 4 + 8)));
+  const segments = piece.split(" > ");
+  const kept: string[] = [];
+  let length = 0;
+  for (let index = segments.length - 1; index >= 0; index -= 1) {
+    const segment = segments[index] ?? "";
+    const added = Array.from(segment).length + (kept.length > 0 ? 3 : 0);
+    if (length + added > max) break;
+    kept.unshift(segment);
+    length += added;
+  }
+  if (kept.length === 0) {
+    const last = Array.from(segments[segments.length - 1] ?? "");
+    return `…${last.slice(-(max - 1)).join("")}`;
+  }
+  const whole = kept.length === segments.length && !sliced;
+  return whole ? kept.join(" > ") : `… > ${kept.join(" > ")}`;
+}
+
+/**
+ * Where a problem is: the end of the selector and, when the element has one, its visible name. Both are page text and
+ * go between quotes, in one line. A problem of the whole page has no circle.
+ */
+export function whereOf(entry: ReportFinding): string {
+  const { location } = entry.finding;
+  if (location.kind === "page") return "whole page (no circle)";
+  const tail = selectorTail(location.selector, SELECTOR_TAIL_MAX);
+  const count = location.count > 1 ? ` (${String(location.count)} elements)` : "";
+  const name = entry.name === undefined ? "" : `, named ${quote(entry.name, NAME_MAX)}`;
+  return `element ${quote(tail, SELECTOR_TAIL_MAX + 8)}${count}${name}`;
+}
 
 export function describeStarted(runId: string, plan: AnalysisPlan): string {
   const captures = plan.pages.length * plan.viewports.length;
@@ -95,28 +154,63 @@ export interface DescribedReport {
 
 const isVisible = (entry: ReportFinding): boolean => !entry.ignored;
 
+const principleOf = ({ principle }: ReportFinding["finding"]): string =>
+  principle.code === null
+    ? plain(principle.label, TITLE_MAX)
+    : `${plain(principle.code, TITLE_MAX)} ${plain(principle.label, TITLE_MAX)}`;
+
+const evidenceOf = ({ evidence }: ReportFinding["finding"]): string =>
+  evidence === null ? "" : ` · Evidence: ${quote(evidence, EVIDENCE_MAX)}`;
+
 function describeProblem(entry: ReportFinding): string[] {
   const { finding } = entry;
   const place = finding.number === null ? "–" : `${String(finding.number)}.`;
-  const principle =
-    finding.principle.code === null
-      ? plain(finding.principle.label, TITLE_MAX)
-      : `${plain(finding.principle.code, TITLE_MAX)} ${plain(finding.principle.label, TITLE_MAX)}`;
+  const principle = principleOf(finding);
   const badge =
     finding.source.kind === "rule"
       ? "Verified"
       : `AI suggestion (confidence ${finding.source.confidence.toFixed(2)})`;
-  const where =
-    finding.location.kind === "page"
-      ? "whole page (no circle)"
-      : `element ${quote(finding.location.selector, SELECTOR_MAX)}${
-          finding.location.count > 1 ? ` (${String(finding.location.count)} elements)` : ""
-        }`;
-  const evidence =
-    finding.evidence === null ? "" : ` · Evidence: ${quote(finding.evidence, EVIDENCE_MAX)}`;
+  const evidence = evidenceOf(finding);
   return [
     ` ${place} [${finding.severity}] ${plain(finding.title, TITLE_MAX)} · ${CATEGORY_LABEL[finding.category]} · ${principle} · ${badge}`,
-    `    Where: ${where}${evidence}`,
+    `    Where: ${whereOf(entry)}${evidence}`,
+    `    Fix: ${plain(finding.fix, FIX_MAX)}`,
+  ];
+}
+
+/** One rule of the page as one entry: its circles, how many elements, where the first is, and how to fix it. */
+function describeGroup(group: RuleGroup, byId: ReadonlyMap<string, ReportFinding>): string[] {
+  const members = group.findingIds.flatMap((id) => {
+    const member = byId.get(id);
+    return member === undefined ? [] : [member];
+  });
+  const head = members[0];
+  // The place of the entry, as for one problem: the circle numbers ("3-8, 10"), a dash for the whole page.
+  const circles =
+    group.numbers.length === 0
+      ? "–"
+      : `${formatNumbers(group.numbers)}${group.onPage ? " + page" : ""}.`;
+  const elements = group.elements > 1 ? ` · ${plural(group.elements, "element", "elements")}` : "";
+  if (head === undefined) {
+    return [` ${circles} [${group.severity}] ${plain(group.title, TITLE_MAX)}${elements}`];
+  }
+
+  const { finding } = head;
+  const principle = principleOf(finding);
+  const confidences = members.flatMap(({ finding: one }) =>
+    one.source.kind === "ai" ? [one.source.confidence] : [],
+  );
+  const low = Math.min(...confidences);
+  const high = Math.max(...confidences);
+  const badge =
+    group.source === "rule"
+      ? "Verified"
+      : `AI suggestion (confidence ${low === high ? low.toFixed(2) : `${low.toFixed(2)}–${high.toFixed(2)}`})`;
+  const more = members.length > 1 ? `, and ${String(members.length - 1)} more` : "";
+  const evidence = evidenceOf(finding);
+  return [
+    ` ${circles} [${group.severity}] ${plain(group.title, TITLE_MAX)} · ${CATEGORY_LABEL[group.category]} · ${principle} · ${badge}${elements}`,
+    `    Where: ${whereOf(head)}${more}${evidence}`,
     `    Fix: ${plain(finding.fix, FIX_MAX)}`,
   ];
 }
@@ -169,11 +263,33 @@ function describePage(
   lines.push(
     `Problems: ${String(problems.length)} (${bySeverity}). The numbers are the circles in the picture.`,
   );
-  for (const entry of problems.slice(0, MAX_PROBLEMS_LISTED)) lines.push(...describeProblem(entry));
-  const hidden = problems.length - MAX_PROBLEMS_LISTED;
-  if (hidden > 0) {
+  if (page.groups === undefined) {
+    for (const entry of problems.slice(0, MAX_PROBLEMS_LISTED))
+      lines.push(...describeProblem(entry));
+    const hidden = problems.length - MAX_PROBLEMS_LISTED;
+    if (hidden > 0) {
+      lines.push(
+        ` + ${plural(hidden, "more problem", "more problems")}: ${hidden === 1 ? "it is" : "they are"} in the legend of the picture and in the saved run, not listed here.`,
+      );
+    }
+    return lines;
+  }
+
+  // One entry for each rule, not for each circle: 33 images without a text alternative are one line.
+  const byId = new Map(page.findings.map((entry) => [entry.finding.id as string, entry]));
+  for (const group of page.groups.slice(0, MAX_PROBLEMS_LISTED)) {
+    lines.push(...describeGroup(group, byId));
+  }
+  const hiddenGroups = page.groups.length - MAX_PROBLEMS_LISTED;
+  if (hiddenGroups > 0) {
     lines.push(
-      ` + ${plural(hidden, "more problem", "more problems")}: ${hidden === 1 ? "it is" : "they are"} in the legend of the picture and in the saved run, not listed here.`,
+      ` + ${plural(hiddenGroups, "more kind of problem", "more kinds of problem")}: ${hiddenGroups === 1 ? "it is" : "they are"} in the legend of the picture and in the saved run, not listed here.`,
+    );
+  }
+  const folded = (page.suggestions ?? []).reduce((sum, list) => sum + list.more.length, 0);
+  if (folded > 0) {
+    lines.push(
+      ` + ${plural(folded, "more suggestion", "more suggestions")} of the AI ${folded === 1 ? "is" : "are"} folded in the report ("Show ${String(folded)} more"); ${folded === 1 ? "it counts" : "they count"} in the scores.`,
     );
   }
   return lines;
@@ -197,6 +313,14 @@ export function describeReport(report: ReportData): DescribedReport {
       run.ai.kind === "none"
         ? `Rules only (axe-core, no AI): ${names} not analyzed, shown as —.`
         : `Not analyzed, shown as —: ${names}.`,
+    );
+  }
+  if (appendix.models.length > 0) {
+    const labels = appendix.models
+      .map((model) => AI_MODEL_LABEL[model as AiModel] ?? plain(model, 60))
+      .join(", ");
+    head.push(
+      `Method: the rules of axe-core are Verified; the suggestions by ${labels} are not verified: they come from an AI, each with a confidence.`,
     );
   }
   if (appendix.needsReview > 0) {

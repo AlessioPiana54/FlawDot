@@ -49,9 +49,8 @@ function analyzer(overrides: Partial<AiAnalyzer> = {}): AiAnalyzer {
 }
 
 type Ask = (request: AiAnalysisRequest) => Promise<AiFulfillment | "not_analyzed">;
-const session = (ask: Ask, told: boolean[] = []) => ({
+const session = (ask: Ask) => ({
   ask: (request: AiAnalysisRequest) => ask(request),
-  shouldReport: () => told.shift() ?? true,
 });
 
 describe("draftsOfTiles", () => {
@@ -189,20 +188,14 @@ describe("analyzeWithAi", () => {
     expect(result.kind === "failed" && result.error.code).toBe("AI_BAD_RESPONSE");
   });
 
-  it("says whether the failure is to be told, as the session decides", async () => {
+  it("tells a refused key as any other failure: whether it is the first time is decided when the page is done", async () => {
     const ask: Ask = async () => {
       throw new FlawDotError("AI_AUTH", "Refused.");
     };
 
-    const result = await analyzeWithAi(
-      analyzer(),
-      sampleCapture(),
-      "en",
-      session(ask, [false]),
-      signal,
-    );
+    const result = await analyzeWithAi(analyzer(), sampleCapture(), "en", session(ask), signal);
 
-    expect(result).toMatchObject({ kind: "failed", report: false });
+    expect(result).toMatchObject({ kind: "failed", report: true });
   });
 
   it("never throws: an analyzer that cannot build its requests is a failure, and its text is not leaked", async () => {

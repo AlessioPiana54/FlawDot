@@ -18,7 +18,7 @@ export type AiAnalyzerResult =
   | { readonly kind: "analyzed"; readonly drafts: FindingDraft[]; readonly promptVersion: string }
   /** Nobody answered (or the analyzer asks nothing): the category has no score. */
   | { readonly kind: "not_analyzed" }
-  /** `report` says whether the failure is to be told (a refused key is told once for the run). */
+  /** `report` is false only for a cancel. Whether a refused key was already told is decided when the page is done. */
   | { readonly kind: "failed"; readonly error: FlawDotErrorShape; readonly report: boolean };
 
 /**
@@ -51,7 +51,7 @@ export async function analyzeWithAi(
   analyzer: AiAnalyzer,
   capture: Capture,
   language: ReportLanguage,
-  session: Pick<AiSession, "ask" | "shouldReport">,
+  session: Pick<AiSession, "ask">,
   signal: AbortSignalLike,
 ): Promise<AiAnalyzerResult> {
   const failed = (error: unknown): AiAnalyzerResult => {
@@ -60,7 +60,7 @@ export async function analyzeWithAi(
       `The ${analyzer.id} analyzer failed unexpectedly on ${originOf(capture.page.url)}.`,
     );
     // A cancel is not a failure to tell: the step and the task end because of it.
-    return { kind: "failed", error: shape, report: !signal.aborted && session.shouldReport(shape) };
+    return { kind: "failed", error: shape, report: !signal.aborted };
   };
 
   try {

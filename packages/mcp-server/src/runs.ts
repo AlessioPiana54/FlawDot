@@ -18,6 +18,11 @@ export interface TrackedRun {
   readonly handle: RunHandle;
   /** Captures asked for, done and failed so far. */
   progress(): Progress;
+  /**
+   * Calls `listener` with the new count after each capture that is done or failed. It gives back the function that takes
+   * the listener away. A listener that throws is not heard: it must not stop the others, nor the following of the run.
+   */
+  subscribe(listener: (progress: Progress) => void): () => void;
   /** True once the run is over: its numbers are saved and its events are all read. */
   isOver(): boolean;
   /** Settles when the run is over. It never rejects: whether the run could be saved is for `handle.done` to say. */
@@ -61,9 +66,19 @@ export function createRunRegistry(): RunRegistry {
 
       const handle = begin();
       const counts = { total: plan.pages.length * plan.viewports.length, done: 0, failed: 0 };
+      const listeners = new Set<(progress: Progress) => void>();
       const follow = async (): Promise<void> => {
         try {
-          for await (const event of handle.events) tally(event, counts);
+          for await (const event of handle.events) {
+            if (!tally(event, counts)) continue;
+            for (const listener of [...listeners]) {
+              try {
+                listener({ ...counts });
+              } catch {
+                // A listener is for the progress line of one call: whatever it does, the run is followed all the same.
+              }
+            }
+          }
         } catch {
           // The counts are only for the progress line: an error of the stream is for `done` to tell.
         }
@@ -78,6 +93,12 @@ export function createRunRegistry(): RunRegistry {
         runId: handle.runId,
         handle,
         progress: () => ({ ...counts }),
+        subscribe(listener) {
+          listeners.add(listener);
+          return () => {
+            listeners.delete(listener);
+          };
+        },
         isOver: () => finished,
         over,
       };
@@ -103,7 +124,10 @@ export function createRunRegistry(): RunRegistry {
   };
 }
 
-function tally(event: ProgressEvent, counts: { done: number; failed: number }): void {
+/** Counts the event, and says whether the count changed. */
+function tally(event: ProgressEvent, counts: { done: number; failed: number }): boolean {
   if (event.type === "capture_done") counts.done += 1;
   else if (event.type === "capture_failed") counts.failed += 1;
+  else return false;
+  return true;
 }

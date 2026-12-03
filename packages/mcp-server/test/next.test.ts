@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultSettings, singlePagePlan } from "@flawdot/core-model";
+import { createRequestQueue } from "../src/request-queue.js";
 import { createRunRegistry } from "../src/runs.js";
 import { textOf } from "./support/connect.js";
 import { fakeHandle } from "./support/fake-handle.js";
@@ -32,6 +33,7 @@ function setup() {
     settings: { get: () => Promise.resolve(defaultSettings()) },
     images: () => Promise.reject(new Error("not needed")),
     ai: { kind: "none" },
+    inbox: createRequestQueue(),
     log: () => undefined,
     runs,
     waitMs: 60_000,

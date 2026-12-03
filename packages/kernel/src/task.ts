@@ -51,6 +51,8 @@ export interface TaskState {
   problems: AnalysisProblem[];
   /** The prompt version of each AI analyzer that was asked about this page, by analyzer id. */
   promptVersions: Record<string, string>;
+  /** The visible name of the element of each finding, by mark as text: set when the findings are numbered. */
+  names: Record<string, string>;
   annotatedPath: string | null;
 }
 
@@ -75,6 +77,7 @@ export const newTask = (target: PageTarget, viewport: Viewport): TaskState => ({
   needsReview: 0,
   problems: [],
   promptVersions: {},
+  names: {},
   annotatedPath: null,
 });
 

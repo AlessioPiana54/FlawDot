@@ -17,6 +17,7 @@ import {
 import { analyzeWithAi } from "./ai-analysis.js";
 import { dedupeAiAgainstRules } from "./dedupe.js";
 import { toErrorShape } from "./errors.js";
+import { namesOfFindings } from "./names.js";
 import { capturedOf, locate, type RunContext, type Step, type TaskState } from "./task.js";
 
 export interface StepDeps {
@@ -177,6 +178,8 @@ const numberStep: Step = {
     const byId = new Map(numbered.map((finding) => [finding.id, finding]));
     task.findings = task.findings.map((finding) => byId.get(finding.id) ?? finding); // an ignored one stays as it is
     task.visible = numbered;
+    // All the findings, the ignored too: they stay in the list of the report, and the user can bring them back.
+    task.names = namesOfFindings(capturedOf(task), task.findings);
   },
 };
 
@@ -212,6 +215,10 @@ const doneStep: Step = {
   name: "done",
   async run(task, ctx) {
     for (const problem of task.problems) {
+      // A refused key is told once for the run, by the first analyzer in the order of the list that was refused. The right
+      // is taken here, just before the event goes out, and not when the failure is found: a page that is lost before this
+      // point (its save fails) leaves it for the next page. No `await` between the claim and the event.
+      if (problem.error.code === "AI_AUTH" && !ctx.ai.claimAuthReport()) continue;
       ctx.emit({
         type: "analysis_failed",
         ...locate(task, ctx.runId),
