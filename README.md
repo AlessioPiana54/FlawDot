@@ -41,7 +41,7 @@ Follow the repository for updates.
 
 ## Code map
 
-This is how the modules inside each package depend on each other: `cli`, `mcp-server`, `kernel`, `analyzer-rules`, `annotation`, `storage`, `capture` and `core-model`. The map is generated from
+This is how the modules inside each package depend on each other: `cli`, `mcp-server`, `kernel`, `analyzer-ai`, `analyzer-rules`, `ai-provider`, `annotation`, `storage`, `capture` and `core-model`. The map is generated from
 the code with [graphify](https://github.com/safishamsi/graphify), and it is redrawn when the structure changes.
 
 ![Dependency map of the modules of each package, one panel per package, from cli (top) to core-model (bottom); in each panel the entry module is at the top and the foundations are at the bottom](assets/code-map.svg)
