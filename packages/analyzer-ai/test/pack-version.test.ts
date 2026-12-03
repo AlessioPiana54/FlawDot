@@ -10,6 +10,10 @@ import { GENERATED_PACKS } from "../src/pack.generated.js";
 //
 // Version 2 (2026-12-03, checkpoint M2): the answer has an optional `applicable` (the check does not apply to the page),
 // and only the conversion pack tells the AI when to use it. The schema is shared, so all three packs moved to 2.
+//
+// Version 3 (2026-12-03, review of the checkpoint M2), ui-visual and ux-usability only: the first measures on a real page
+// showed one cause reported by two analyzers (the main action: visual hierarchy and call to action; a tiny note: too small
+// and buried). The "Do not report" of the two packs now say who owns each. conversion stays at 2.
 const RELEASED: Record<string, { version: string; sourceSha256: string; schemaSha256: string }> = {
   conversion: {
     version: "2",
@@ -17,13 +21,13 @@ const RELEASED: Record<string, { version: string; sourceSha256: string; schemaSh
     schemaSha256: "280c79d12a596cf6c3b6d264b6a436c7a106a85c762d90fe5cb37bf2b47cd2f4",
   },
   "ui-visual": {
-    version: "2",
-    sourceSha256: "9d1682d84dc4b88e42e1bcee04d4bcc461bc4275e32b38c71401e320c5600aa4",
+    version: "3",
+    sourceSha256: "c427efd1895441f41f26e202293da2a9bae94fe8b45f97e888810ce998b62215",
     schemaSha256: "280c79d12a596cf6c3b6d264b6a436c7a106a85c762d90fe5cb37bf2b47cd2f4",
   },
   "ux-usability": {
-    version: "2",
-    sourceSha256: "c9bf4cd3f26febf2e6703b87e58839a0078c444f16cf613641b5e54866fc3caa",
+    version: "3",
+    sourceSha256: "9dbc3d852360c571fe95d04a6f9560e69e669be0e3b6fd931dedbd24e8ec99b3",
     schemaSha256: "280c79d12a596cf6c3b6d264b6a436c7a106a85c762d90fe5cb37bf2b47cd2f4",
   },
 };

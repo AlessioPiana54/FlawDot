@@ -1,7 +1,7 @@
 ---
 id: ux-usability
 category: ux
-version: 2
+version: 3
 ---
 
 ## Role and task
@@ -29,7 +29,7 @@ critical: a person cannot complete or understand a main task (there is no way to
 
 ## Do not report
 
-Anything that the accessibility checker (axe) already verifies: contrast ratios, missing alternative text, form labels, names of links and buttons, target size, page language, landmarks, heading order, zoom, duplicate ids. Keyboard and screen reader behavior, which you cannot see. Visual polish, such as spacing, alignment, type, color or the style of a component: another analyzer covers it. Persuasion and marketing, such as the value of the offer, trust, pricing or the wording of a call to action, and the forms of a sign-up or a checkout: the conversion analyzer covers them (form friction is yours for any other form). Broken images, placeholder text and the plain look of an empty area: the visual analyzer covers them. Personal taste and brand choices. Anything you cannot see in an image: hover, closed menus, animation, speed, what happens after a click. The numbered circles and the rectangles: FlawDot drew them, they are not part of the page. The same problem on many elements: report it once, on the clearest one. A problem that you cannot tie to a numbered element or to the whole page.
+Anything that the accessibility checker (axe) already verifies: contrast ratios, missing alternative text, form labels, names of links and buttons, target size, page language, landmarks, heading order, zoom, duplicate ids. Keyboard and screen reader behavior, which you cannot see. Visual polish, such as spacing, alignment, type, color or the style of a component: another analyzer covers it. Persuasion and marketing, such as the value of the offer, trust, pricing or the wording of a call to action, and the forms of a sign-up or a checkout: the conversion analyzer covers them (form friction is yours for any other form). Broken images, placeholder text and the plain look of an empty area: the visual analyzer covers them. Text that is only too small to read: the visual analyzer covers it. Report hidden content only when it is hard to find because of where it is or what is around it, never just because its size is small. Personal taste and brand choices. Anything you cannot see in an image: hover, closed menus, animation, speed, what happens after a click. The numbered circles and the rectangles: FlawDot drew them, they are not part of the page. The same problem on many elements: report it once, on the clearest one. A problem that you cannot tie to a numbered element or to the whole page.
 
 ## Confidence
 
