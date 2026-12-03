@@ -5,7 +5,7 @@ import {
   type FindingDraft,
   type ReportLanguage,
 } from "@flawdot/core-model";
-import { axeResultsToDrafts, targetsToMeasure } from "../src/adapter.js";
+import { axeOffenders, axeResultsToDrafts, targetsToMeasure } from "../src/adapter.js";
 import { parseAxeResults, targetKey, type ParsedAxeResults } from "../src/axe-results.js";
 import { emptyCatalog, type RuleCatalog } from "../src/catalog.js";
 import { WCAG_CRITERIA } from "../src/wcag-criteria.js";
@@ -499,5 +499,55 @@ describe("axeResultsToDrafts on the other saved pages", () => {
       ["button-name", "page"],
       ["label", 1],
     ]);
+  });
+});
+
+describe("axeOffenders: every mark that a rule found, not only the ten that become findings", () => {
+  const marked = Array.from({ length: 25 }, (_, index) =>
+    element(
+      index + 1,
+      `input:nth-of-type(${String(index + 1)})`,
+      box(20, 100 + index * 40, 300, 28),
+    ),
+  );
+  const markedBoxes = new Map(
+    marked.map((entry, index) => [`#f${String(index)}`, entry.box] as const),
+  );
+  const offenders = (parsed: ParsedAxeResults, boxes = markedBoxes) =>
+    axeOffenders(parsed, { elements: marked }, boxes);
+
+  it("lists all 25 marks of a rule that has findings on only the first 10", () => {
+    const parsed = results(
+      rule(
+        "label",
+        marked.map((_entry, index) => node(`#f${String(index)}`)),
+      ),
+    );
+
+    expect(offenders(parsed)).toEqual([
+      { ruleId: "label", marks: marked.map((entry) => entry.mark) },
+    ]);
+  });
+
+  it("leaves out an element that no mark holds and the whole page, which have no mark", () => {
+    const parsed = results(rule("label", [node("html"), node("#nowhere"), node("#f2")]));
+
+    expect(offenders(parsed)).toEqual([{ ruleId: "label", marks: [3] }]);
+  });
+
+  it("says each mark once for a rule, and each rule on its own", () => {
+    const parsed = results(
+      rule("label", [node("#f0"), node("#f0")]),
+      rule("button-name", [node("#f0")]),
+    );
+
+    expect(offenders(parsed)).toEqual([
+      { ruleId: "label", marks: [1] },
+      { ruleId: "button-name", marks: [1] },
+    ]);
+  });
+
+  it("says nothing for a rule that found no element on a mark", () => {
+    expect(offenders(results(rule("document-title", [node("html")])))).toEqual([]);
   });
 });

@@ -71,13 +71,19 @@ function captureStep(deps: StepDeps): Step {
         ctx.emit({ type: "phase", ...locate(task, ctx.runId), phase: "rules" });
         for (const analyzer of deps.analyzers) {
           try {
-            const { drafts, needsReview } = await analyzer.analyze(
+            const { drafts, needsReview, offenders } = await analyzer.analyze(
               capture,
               { language: ctx.language, livePage: live },
               ctx.signal,
             );
             task.findings.push(...findingsFrom(drafts, task, ctx, deps.ids));
             task.needsReview += needsReview;
+            for (const { ruleId, marks } of offenders ?? []) {
+              for (const mark of marks) {
+                const ids = task.ruleMarks.get(mark) ?? new Set<string>();
+                task.ruleMarks.set(mark, ids.add(ruleId));
+              }
+            }
             if (!task.analyzed.includes(analyzer.category)) task.analyzed.push(analyzer.category);
           } catch (error) {
             if (ctx.signal.aborted) throw error; // a cancel goes on: the capture ends
@@ -162,11 +168,14 @@ function aiStep(deps: StepDeps): Step {
   };
 }
 
-/** Drops the finding of the AI that a rule of axe already made on the same element, before the numbers are given. */
+/**
+ * Drops the finding of the AI that a rule of axe already made on the same element (also one that axe only counted),
+ * before the numbers are given.
+ */
 const dedupeStep: Step = {
   name: "dedupe",
   async run(task) {
-    task.findings = dedupeAiAgainstRules(task.findings).kept;
+    task.findings = dedupeAiAgainstRules(task.findings, task.ruleMarks).kept;
   },
 };
 

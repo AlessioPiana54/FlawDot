@@ -105,6 +105,18 @@ export interface InputPlugin {
 export interface RuleAnalysis {
   drafts: FindingDraft[];
   needsReview: number;
+  /**
+   * Every mark that each rule found, also the ones that did not become a finding (a rule has findings for its first
+   * 10 marks only). The kernel uses it to tell that a suggestion of the AI on such a mark says what the rule said.
+   * Optional: an analyzer that does not give it is read as having no more than its findings.
+   */
+  offenders?: readonly RuleOffenders[];
+}
+
+/** The marks on which one rule of the engine found an offending element. */
+export interface RuleOffenders {
+  ruleId: string;
+  marks: readonly number[];
 }
 
 /** Finds problems with a deterministic engine. Its findings are "Verified". */

@@ -6,6 +6,7 @@ import {
   collect,
   draft,
   fakeAiAnalyzer,
+  fakeAnalyzer,
   fakeInput,
   forPage,
   makeKernel,
@@ -473,6 +474,46 @@ describe("the AI step", () => {
       ["Another element", "Low contrast"].sort(),
     );
     expect(found.map((one) => one.number).sort((a, b) => (a ?? 0) - (b ?? 0))).toEqual([1, 2]);
+  });
+
+  it("drops the finding of the AI on an element that axe counted but made no finding for", async () => {
+    // axe makes a finding for the first 10 marks of a rule only: the mark 2 is an offender that it just counted.
+    const axe = fakeAnalyzer(() => ({
+      drafts: [
+        draft({
+          ruleKey: "button-name",
+          source: { kind: "rule", engine: "axe-core", ruleId: "button-name" },
+        }),
+      ],
+      needsReview: 0,
+      offenders: [{ ruleId: "button-name", marks: [1, 2] }],
+    }));
+    const ai = scriptedAi("subscription", (request) =>
+      answer(
+        ...(request.tile === 0
+          ? [
+              aiFinding(2, "Counted by axe", "ambiguous-label-or-icon"),
+              aiFinding(3, "Not counted by axe", "ambiguous-label-or-icon"),
+            ]
+          : []),
+      ),
+    );
+    const subject = fakeAiAnalyzer("ux-usability", "ux", {
+      ruleKeys: ["ambiguous-label-or-icon", "weak-affordance"],
+    });
+    const { kernel } = makeKernel({
+      input: tiledInput(),
+      analyzers: [axe],
+      aiAnalyzers: [subject],
+      ai: ai.factory,
+    });
+
+    const handle = kernel.analyze(plan());
+    await handle.done;
+    const found =
+      (await kernel.report(handle.runId)).pages[0]?.findings.map((one) => one.finding.title) ?? [];
+
+    expect(found.sort()).toEqual(["Low contrast", "Not counted by axe"].sort());
   });
 
   it("gives the same ids and numbers however the answers arrive", async () => {

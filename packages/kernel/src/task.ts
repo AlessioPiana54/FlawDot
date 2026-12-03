@@ -50,6 +50,8 @@ export interface TaskState {
   /** The categories that an analyzer of the AI judged not to apply to this page. Never also in `analyzed`. */
   notApplicable: Category[];
   needsReview: number;
+  /** The rules of axe by mark, for every mark that a rule found, also those that did not get a finding. */
+  ruleMarks: Map<number, Set<string>>;
   problems: AnalysisProblem[];
   /** The prompt version of each AI analyzer that was asked about this page, by analyzer id. */
   promptVersions: Record<string, string>;
@@ -78,6 +80,7 @@ export const newTask = (target: PageTarget, viewport: Viewport): TaskState => ({
   analyzed: [],
   notApplicable: [],
   needsReview: 0,
+  ruleMarks: new Map(),
   problems: [],
   promptVersions: {},
   names: {},

@@ -72,14 +72,15 @@ describe("dedupeAiAgainstRules", () => {
   });
 
   describe("a problem of the whole page", () => {
-    it("is dropped when a rule of axe made an equivalent problem of the whole page, and the rule stays", () => {
+    it("stays even when a rule of axe made a related problem of the whole page: they are not the same thing", () => {
+      // A page with no <h1> (axe) and a wall of text with no structure (AI) are two problems, not one.
       const axe = rule("page-has-heading-one", null);
-      const duplicate = ai("hard-to-scan-content", null);
+      const suggestion = ai("hard-to-scan-content", null);
 
-      const { kept, dropped } = dedupeAiAgainstRules([duplicate, axe]);
+      const { kept, dropped } = dedupeAiAgainstRules([suggestion, axe]);
 
-      expect(kept).toEqual([axe]);
-      expect(dropped).toEqual([duplicate]);
+      expect(kept).toEqual([suggestion, axe]);
+      expect(dropped).toEqual([]);
     });
 
     it("stays when the rule of axe is on an element: only the same side is the same problem", () => {
@@ -114,6 +115,40 @@ describe("dedupeAiAgainstRules", () => {
       const findings = [rule("hard-to-scan-content", null), ai("hard-to-scan-content", null)];
 
       expect(dedupeAiAgainstRules(findings).kept).toEqual(findings);
+    });
+  });
+
+  describe("the offenders of axe that have no finding of their own", () => {
+    it("drops the AI finding on a mark that axe counted but did not make a finding for", () => {
+      // axe keeps 10 findings for a rule, but the 11th offender is as much a duplicate as the first.
+      const suggestion = ai("ambiguous-label-or-icon", 11);
+      const offenders = new Map([[11, new Set(["link-name"])]]);
+
+      const { kept, dropped } = dedupeAiAgainstRules([suggestion], offenders);
+
+      expect(kept).toEqual([]);
+      expect(dropped).toEqual([suggestion]);
+    });
+
+    it("keeps the AI finding when the rule on that mark is not one that says the same thing", () => {
+      const suggestion = ai("ambiguous-label-or-icon", 11);
+      const offenders = new Map([[11, new Set(["color-contrast"])]]);
+
+      expect(dedupeAiAgainstRules([suggestion], offenders).kept).toEqual([suggestion]);
+    });
+
+    it("keeps the AI finding on a mark that no rule of axe holds", () => {
+      const suggestion = ai("ambiguous-label-or-icon", 12);
+      const offenders = new Map([[11, new Set(["link-name"])]]);
+
+      expect(dedupeAiAgainstRules([suggestion], offenders).kept).toEqual([suggestion]);
+    });
+
+    it("adds the offenders to the rules that the findings of axe already give for that mark", () => {
+      const findings = [rule("color-contrast", 5), ai("form-friction", 5)];
+      const offenders = new Map([[5, new Set(["label"])]]);
+
+      expect(dedupeAiAgainstRules(findings, offenders).dropped).toEqual([findings[1]]);
     });
   });
 
