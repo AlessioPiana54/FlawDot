@@ -34,6 +34,7 @@ describe("public API", () => {
         "parseAiResponse",
         "parseRecordFindings",
         "recordFindingsSchema",
+        "droppedInAnswer",
         "toDrafts",
         "DEFAULT_SETTINGS",
         "defaultSettings",

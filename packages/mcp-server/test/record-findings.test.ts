@@ -63,6 +63,37 @@ describe("flawdot_record_findings", () => {
     },
   );
 
+  it("tells Claude Code which of its findings will not be in the report, and why, with numbers only", async () => {
+    c = await connect({ ai: { kind: "subscription" } });
+    const { answered } = ask(c);
+
+    const result = await record(c, {
+      requestId: "req-1",
+      findings: [
+        finding({ title: "Fine" }),
+        finding({ title: "Unsure", mark: 1, confidence: 0.1 }),
+        finding({ title: "Fine" }),
+      ],
+    });
+
+    expect(result.isError).toBeFalsy();
+    const text = textOf(result);
+    expect(text).toContain("Recorded 3 findings");
+    expect(text).toContain("2 will not be in the report");
+    expect(text).toContain("finding 2 (mark 1): confidence under 0.3");
+    expect(text).toContain("finding 3 (mark 1): the same mark, rule and title as a better finding");
+    await expect(answered).resolves.toBeDefined();
+  });
+
+  it("says nothing about dropped findings when all of them count", async () => {
+    c = await connect({ ai: { kind: "subscription" } });
+    ask(c);
+
+    const result = await record(c, { requestId: "req-1", findings: [finding()] });
+
+    expect(textOf(result)).not.toContain("will not be in the report");
+  });
+
   it("gives the answer to the request that waits, and says how many findings it took", async () => {
     c = await connect({ ai: { kind: "subscription" } });
     const { answered } = ask(c);

@@ -1,14 +1,24 @@
 import {
   FlawDotError,
+  droppedInAnswer,
   type AbortSignalLike,
   type AiAnalysisRequest,
   type AiAnalysisResponse,
+  type DroppedFinding,
   type McpRequestQueue,
 } from "@flawdot/core-model";
 
 /** How an answer from Claude Code was taken. Only an answer that is `ok` settles the request that waited for it. */
 export type RecordOutcome =
-  | { readonly ok: true; readonly recorded: number }
+  | {
+      readonly ok: true;
+      readonly recorded: number;
+      /**
+       * The findings of the answer that will not be in the report (not sure enough, a copy, beyond the 20), by their place
+       * in the list. Left out when all of them count. The answer is taken all the same: only the marks refuse it.
+       */
+      readonly ignored?: readonly DroppedFinding[];
+    }
   /** Nobody asked this request, or it is so old that it was forgotten. */
   | { readonly ok: false; readonly reason: "unknown_request" | "already_recorded" | "expired" }
   /** The answer names marks that are not in the tile. The request stays waiting: the same call can be made again. */
@@ -138,7 +148,12 @@ export function createRequestQueue(): RequestQueue {
       waiting.delete(requestId);
       close(requestId, "recorded");
       entry.resolve(response);
-      return { ok: true, recorded: response.findings.length };
+      const ignored = droppedInAnswer(response, validMarks);
+      return {
+        ok: true,
+        recorded: response.findings.length,
+        ...(ignored.length > 0 ? { ignored } : {}),
+      };
     },
   };
 }

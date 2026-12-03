@@ -1,4 +1,9 @@
-import { recordFindingsSchema } from "@flawdot/core-model";
+import {
+  MAX_AI_FINDINGS,
+  MIN_AI_CONFIDENCE,
+  recordFindingsSchema,
+  type DroppedFinding,
+} from "@flawdot/core-model";
 import { errorResult, textResult, type ToolResult } from "../result.js";
 import type { RecordOutcome } from "../request-queue.js";
 import { defineTool, type ToolDeps } from "../tool.js";
@@ -30,6 +35,24 @@ function refusal(outcome: Exclude<RecordOutcome, { ok: true }>): ToolResult {
   }
 }
 
+/** Why a finding does not count, in fixed words. */
+const WHY: Record<DroppedFinding["reason"], string> = {
+  low_confidence: `confidence under ${String(MIN_AI_CONFIDENCE)}`,
+  duplicate: "the same mark, rule and title as a better finding",
+  over_limit: `more than ${String(MAX_AI_FINDINGS)} findings in this tile, and this one is among the least severe or sure`,
+  unknown_mark: "the mark is not in this tile",
+};
+
+/** The findings that will not be in the report. Only numbers and fixed words: nothing from a page. */
+function ignoredNote(ignored: readonly DroppedFinding[] | undefined): string {
+  if (ignored === undefined || ignored.length === 0) return "";
+  const lines = ignored.map(
+    (one) =>
+      `finding ${String(one.index + 1)}${one.mark === null ? "" : ` (mark ${String(one.mark)})`}: ${WHY[one.reason]}`,
+  );
+  return ` ${String(ignored.length)} will not be in the report: ${lines.join("; ")}.`;
+}
+
 export function createRecordFindingsTool(deps: ToolDeps) {
   return defineTool({
     name: "flawdot_record_findings",
@@ -56,7 +79,7 @@ export function createRecordFindingsTool(deps: ToolDeps) {
       const noun = outcome.recorded === 1 ? "finding" : "findings";
       return Promise.resolve(
         textResult(
-          `Recorded ${String(outcome.recorded)} ${noun}. Call flawdot_next for the next task, or for the result.`,
+          `Recorded ${String(outcome.recorded)} ${noun}.${ignoredNote(outcome.ignored)} Call flawdot_next for the next task, or for the result.`,
         ),
       );
     },

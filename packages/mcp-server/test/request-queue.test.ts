@@ -100,6 +100,24 @@ describe("record", () => {
     expect(queue.record("a", answer(1))).toEqual({ ok: true, recorded: 1 });
   });
 
+  it("says which findings of the answer will not count, and why, without refusing the answer", () => {
+    const queue = createRequestQueue();
+    void queue.submit(request("a"), never);
+    const unsure = { ...finding(1), title: "Unsure", confidence: 0.1 };
+    const twice = { ...finding(1), title: "Twice" };
+
+    const outcome = queue.record("a", parseAiResponse({ findings: [unsure, twice, twice] }));
+
+    expect(outcome).toEqual({
+      ok: true,
+      recorded: 3,
+      ignored: [
+        { index: 0, mark: 1, reason: "low_confidence" },
+        { index: 2, mark: 1, reason: "duplicate" },
+      ],
+    });
+  });
+
   it("accepts a problem of the whole page, which has no mark", () => {
     const queue = createRequestQueue();
     void queue.submit(request("a"), never);
