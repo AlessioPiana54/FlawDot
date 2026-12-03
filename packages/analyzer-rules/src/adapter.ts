@@ -123,7 +123,7 @@ function draftFor(
   const title = firstText([texts?.title, violation.help, violation.id], TITLE_MAX);
   return {
     category: "accessibility",
-    severity: severityOf(violation.impact),
+    severity: severityOf(violation),
     ruleKey: violation.id,
     title,
     explanation: firstText(

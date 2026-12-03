@@ -106,6 +106,57 @@ describe("describeReport: the result of a run, for Claude", () => {
     expect(text).toContain("Rules only");
   });
 
+  it("shows n/a for a category that does not apply to the page, apart from the dash of one that was not analyzed", () => {
+    const page = donePage({
+      categories: { ui: null, ux: 99, accessibility: 78, conversion: null },
+      notApplicable: ["conversion"],
+    });
+
+    const { text } = describeReport(makeReport([page]));
+
+    expect(text).toContain("Accessibility 78 · UI — · UX 99 · Conversion n/a");
+  });
+
+  it("does not list a category as not analyzed when it does not apply on any page, whichever AI answered", () => {
+    const page = donePage({
+      categories: { ui: 100, ux: 99, accessibility: 78, conversion: null },
+      notApplicable: ["conversion"],
+    });
+    const appendix = makeReport().appendix;
+    const report = makeReport([page], {
+      run: { ...makeReport().run, ai: { kind: "subscription" } },
+      appendix: { ...appendix, analyzedCategories: ["ui", "ux", "accessibility"], models: ["m"] },
+    });
+
+    expect(describeReport(report).text).not.toContain("Not analyzed");
+  });
+
+  it("still lists as not analyzed a category that is missing on a page where it was not judged not to apply", () => {
+    const judged = donePage({
+      categories: { ui: 100, ux: 99, accessibility: 78, conversion: null },
+      notApplicable: ["conversion"],
+    });
+    const gap = donePage({ categories: { ui: 100, ux: 99, accessibility: 78, conversion: null } });
+    const appendix = makeReport().appendix;
+    const report = makeReport([judged, gap], {
+      run: { ...makeReport().run, ai: { kind: "subscription" } },
+      appendix: { ...appendix, analyzedCategories: ["ui", "ux", "accessibility"], models: ["m"] },
+    });
+
+    expect(describeReport(report).text).toContain("Not analyzed, shown as —: Conversion.");
+  });
+
+  it("lists every category as not analyzed when no page was captured: nothing can be said not to apply", () => {
+    const appendix = makeReport().appendix;
+    const report = makeReport([failedPage()], {
+      appendix: { ...appendix, analyzedCategories: [] },
+    });
+
+    expect(describeReport(report).text).toContain(
+      "Accessibility, UI, UX, Conversion not analyzed, shown as —.",
+    );
+  });
+
   it("does not say rules only when every category was analyzed", () => {
     const report = makeReport([donePage()], {
       appendix: {

@@ -44,6 +44,8 @@ describe("flawdot_record_findings", () => {
     const tool = tools.find((one) => one.name === "flawdot_record_findings");
     expect(tool?.inputSchema.properties).toHaveProperty("requestId");
     expect(tool?.inputSchema.properties).toHaveProperty("findings");
+    expect(tool?.inputSchema.properties).toHaveProperty("applicable");
+    expect(tool?.inputSchema.required).not.toContain("applicable");
     expect(tool?.annotations).toMatchObject({ readOnlyHint: false, idempotentHint: false });
   });
 
@@ -81,6 +83,36 @@ describe("flawdot_record_findings", () => {
 
     expect(textOf(result)).toContain("Recorded 0 findings");
     await expect(answered).resolves.toEqual({ findings: [] });
+  });
+
+  it("hands over `applicable: false` with the answer, for a tile where the check does not apply", async () => {
+    c = await connect({ ai: { kind: "subscription" } });
+    const { answered } = ask(c);
+
+    const result = await record(c, { requestId: "req-1", findings: [], applicable: false });
+
+    expect(result.isError).toBeFalsy();
+    await expect(answered).resolves.toEqual({ findings: [], applicable: false });
+  });
+
+  it("hands over nothing about it when the answer does not say: the check applies", async () => {
+    c = await connect({ ai: { kind: "subscription" } });
+    const { answered } = ask(c);
+
+    await record(c, { requestId: "req-1", findings: [finding()] });
+
+    await expect(answered).resolves.not.toHaveProperty("applicable");
+  });
+
+  it("refuses an `applicable` that is not a boolean, and the request keeps waiting", async () => {
+    c = await connect({ ai: { kind: "subscription" } });
+    ask(c);
+
+    const refused = await record(c, { requestId: "req-1", findings: [], applicable: "no" });
+    const retried = await record(c, { requestId: "req-1", findings: [], applicable: false });
+
+    expect(refused.isError).toBe(true);
+    expect(retried.isError).toBeFalsy();
   });
 
   it("says that a request is unknown, and where to find the current one", async () => {

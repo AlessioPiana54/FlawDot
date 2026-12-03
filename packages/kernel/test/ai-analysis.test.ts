@@ -8,7 +8,7 @@ import {
 } from "@flawdot/core-model";
 import { sampleAiRequest, sampleCapture, sampleTiledCapture } from "@flawdot/test-support";
 import { describe, expect, it } from "vitest";
-import { analyzeWithAi, draftsOfTiles } from "../src/ai-analysis.js";
+import { analyzeWithAi, draftsOfTiles, isNotApplicable } from "../src/ai-analysis.js";
 
 const signal = new AbortController().signal;
 
@@ -25,6 +25,15 @@ const finding = (mark: number | null, confidence: number, title: string) => ({
 });
 const fulfillment = (...findings: ReturnType<typeof finding>[]): AiFulfillment => ({
   response: parseAiResponse({ findings }),
+  model: "claude-code",
+});
+
+/** An answer that says whether the check applies to the tile, with the findings it made (none by default). */
+const verdict = (
+  applicable: boolean | undefined,
+  ...findings: ReturnType<typeof finding>[]
+): AiFulfillment => ({
+  response: parseAiResponse({ findings, ...(applicable === undefined ? {} : { applicable }) }),
   model: "claude-code",
 });
 
@@ -89,7 +98,103 @@ describe("draftsOfTiles", () => {
   });
 });
 
+describe("isNotApplicable: when a category does not apply to a page", () => {
+  const draft = (title: string) =>
+    draftsOfTiles(analyzer(), sampleTiledCapture(), [fulfillment(finding(1, 0.9, title))]);
+
+  it("is true when every tile says that the check does not apply and there is no draft", () => {
+    expect(isNotApplicable([verdict(false), verdict(false)], [])).toBe(true);
+    expect(isNotApplicable([verdict(false)], [])).toBe(true);
+  });
+
+  it("is false when a tile does not say it: it is silent, and silence means that the check applies", () => {
+    expect(isNotApplicable([verdict(false), verdict(undefined)], [])).toBe(false);
+    expect(isNotApplicable([verdict(undefined)], [])).toBe(false);
+  });
+
+  it("is false when a tile says that the check applies", () => {
+    expect(isNotApplicable([verdict(false), verdict(true)], [])).toBe(false);
+    expect(isNotApplicable([verdict(true)], [])).toBe(false);
+  });
+
+  it("is false when there is a draft, even if every tile says no: the problem that was seen wins over the flag", () => {
+    expect(isNotApplicable([verdict(false), verdict(false)], draft("seen"))).toBe(false);
+  });
+
+  it("is false when nothing was answered: a page that nobody looked at is not a page where the check does not apply", () => {
+    expect(isNotApplicable([], [])).toBe(false);
+  });
+});
+
 describe("analyzeWithAi", () => {
+  it("is not applicable when every tile says so and none has a problem, and it still tells the prompt version", async () => {
+    const result = await analyzeWithAi(
+      analyzer(),
+      sampleTiledCapture(),
+      "en",
+      session(async () => verdict(false)),
+      signal,
+    );
+
+    expect(result).toEqual({ kind: "not_applicable", promptVersion: "ux-usability@1" });
+  });
+
+  it("is analyzed, with no drafts, when only some tiles say that the check does not apply", async () => {
+    const ask: Ask = async (request) => verdict(request.tile === 0 ? false : undefined);
+
+    const result = await analyzeWithAi(
+      analyzer(),
+      sampleTiledCapture(),
+      "en",
+      session(ask),
+      signal,
+    );
+
+    expect(result).toEqual({ kind: "analyzed", drafts: [], promptVersion: "ux-usability@1" });
+  });
+
+  it("keeps the problem of a tile that says that the check does not apply, and ignores the flag", async () => {
+    const ask: Ask = async (request) =>
+      request.tile === 0 ? verdict(false, finding(1, 0.9, "seen")) : verdict(false);
+
+    const result = await analyzeWithAi(
+      analyzer(),
+      sampleTiledCapture(),
+      "en",
+      session(ask),
+      signal,
+    );
+
+    expect(result.kind).toBe("analyzed");
+    if (result.kind === "analyzed") expect(result.drafts.map((one) => one.title)).toEqual(["seen"]);
+  });
+
+  it("is not applicable when every tile says so and the problems that came with it were all refused", async () => {
+    const result = await analyzeWithAi(
+      analyzer(),
+      sampleCapture(),
+      "en",
+      session(async () => verdict(false, finding(99, 0.9, "no such element"))),
+      signal,
+    );
+
+    expect(result.kind).toBe("not_applicable");
+  });
+
+  it("is not analyzed, not not-applicable, when a tile was not answered while the others say that the check does not apply", async () => {
+    const ask: Ask = async (request) => (request.tile === 1 ? "not_analyzed" : verdict(false));
+
+    const result = await analyzeWithAi(
+      analyzer(),
+      sampleTiledCapture(),
+      "en",
+      session(ask),
+      signal,
+    );
+
+    expect(result).toEqual({ kind: "not_analyzed" });
+  });
+
   it("gives the drafts of all the tiles and the version of the prompt", async () => {
     const answers = [fulfillment(finding(1, 0.9, "a")), fulfillment(finding(3, 0.8, "b"))];
     const ask: Ask = async (request) => answers[request.tile] as AiFulfillment;

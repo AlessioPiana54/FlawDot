@@ -148,6 +148,12 @@ function aiStep(deps: StepDeps): Step {
               ),
             });
           }
+        } else if (result.kind === "not_applicable") {
+          // No findings to check. Two analyzers can share a category: one that scored it keeps it, as `categoriesOf` decides.
+          if (!task.notApplicable.includes(analyzer.category)) {
+            task.notApplicable.push(analyzer.category);
+          }
+          task.promptVersions[analyzer.id] = result.promptVersion; // it was asked, and its prompt gave this answer
         } else if (result.kind === "failed" && result.report) {
           task.problems.push({ analyzer: analyzer.id, error: result.error });
         }

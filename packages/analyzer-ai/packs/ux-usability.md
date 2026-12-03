@@ -1,7 +1,7 @@
 ---
 id: ux-usability
 category: ux
-version: 1
+version: 2
 ---
 
 ## Role and task

@@ -16,7 +16,7 @@ only (A1).
 | `aiAnalyzers`                                                   | The three, in the order of the report: the look, the use, the goal. The kernel runs them in this order.                                    |
 | `createAiAnalyzer(pack)`                                        | The factory: an analyzer is its pack and nothing else (`kind`, `id`, `category`, `ruleKeys`, `buildRequests`, `mergeTileDrafts`).          |
 | `packById(id)`                                                  | The pack of an analyzer. Throws `INTERNAL` if there is none.                                                                               |
-| `promptVersion(pack)`                                           | `ui-visual@1`: the id and the version of the pack. It goes in every request and in the key of every saved answer.                          |
+| `promptVersion(pack)`                                           | `ui-visual@2`: the id and the version of the pack. It goes in every request and in the key of every saved answer.                          |
 | `renderInstructions(pack, l)`                                   | The text of the pack with the limits of `core-model` filled in, and one last line with the language of the report.                         |
 
 What a request holds: the instructions (the text of the pack, nothing from the page), the image of the tile, the

@@ -47,6 +47,8 @@ export interface TaskState {
   /** The ones that are not ignored, numbered. These are the findings that count and that are drawn. */
   visible: Finding[];
   analyzed: Category[];
+  /** The categories that an analyzer of the AI judged not to apply to this page. Never also in `analyzed`. */
+  notApplicable: Category[];
   needsReview: number;
   problems: AnalysisProblem[];
   /** The prompt version of each AI analyzer that was asked about this page, by analyzer id. */
@@ -74,6 +76,7 @@ export const newTask = (target: PageTarget, viewport: Viewport): TaskState => ({
   findings: [],
   visible: [],
   analyzed: [],
+  notApplicable: [],
   needsReview: 0,
   problems: [],
   promptVersions: {},

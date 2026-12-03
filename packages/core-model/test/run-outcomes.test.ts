@@ -45,6 +45,42 @@ describe("captureOutcome", () => {
     expect(captureOutcomeSchema.safeParse(outcome).success).toBe(false);
   });
 
+  describe("notApplicable: the categories that an analyzer judged not to apply to the page", () => {
+    it("is optional: an outcome without it is as before, and one with it keeps it", () => {
+      expect(captureOutcomeSchema.parse(done)).not.toHaveProperty("notApplicable");
+      const judged = { ...done, notApplicable: ["conversion"] };
+      expect(captureOutcomeSchema.parse(judged)).toEqual(judged);
+    });
+
+    it("accepts several categories, and none (an empty list)", () => {
+      expect(
+        captureOutcomeSchema.safeParse({ ...done, notApplicable: ["conversion", "ux"] }).success,
+      ).toBe(true);
+      expect(captureOutcomeSchema.safeParse({ ...done, notApplicable: [] }).success).toBe(true);
+    });
+
+    it.each([
+      ["a category twice", { ...done, notApplicable: ["conversion", "conversion"] }],
+      ["an unknown category", { ...done, notApplicable: ["performance"] }],
+      ["a category that is also analyzed", { ...done, notApplicable: ["accessibility"] }],
+      ["a value that is not a list", { ...done, notApplicable: "conversion" }],
+    ])("rejects %s", (_label, outcome) => {
+      expect(captureOutcomeSchema.safeParse(outcome).success).toBe(false);
+    });
+
+    it("says which category is both: the message names the field", () => {
+      const result = captureOutcomeSchema.safeParse({ ...done, notApplicable: ["accessibility"] });
+      expect(result.success).toBe(false);
+      expect(result.error?.issues[0]?.path).toEqual(["notApplicable"]);
+    });
+
+    it("does not exist on a capture that failed: it has no analysis, and the field is dropped", () => {
+      expect(captureOutcomeSchema.parse({ ...failed, notApplicable: ["conversion"] })).toEqual(
+        failed,
+      );
+    });
+  });
+
   it.each([
     ["a failed capture with no error", { ...failed, error: undefined }],
     ["a done capture with no screenshot", { ...done, screenshot: undefined }],

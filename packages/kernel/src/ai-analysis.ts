@@ -16,6 +16,11 @@ import type { AiSession } from "./ai-session.js";
 export type AiAnalyzerResult =
   /** Every tile was answered. The drafts may be none, and that is a page with no problem to report. */
   | { readonly kind: "analyzed"; readonly drafts: FindingDraft[]; readonly promptVersion: string }
+  /**
+   * Every tile was answered, and every one said that the check does not apply to the page, with no problem: the category
+   * has no score, and it is not a gap (see `isNotApplicable`).
+   */
+  | { readonly kind: "not_applicable"; readonly promptVersion: string }
   /** Nobody answered (or the analyzer asks nothing): the category has no score. */
   | { readonly kind: "not_analyzed" }
   /** `report` is false only for a cancel. Whether a refused key was already told is decided when the page is done. */
@@ -39,6 +44,24 @@ export function draftsOfTiles(
       }).drafts,
   );
   return analyzer.mergeTileDrafts(perTile);
+}
+
+/**
+ * Whether the check of an analyzer does not apply to the page. It does not only if EVERY tile said `applicable: false`
+ * and no problem is left: a tile that looked at a header with no action says no, and another tile may hold the form, so
+ * one tile that is silent or says yes keeps the category. The problem that was seen wins over the flag, which the AI can
+ * be led to give by the page: with no problem left the worst that it can do is a category with no score ("n/a"), never
+ * a score that is too good. A page that nobody answered is not a page where the check does not apply.
+ */
+export function isNotApplicable(
+  fulfillments: readonly AiFulfillment[],
+  drafts: readonly FindingDraft[],
+): boolean {
+  return (
+    fulfillments.length > 0 &&
+    drafts.length === 0 &&
+    fulfillments.every((fulfillment) => fulfillment.response.applicable === false)
+  );
 }
 
 /**
@@ -84,11 +107,11 @@ export async function analyzeWithAi(
       else fulfillments.push(one.answer);
     }
     if (nobodyAnswered) return { kind: "not_analyzed" };
-    return {
-      kind: "analyzed",
-      drafts: draftsOfTiles(analyzer, capture, fulfillments),
-      promptVersion: first.promptVersion,
-    };
+    const drafts = draftsOfTiles(analyzer, capture, fulfillments);
+    const promptVersion = first.promptVersion;
+    return isNotApplicable(fulfillments, drafts)
+      ? { kind: "not_applicable", promptVersion }
+      : { kind: "analyzed", drafts, promptVersion };
   } catch (error) {
     return failed(error);
   }

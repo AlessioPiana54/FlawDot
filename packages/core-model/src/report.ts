@@ -78,6 +78,11 @@ export const reportPageSchema = z.object({
     .nullable(),
   annotatedPath: z.string().min(1).nullable(),
   categories: z.object({ ui: score, ux: score, accessibility: score, conversion: score }),
+  /**
+   * The categories whose score is `null` because the analyzer judged that they do not apply to this page (shown as
+   * "n/a"), and not because they were not analyzed ("—"). Absent when there are none: older reports have none.
+   */
+  notApplicable: z.array(categorySchema).optional(),
   score,
   band: bandSchema.nullable(),
   /** In the order of the circle numbers, the ones with no number last. Ignored ones are here, marked. */

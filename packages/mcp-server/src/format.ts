@@ -216,8 +216,12 @@ function describeGroup(group: RuleGroup, byId: ReadonlyMap<string, ReportFinding
 }
 
 function describeScores(page: ReportPage): string {
+  // "n/a": an analyzer judged that the category does not apply to this page. "—": it was not analyzed.
+  const noScore = (category: (typeof SCORE_ORDER)[number]): string =>
+    page.notApplicable?.includes(category) === true ? "n/a" : "—";
   const scores = SCORE_ORDER.map(
-    (category) => `${CATEGORY_LABEL[category]} ${page.categories[category]?.toString() ?? "—"}`,
+    (category) =>
+      `${CATEGORY_LABEL[category]} ${page.categories[category]?.toString() ?? noScore(category)}`,
   ).join(" · ");
   const total =
     page.score === null || page.band === null
@@ -306,7 +310,16 @@ export function describeReport(report: ReportData): DescribedReport {
     `FlawDot analysis ${STATUS_TEXT[run.status]} · run ${run.id}`,
     `${siteScore} · ${String(site.pagesAnalyzed)} of ${String(site.pagesTotal)} captures analyzed`,
   ];
-  const missing = SCORE_ORDER.filter((category) => !appendix.analyzedCategories.includes(category));
+  // A category that does not apply on any page that was captured is not a gap: each page says "n/a" for it.
+  const donePages = report.pages.filter((page) => page.status === "done");
+  const missing = SCORE_ORDER.filter(
+    (category) =>
+      !appendix.analyzedCategories.includes(category) &&
+      !(
+        donePages.length > 0 &&
+        donePages.every((page) => page.notApplicable?.includes(category) === true)
+      ),
+  );
   if (missing.length > 0) {
     const names = missing.map((category) => CATEGORY_LABEL[category]).join(", ");
     head.push(

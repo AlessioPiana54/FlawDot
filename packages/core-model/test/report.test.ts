@@ -96,6 +96,19 @@ describe("reportData", () => {
     );
   });
 
+  it("accepts the categories that do not apply to a page, whose score stays null", () => {
+    const judged = { ...page, notApplicable: ["conversion"] };
+
+    expect(reportDataSchema.parse({ ...report, pages: [judged] }).pages[0]?.notApplicable).toEqual([
+      "conversion",
+    ]);
+    expect(reportDataSchema.parse(report).pages[0]).not.toHaveProperty("notApplicable");
+    expect(
+      reportDataSchema.safeParse({ ...report, pages: [{ ...page, notApplicable: ["speed"] }] })
+        .success,
+    ).toBe(false);
+  });
+
   it("accepts the visible name of the element of a finding, and refuses one that is too long", () => {
     const named = { ...page, findings: [{ finding, ignored: false, name: "Buy now" }] };
     const long = { ...page, findings: [{ finding, ignored: false, name: "x".repeat(121) }] };

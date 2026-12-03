@@ -37,6 +37,15 @@ const answer = (...findings: ReturnType<typeof aiFinding>[]): AiFulfillment => (
   model: "claude-code",
 });
 
+/** An answer that says the check does not apply to the tile (or does, with `true`), and the findings that came with it. */
+const verdict = (
+  applicable: boolean,
+  ...findings: ReturnType<typeof aiFinding>[]
+): AiFulfillment => ({
+  response: parseAiResponse({ findings, applicable }),
+  model: "claude-code",
+});
+
 const ux = fakeAiAnalyzer("ux-usability", "ux");
 const conversion = fakeAiAnalyzer("conversion", "conversion", {
   ruleKeys: ["weak-call-to-action"],
@@ -88,6 +97,147 @@ describe("the AI step", () => {
 
     const run = await storage.runs.get(handle.runId);
     expect(run.analyzedCategories).toEqual(["ux", "accessibility", "conversion"]);
+  });
+
+  describe("a category that does not apply to the page", () => {
+    /** ux answers with no problem, conversion says on every tile that it does not apply. */
+    const conversionDoesNotApply = (request: { analyzer: string }) =>
+      request.analyzer === "conversion" ? verdict(false) : answer();
+
+    it("is kept apart from the categories that were analyzed: it has no score, and it is not a gap", async () => {
+      const ai = scriptedAi("subscription", conversionDoesNotApply);
+      const { kernel, storage } = makeKernel({
+        input: tiledInput(),
+        aiAnalyzers: [ux, conversion],
+        ai: ai.factory,
+      });
+
+      const handle = kernel.analyze(plan());
+      await handle.done;
+
+      const run = await storage.runs.get(handle.runId);
+      const outcome = run.captures?.[0];
+      expect(outcome).toMatchObject({
+        status: "done",
+        analyzed: ["ux", "accessibility"],
+        notApplicable: ["conversion"],
+      });
+      // It was asked, so its prompt is the one that gave the answer.
+      expect(run.promptVersions).toMatchObject({ conversion: "conversion@1" });
+    });
+
+    it("is left out of the total, and the report says which category it is", async () => {
+      const ai = scriptedAi("subscription", conversionDoesNotApply);
+      const { kernel } = makeKernel({
+        input: tiledInput(),
+        aiAnalyzers: [ux, conversion],
+        ai: ai.factory,
+      });
+
+      const handle = kernel.analyze(plan());
+      await handle.done;
+      const page = (await kernel.report(handle.runId)).pages[0];
+
+      expect(page?.categories.conversion).toBeNull();
+      expect(page?.notApplicable).toEqual(["conversion"]);
+      // ux is 100 with no problem, so the total is the mean of ux and accessibility alone: no 100 comes from conversion.
+      const mean = ((page?.categories.ux ?? 0) + (page?.categories.accessibility ?? 0)) / 2;
+      expect(page?.score).toBe(Math.round(mean));
+    });
+
+    it("is left out of the run summary when it does not apply on any page, since no page has a score for it", async () => {
+      const ai = scriptedAi("subscription", conversionDoesNotApply);
+      const { kernel, storage } = makeKernel({
+        input: tiledInput(),
+        aiAnalyzers: [ux, conversion],
+        ai: ai.factory,
+      });
+
+      const handle = kernel.analyze(plan());
+      await handle.done;
+
+      expect((await storage.runs.get(handle.runId)).analyzedCategories).toEqual([
+        "ux",
+        "accessibility",
+      ]);
+    });
+
+    it("is part of the summary when it applies on a page that scored it, and not on another", async () => {
+      const ai = scriptedAi("subscription", (request) =>
+        request.analyzer === "conversion" && request.pageUrl === URL_A ? verdict(false) : answer(),
+      );
+      const { kernel, storage } = makeKernel({
+        input: tiledInput(),
+        aiAnalyzers: [conversion],
+        ai: ai.factory,
+      });
+
+      const handle = kernel.analyze(plan([target(URL_A), target(URL_B)]));
+      await handle.done;
+
+      expect((await storage.runs.get(handle.runId)).analyzedCategories).toEqual([
+        "accessibility",
+        "conversion",
+      ]);
+      const pages = (await kernel.report(handle.runId)).pages;
+      expect(pages.find((one) => one.url === URL_A)?.notApplicable).toEqual(["conversion"]);
+      expect(pages.find((one) => one.url === URL_B)?.notApplicable).toBeUndefined();
+    });
+
+    it("is not one when another analyzer of the same category scored it: the score wins", async () => {
+      // Two analyzers can share a category. One of them says that its check does not apply, the other scored it.
+      const second = fakeAiAnalyzer("conversion", "ux");
+      const ai = scriptedAi("subscription", (request) =>
+        request.analyzer === "conversion" ? verdict(false) : answer(),
+      );
+      const { kernel, storage } = makeKernel({
+        input: tiledInput(),
+        aiAnalyzers: [ux, second],
+        ai: ai.factory,
+      });
+
+      const handle = kernel.analyze(plan());
+      await handle.done;
+
+      const outcome = (await storage.runs.get(handle.runId)).captures?.[0];
+      expect(outcome).toMatchObject({ analyzed: ["ux", "accessibility"] });
+      expect(outcome).not.toHaveProperty("notApplicable");
+    });
+
+    it("is not one when the AI saw a problem on the page, whatever it said about applying", async () => {
+      const ai = scriptedAi("subscription", (request) =>
+        request.analyzer === "conversion" ? verdict(false, aiFinding(2, "A real one")) : answer(),
+      );
+      const { kernel, storage } = makeKernel({
+        input: tiledInput(),
+        aiAnalyzers: [ux, conversion],
+        ai: ai.factory,
+      });
+
+      const handle = kernel.analyze(plan([target(URL_A)]));
+      await handle.done;
+
+      const outcome = (await storage.runs.get(handle.runId)).captures?.[0];
+      expect(outcome).toMatchObject({ analyzed: ["ux", "accessibility", "conversion"] });
+      expect(outcome).not.toHaveProperty("notApplicable");
+    });
+
+    it("never shows up when nothing says it: an outcome with no such category has no notApplicable key", async () => {
+      const ai = scriptedAi("subscription", () => answer());
+      const { kernel, storage } = makeKernel({
+        input: tiledInput(),
+        aiAnalyzers: [ux],
+        ai: ai.factory,
+      });
+
+      const handle = kernel.analyze(plan());
+      await handle.done;
+
+      expect((await storage.runs.get(handle.runId)).captures?.[0]).not.toHaveProperty(
+        "notApplicable",
+      );
+      expect((await kernel.report(handle.runId)).pages[0]).not.toHaveProperty("notApplicable");
+    });
   });
 
   it("saves the version of the prompt of each analyzer that asked", async () => {

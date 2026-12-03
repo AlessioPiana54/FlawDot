@@ -96,7 +96,8 @@ describe("axeResultsToDrafts on a page recorded from the real engine", () => {
       evidence: "#c9c9c9 on #f7f5ff, 1.53:1 (needs 4.5:1)",
     });
     expect(byRule("page-has-heading-one")).toMatchObject({
-      severity: "medium",
+      // A best practice: low, whatever the impact of axe is (checkpoint M2, 2026-12-03).
+      severity: "low",
       principle: { code: null, label: "axe best practice" },
       evidence: null,
     });
@@ -130,6 +131,25 @@ describe("axeResultsToDrafts: where an element goes", () => {
     const parsed = results(rule("label", [node("ul > li:nth-of-type(1)")]));
     expect(targetsToMeasure(parsed, { elements })).toEqual([]);
     expect(marksOf(convert(parsed, elements))).toEqual([1]);
+  });
+
+  it("weighs target-size as medium and a best practice as low, and keeps the impact of any other rule", () => {
+    const parsed = results(
+      rule("target-size", [node("ul > li:nth-of-type(1)")], {
+        impact: "serious",
+        tags: ["wcag22aa", "wcag258"],
+      }),
+      rule("region", [node("ul > li:nth-of-type(1)")], {
+        impact: "moderate",
+        tags: ["cat.keyboard", "best-practice"],
+      }),
+      rule("label", [node("ul > li:nth-of-type(1)")], { impact: "serious" }),
+    );
+    expect(convert(parsed, elements).map((draft) => [draft.ruleKey, draft.severity])).toEqual([
+      ["target-size", "medium"],
+      ["region", "low"],
+      ["label", "critical"],
+    ]);
   });
 
   it("measures a selector that no mark has, and asks for it once however many times it is named", () => {

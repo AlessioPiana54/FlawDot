@@ -1,7 +1,7 @@
 ---
 id: ui-visual
 category: ui
-version: 1
+version: 2
 ---
 
 ## Role and task

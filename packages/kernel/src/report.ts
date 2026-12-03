@@ -83,6 +83,10 @@ function analyzedPage(
     screenshot: outcome.screenshot,
     annotatedPath: outcome.annotatedPath,
     categories,
+    // The page says which `null` is "not applicable"; the others are "not analyzed". Written only when there is one.
+    ...(outcome.notApplicable === undefined || outcome.notApplicable.length === 0
+      ? {}
+      : { notApplicable: outcome.notApplicable }),
     score,
     band: score === null ? null : band(score),
     findings: entries,

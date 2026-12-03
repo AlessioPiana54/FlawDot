@@ -7,7 +7,11 @@ import type { TaskResult } from "../src/task.js";
 const NOW = new Date("2026-01-01T00:10:00.000Z");
 const running = makeRun({ status: "running", finishedAt: null });
 
-const done = (analyzed: Category[] = ["accessibility"], needsReview = 0): TaskResult => ({
+const done = (
+  analyzed: Category[] = ["accessibility"],
+  needsReview = 0,
+  notApplicable: Category[] = [],
+): TaskResult => ({
   kind: "done",
   outcome: {
     url: "https://example.com/",
@@ -16,6 +20,7 @@ const done = (analyzed: Category[] = ["accessibility"], needsReview = 0): TaskRe
     screenshot: { path: "s.png", width: 1440, height: 900 },
     annotatedPath: "s.annotated.png",
     analyzed,
+    ...(notApplicable.length > 0 ? { notApplicable } : {}),
     needsReview,
     analysisFailures: 0,
   },
@@ -66,6 +71,36 @@ describe("foldRun: how a run ends", () => {
       "ux",
       "accessibility",
     ]);
+  });
+
+  describe("a category that does not apply to a page", () => {
+    const summary = (...results: TaskResult[]) =>
+      foldRun(running, results, false, NOW).analyzedCategories;
+
+    it("does not make the category a gap: a page where it does not apply is covered, if another page scored it", () => {
+      expect(
+        summary(done(["accessibility", "conversion"]), done(["accessibility"], 0, ["conversion"])),
+      ).toEqual(["accessibility", "conversion"]);
+    });
+
+    it("leaves the category out when it applies nowhere: no page has a score for it", () => {
+      expect(
+        summary(
+          done(["accessibility"], 0, ["conversion"]),
+          done(["accessibility"], 0, ["conversion"]),
+        ),
+      ).toEqual(["accessibility"]);
+    });
+
+    it("leaves the category out when a page that it applies to was not analyzed, as before", () => {
+      expect(summary(done(["accessibility"], 0, ["conversion"]), done(["accessibility"]))).toEqual([
+        "accessibility",
+      ]);
+    });
+
+    it("does not count a page that failed to be captured, as before", () => {
+      expect(summary(done(["conversion"]), failed(), done(["conversion"]))).toEqual(["conversion"]);
+    });
   });
 
   it("takes nothing as analyzed when no task is done", () => {

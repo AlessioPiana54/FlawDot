@@ -37,9 +37,11 @@ export function createRecordFindingsTool(deps: ToolDeps) {
     description:
       "Gives FlawDot the problems that you found in the picture of a task that flawdot_next handed out. Pass the " +
       "requestId of the task and the list of problems, each on the number of its circle (mark), or with mark null for a " +
-      "problem of the whole page. An empty list is a valid answer: the tile has no problem. Call it once for each task, " +
-      "then call flawdot_next again. If it says that a mark is not in the tile, fix the list and call it again with the " +
-      "same requestId: the task is still waiting.",
+      "problem of the whole page. An empty list is a valid answer: the tile has no problem. If the task says that its " +
+      "check may not apply to the page, and it does not apply to what you see, pass applicable false with an empty " +
+      "list; leave applicable out otherwise. Call it once for each task, then call flawdot_next again. If it says " +
+      "that a mark is not in the tile, fix the list and call it again with the same requestId: the task is still " +
+      "waiting.",
     inputSchema: recordFindingsSchema,
     annotations: {
       readOnlyHint: false,
@@ -48,7 +50,8 @@ export function createRecordFindingsTool(deps: ToolDeps) {
       openWorldHint: false,
     },
     execute(args): Promise<ToolResult> {
-      const outcome = deps.inbox.record(args.requestId, { findings: args.findings });
+      const { requestId, ...response } = args;
+      const outcome = deps.inbox.record(requestId, response);
       if (!outcome.ok) return Promise.resolve(refusal(outcome));
       const noun = outcome.recorded === 1 ? "finding" : "findings";
       return Promise.resolve(

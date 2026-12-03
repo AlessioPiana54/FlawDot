@@ -35,16 +35,21 @@ const aiFindingSchema = z.strictObject({
   confidence: z.number().min(0).max(1),
 });
 
-/** What the AI answers for one tile of a page. There is no category (the analyzer knows it) and no position. */
+/**
+ * What the AI answers for one tile of a page. There is no category (the analyzer knows it) and no position.
+ * `applicable: false` says that the check of this analyzer does not apply to the page (a conversion check of a page
+ * with nothing to buy or sign up for). Left out, it means that the check applies. The kernel, not the schema, decides
+ * what it is worth: the category has no score only if every tile of the page says so and none has a finding.
+ */
 export const aiResponseSchema = z.strictObject({
   findings: z.array(aiFindingSchema).max(AI_ANSWER_MAX_FINDINGS),
+  applicable: z.boolean().optional(),
 });
 export type AiAnalysisResponse = z.infer<typeof aiResponseSchema>;
 
 /** The arguments of the MCP tool `record_findings`: the request being answered and the answer itself. */
-export const recordFindingsSchema = z.strictObject({
+export const recordFindingsSchema = aiResponseSchema.extend({
   requestId: z.string().min(1).max(100),
-  findings: aiResponseSchema.shape.findings,
 });
 export type RecordFindingsInput = z.infer<typeof recordFindingsSchema>;
 

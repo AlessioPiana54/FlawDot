@@ -7,21 +7,24 @@ import { GENERATED_PACKS } from "../src/pack.generated.js";
 // version breaks them without a word. This table is the version that went out and what it was made of. A test cannot
 // tell a typo from a change of meaning, so it only asks that a change is a decision: raise `version` in the pack
 // (or say in the commit why not) and then write the new hashes here.
+//
+// Version 2 (2026-12-03, checkpoint M2): the answer has an optional `applicable` (the check does not apply to the page),
+// and only the conversion pack tells the AI when to use it. The schema is shared, so all three packs moved to 2.
 const RELEASED: Record<string, { version: string; sourceSha256: string; schemaSha256: string }> = {
   conversion: {
-    version: "1",
-    sourceSha256: "7a8402e14bb10f7cbd3848024a7caeecdc72f8ebfd3cc36fcb74eac130d37d37",
-    schemaSha256: "c5d85ad32e4f8693ffb112c3ce743b5798f4b14453f732529a76d9489dafe100",
+    version: "2",
+    sourceSha256: "268735f59e21958faea1af61b564e844cc97d8725e7371c45fc65e4903f1a693",
+    schemaSha256: "280c79d12a596cf6c3b6d264b6a436c7a106a85c762d90fe5cb37bf2b47cd2f4",
   },
   "ui-visual": {
-    version: "1",
-    sourceSha256: "6268ba7ea941587a656a3c9a7bb367ebc8fb32998d52a9beed0055e91b391ddf",
-    schemaSha256: "c5d85ad32e4f8693ffb112c3ce743b5798f4b14453f732529a76d9489dafe100",
+    version: "2",
+    sourceSha256: "9d1682d84dc4b88e42e1bcee04d4bcc461bc4275e32b38c71401e320c5600aa4",
+    schemaSha256: "280c79d12a596cf6c3b6d264b6a436c7a106a85c762d90fe5cb37bf2b47cd2f4",
   },
   "ux-usability": {
-    version: "1",
-    sourceSha256: "c00650034b98be2d39bc93e5c3cb482de5eaf1dfe8f080852e6ce9d1f815b1b6",
-    schemaSha256: "c5d85ad32e4f8693ffb112c3ce743b5798f4b14453f732529a76d9489dafe100",
+    version: "2",
+    sourceSha256: "c9bf4cd3f26febf2e6703b87e58839a0078c444f16cf613641b5e54866fc3caa",
+    schemaSha256: "280c79d12a596cf6c3b6d264b6a436c7a106a85c762d90fe5cb37bf2b47cd2f4",
   },
 };
 

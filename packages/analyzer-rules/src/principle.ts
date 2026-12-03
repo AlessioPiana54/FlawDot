@@ -1,4 +1,5 @@
 import type { Principle, ReportLanguage } from "@flawdot/core-model";
+import { BEST_PRACTICE_TAG } from "./severity.js";
 import type { WcagCriteriaTable } from "./wcag-criteria.js";
 
 /** The tags of an axe rule that name a WCAG criterion: `wcag143` is 1.4.3, `wcag1411` is 1.4.11. A level has letters. */
@@ -43,7 +44,7 @@ export function principleFor(
   }
   return {
     code: null,
-    label: tags.includes("best-practice")
+    label: tags.includes(BEST_PRACTICE_TAG)
       ? BEST_PRACTICE_LABEL[language]
       : PLAIN_RULE_LABEL[language],
   };
