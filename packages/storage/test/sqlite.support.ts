@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach } from "vitest";
 import { ManualClock } from "@flawdot/test-support";
 import { createSqliteStorage, type SqliteStorage } from "../src/index.js";
+import { noRestrict } from "./secrets.support.js";
 
 // Named `sqlite.*` on purpose: `sqlite.boundary.test.ts` lets only the files with this prefix name the driver.
 
@@ -39,7 +40,12 @@ export function useSqliteHomes(): {
       return folder;
     },
     open: (home, busyTimeoutMs) => {
-      const storage = createSqliteStorage({ home, clock: new ManualClock(), busyTimeoutMs });
+      const storage = createSqliteStorage({
+        home,
+        clock: new ManualClock(),
+        busyTimeoutMs,
+        restrict: noRestrict, // the access lists have tests of their own; here every storage would run icacls
+      });
       opened.push(storage);
       return storage;
     },

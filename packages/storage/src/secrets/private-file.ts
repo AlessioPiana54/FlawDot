@@ -1,0 +1,104 @@
+import { randomBytes } from "node:crypto";
+import {
+  chmodSync,
+  closeSync,
+  fsyncSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  statSync,
+  unlinkSync,
+  writeSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
+import type { Restrict } from "./restrict.js";
+
+/** Where the temporary files are made: a folder of our own next to the target, private before anything is put in it. */
+const TEMPORARY_FOLDER = ".writing";
+
+/**
+ * Writes `content` so that no other file or user ever sees it half written or readable. The temporary file is made in a
+ * folder next to the target that is restricted *first*: on Windows a file takes the access list of its folder, so it is
+ * made with the user alone on it and there is no moment when another user could open it and keep the handle while the
+ * secret is written (a later `icacls` on the file does not close a handle that is already open). The file is then
+ * restricted too (explicit, no inherited entries), the secret goes into it, and it is renamed over the target (atomic: the
+ * old content is there until the new one is complete). On any failure the temporary file is removed and the error goes
+ * on to the caller, who rewraps it. The folder of the target is made 0700 if it is created here; one that exists is not
+ * touched, and the folder of the temporary files is ours and always restricted.
+ */
+export function writePrivateFileAtomic(path: string, content: string, restrict: Restrict): void {
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+  const folder = join(dirname(path), TEMPORARY_FOLDER);
+  mkdirSync(folder, { recursive: true, mode: 0o700 });
+  restrict.folder(folder); // before any file is made in it; if it fails, nothing is written
+  removeStaleTemporaries(folder);
+  const temporary = join(folder, `${String(process.pid)}.${randomBytes(6).toString("hex")}.tmp`);
+  let descriptor: number | undefined;
+  try {
+    // Made empty and closed, then restricted: on Windows `icacls` changes the access list of a file that no handle holds.
+    closeSync(openSync(temporary, "wx", 0o600));
+    restrict.file(temporary); // before the secret is written, never after
+    descriptor = openSync(temporary, "r+");
+    writeSync(descriptor, content);
+    fsyncSync(descriptor);
+    closeSync(descriptor);
+    descriptor = undefined;
+    renameSync(temporary, path);
+  } catch (error) {
+    if (descriptor !== undefined) {
+      try {
+        closeSync(descriptor);
+      } catch {
+        // the error that matters is the first one
+      }
+    }
+    try {
+      unlinkSync(temporary);
+    } catch {
+      // it may not exist
+    }
+    throw error;
+  }
+}
+
+/**
+ * `null` when there is no file. On POSIX a file that is readable by others is made 0600 again (refusing would lock the
+ * user out of their own key, and leaving it would keep a secret open to others).
+ */
+export function readPrivateFile(path: string): string | null {
+  try {
+    const content = readFileSync(path, "utf8");
+    if (process.platform !== "win32" && (statSync(path).mode & 0o077) !== 0) {
+      chmodSync(path, 0o600);
+    }
+    return content;
+  } catch (error) {
+    if ((error as { code?: unknown }).code === "ENOENT") {
+      return null;
+    }
+    throw error;
+  }
+}
+
+const STALE_AFTER_MS = 60_000;
+
+/**
+ * A crash between making the temporary file and renaming it leaves `<pid>.<hex>.tmp`, private but holding the key. Those
+ * older than a minute are removed (a younger one may be another process writing right now).
+ */
+function removeStaleTemporaries(folder: string): void {
+  try {
+    for (const name of readdirSync(folder)) {
+      if (name.endsWith(".tmp")) {
+        const file = join(folder, name);
+        if (Date.now() - statSync(file).mtimeMs > STALE_AFTER_MS) {
+          unlinkSync(file);
+        }
+      }
+    }
+  } catch {
+    // a file that went away, or a folder that cannot be listed: the write goes on, and fails there if it must
+  }
+}

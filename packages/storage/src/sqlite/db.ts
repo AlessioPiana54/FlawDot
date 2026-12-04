@@ -1,6 +1,7 @@
 import { closeSync, openSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
 import { FlawDotError } from "@flawdot/core-model";
+import type { Restrict } from "../secrets/restrict.js";
 import { wrapSqliteError } from "./errors.js";
 import { migrate, type Migration } from "./migrations.js";
 
@@ -14,6 +15,11 @@ export interface OpenOptions {
   readonly busyTimeoutMs?: number | undefined;
   /** For tests: a shorter or longer list than the real one. */
   readonly migrations?: readonly Migration[] | undefined;
+  /**
+   * Makes the database files private to the user where the system has no modes (Windows): see `makePrivate`. Not given:
+   * only the mode at creation, which is what POSIX needs.
+   */
+  readonly restrict?: Restrict | undefined;
 }
 
 /** What `readJson` needs of a Zod schema: this package imports only core-model, so it does not import Zod. */
@@ -31,11 +37,11 @@ const pause = (milliseconds: number): void => {
 
 /**
  * Opens the file (it must be in a folder that exists), sets the pragmas and migrates. The file is made private to the
- * user where the system has modes (the WAL files follow the mode of the main one). If anything fails the connection is
- * closed before the error goes out: an open handle keeps the file locked on Windows.
+ * user (see `makePrivate`). If anything fails the connection is closed before the error goes out: an open handle keeps
+ * the file locked on Windows.
  */
 export function openDatabase(file: string, options: OpenOptions = {}): DatabaseSync {
-  closeSync(openSync(file, "a", 0o600));
+  makePrivate(file, options.restrict);
   for (let attempt = 1; ; attempt += 1) {
     try {
       return openOnce(file, options);
@@ -46,6 +52,30 @@ export function openDatabase(file: string, options: OpenOptions = {}): DatabaseS
       }
       pause(25 * attempt);
     }
+  }
+}
+
+/**
+ * POSIX: the file is made with mode 0600, and SQLite gives `-wal` and `-shm` the mode of the main file. Windows has no
+ * modes, and each file takes the access list of its folder (a folder outside the profile can be open to every user of
+ * the machine), and SQLite makes `-wal` and `-shm` itself, and removes them when the last connection closes. So, when a
+ * `restrict` is given, the three files are made here, empty, and restricted, before SQLite opens them: it then uses the
+ * files that are there. This runs at every open, because a clean close removes the two. If it fails the database is not
+ * opened (private or nothing, as for the key); the message says nothing of the path.
+ */
+function makePrivate(file: string, restrict: Restrict | undefined): void {
+  closeSync(openSync(file, "a", 0o600));
+  if (restrict === undefined) {
+    return;
+  }
+  try {
+    for (const suffix of ["", "-wal", "-shm"]) {
+      const path = `${file}${suffix}`;
+      closeSync(openSync(path, "a", 0o600));
+      restrict.file(path);
+    }
+  } catch {
+    throw new FlawDotError("INTERNAL", "The database file could not be made private");
   }
 }
 

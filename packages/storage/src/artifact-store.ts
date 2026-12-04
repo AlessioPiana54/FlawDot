@@ -9,6 +9,7 @@ import {
   type ArtifactStore,
   type ProjectId,
 } from "@flawdot/core-model";
+import { platformRestrict, type Restrict } from "./secrets/restrict.js";
 
 type Kind = Parameters<ArtifactStore["pathFor"]>[1];
 
@@ -47,6 +48,11 @@ function checkName(kind: Kind, name: string): void {
   }
 }
 
+export interface ArtifactStoreOptions {
+  /** Makes the folder of a login session private where the system has no modes. Default: `icacls` on Windows, nothing elsewhere. */
+  readonly restrict?: Restrict | undefined;
+}
+
 /**
  * Hands out paths under `root`, on the disk: `<root>/runs/<runId>/<name><extension>` (an export goes to
  * `<root>/runs/<runId>/exports/<name>` and its name carries the extension, because only the exporter knows the
@@ -54,8 +60,14 @@ function checkName(kind: Kind, name: string): void {
  * path is handed out, so whoever writes the file does not have to. The ids and the name are checked, and a name
  * can hold nothing that moves a path out of the root.
  */
-export function createDirectoryArtifactStore(root: string): ArtifactStore {
+export function createDirectoryArtifactStore(
+  root: string,
+  options: ArtifactStoreOptions = {},
+): ArtifactStore {
   const base = resolve(root);
+  const restrict =
+    options.restrict ?? (process.platform === "win32" ? platformRestrict : undefined);
+  const restricted = new Set<string>();
   const sessionFolder = (projectId: ProjectId): string => {
     const id = parseOrThrow(projectIdSchema, projectId, { what: "project id" });
     // Windows drops a dot at the end of a folder name, so "example." and "example" would be one folder.
@@ -77,6 +89,17 @@ export function createDirectoryArtifactStore(root: string): ArtifactStore {
     sessionPath(projectId) {
       const folder = sessionFolder(projectId);
       mkdirSync(folder, { recursive: true, mode: 0o700 }); // the session holds cookies: the owner only (POSIX)
+      // Windows has no modes, and a file takes the access list of its folder, so the folder is restricted and the file that
+      // is written in it later is private from its first byte. Once per folder (it also covers a folder that an earlier
+      // version made), and if it cannot be done the path is not handed out.
+      if (restrict !== undefined && !restricted.has(folder)) {
+        try {
+          restrict.folder(folder);
+        } catch {
+          throw new FlawDotError("INTERNAL", "The session folder could not be made private");
+        }
+        restricted.add(folder);
+      }
       return join(folder, "storage-state.json");
     },
     clearSession: async (projectId) => {

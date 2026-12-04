@@ -6,18 +6,19 @@ files of a run. It implements the ports of `@flawdot/core-model` (`ProjectReposi
 nothing else of FlawDot.
 
 **Today it has**: the repositories and the secret store in memory, the artifact store on a folder, and the repositories on
-**SQLite** (`node:sqlite`, one file `<home>/flawdot.db`). The key in the system keyring comes with Task 24. Every adapter must
+**SQLite** (`node:sqlite`, one file `<home>/flawdot.db`). The API key goes in the **system keyring**, or in a private file when there is none. Every adapter must
 pass the same contract suites, so what is written here is what they all have to do.
 
 ## What is in it
 
-| Export                                                 | What it is                                                                                                        |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `createInMemoryStorage({ clock })`                     | `projects`, `runs`, `findings` and `settings`, all in the memory of the process. Each call is a store of its own. |
-| `createSqliteStorage({ home, clock, busyTimeoutMs? })` | The same four repositories on `<home>/flawdot.db`, plus `close()`. Opens and migrates at once; see "SQLite".      |
-| `createInMemorySecretStore()`                          | The API key in a variable of a closure: nothing a log, a dump or `JSON.stringify` could print.                    |
-| `createDirectoryArtifactStore(root)`                   | The paths of the files of a run and of a login session, on the disk (it makes the folders).                       |
-| `projectFromOrigin(origin)`                            | The canonical origin and the id of a project, shared with the SQLite adapter.                                     |
+| Export                                                 | What it is                                                                                                                                        |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createInMemoryStorage({ clock })`                     | `projects`, `runs`, `findings` and `settings`, all in the memory of the process. Each call is a store of its own.                                 |
+| `createSqliteStorage({ home, clock, busyTimeoutMs? })` | The same four repositories on `<home>/flawdot.db`, plus `close()`. Opens and migrates at once; see "SQLite".                                      |
+| `createInMemorySecretStore()`                          | The API key in a variable of a closure: nothing a log, a dump or `JSON.stringify` could print.                                                    |
+| `createSecretStore({ home })`                          | `{ store, backend }`: the API key in the keyring of the system, or in `<home>/secret` when none answers. `backend` says which. See "The API key". |
+| `createDirectoryArtifactStore(root)`                   | The paths of the files of a run and of a login session, on the disk (it makes the folders).                                                       |
+| `projectFromOrigin(origin)`                            | The canonical origin and the id of a project, shared with the SQLite adapter.                                                                     |
 
 ## The rules that every adapter follows
 
@@ -48,10 +49,35 @@ pass the same contract suites, so what is written here is what they all have to 
   read. The other columns only filter and sort. Stored data that is not valid is `INTERNAL`, and the message never repeats it.
 - **Migrations** are an ordered list in `src/sqlite/migrations.ts`, applied in one transaction at open, with the version kept in
   `PRAGMA user_version`. A released migration is never edited. A file made by a newer FlawDot is refused and left alone.
+- **The files are private to the user.** POSIX: mode 0600 at creation, and SQLite gives `-wal` and `-shm` the same. Windows:
+  a file takes the access list of its folder and SQLite makes the two side files itself (and removes them at the last close), so at
+  every open the three files are made empty, restricted with `icacls` (by SID, the user alone) and only then opened by SQLite. If
+  that fails the database is not opened. On a volume with no access lists (FAT, exFAT) it fails; use another folder.
 - **Errors never carry a path, SQL or a value.** The driver's error stays in `cause`, which `toShape` drops.
 - **`node:sqlite` is loaded by one file, `src/sqlite/db.ts`.** The lint rule bans it in every other package, and
   `test/sqlite.boundary.test.ts` checks that no SQL leaves this folder.
 - A repository used after `close()` rejects with `INTERNAL` "The database is closed".
+
+## The API key
+
+`createSecretStore({ home })` picks the place once, at start, and says it in `backend` (`"keyring"` or `"file"`), so that the
+Settings page can tell the user where their key is.
+
+- **Keyring.** `@napi-rs/keyring` (Credential Manager, Keychain, Secret Service), loaded with a dynamic import: a system with no
+  binary for it falls back to the file. The first read has a timeout (3 s), and so has every later call (15 s), because a
+  keyring can hang with no session bus or ask to unlock the keychain, and a request must not hang with it. On Linux the entry is pinned to the Secret Service: the default would fall back, with no word, to a
+  keyring in kernel memory that does not survive a reboot. If the keyring fails after the start, the error is reported: the key
+  is never written to the file behind the user's back.
+- **File.** `<home>/secret`, JSON (`{ "v": 1, "key": … }`) so that the key comes back exactly as given. It is written through a
+  temporary file that is made private _while it is still empty_, then renamed over the target. POSIX: mode 0600 (a folder that
+  is created, 0700; a file that others can read is made 0600 again when read). Windows: `icacls` of the system folder, by SID,
+  with the inheritance removed; if that fails, nothing is written. Only the file and its own `.writing` folder are restricted, never an existing data folder.
+- **A key left in the file** by an earlier run is newer than the one in the keyring (the file is only written while the keyring
+  cannot be used), so it wins: it is moved into the keyring when that works (written, read back, and only then the file is
+  removed), and until then it is read first. Setting a key removes the file _first_ and then writes the keyring (if the file cannot be removed it stops with an error and
+  changes nothing, so an old file can never replace a newer key at the next start); clearing removes both
+  places. Temporary files that a crash left (older than a minute) are removed at the next write.
+- **Errors say one of a few fixed sentences**, never the key, a path or what the system said, and carry no `cause`.
 
 ## The files
 
@@ -64,7 +90,9 @@ pass the same contract suites, so what is written here is what they all have to 
 <root>/sessions/project-<projectId>/storage-state.json   the login session (cookies: folder 0700 where the system has modes)
 ```
 
-`pathFor` makes the folder, so whoever writes the file does not have to. A name may have letters, digits, `_`, `-`, `@` and
+`pathFor` makes the folder, so whoever writes the file does not have to. `sessionPath` also makes the folder of the session
+private to the user before it hands the path out (POSIX: mode 0700; Windows: `icacls`, so the cookie file that is written there
+later is private from its first byte); if that fails the path is not handed out. The files of a run (pictures) are not restricted. A name may have letters, digits, `_`, `-`, `@` and
 dots in the middle, up to 150 characters. Nothing else gets through: no separator, no `:` (a stream on Windows), no `..`, no
 dot at the end, no name that Windows reads as a device (`NUL`, `CON.txt`), and no name that ends in `.marked`, `.annotated` or
 `.tile` (it would be the file of another kind). The error says the rule and never repeats the name. The `project-` prefix keeps
@@ -74,7 +102,7 @@ because `pathFor` is given a run id and does not know the project.
 ## Working on it
 
 `pnpm --filter @flawdot/storage test` runs the contract suites on these adapters and the tests of the layout; no browser is
-needed. `src/` may import only core-model (rule A1 of `.oxlintrc.json`); the suites of `@flawdot/test-support` are for tests.
+needed. `src/` may import only core-model, plus the one native module of its adapter (`node:sqlite` in `src/sqlite`, `@napi-rs/keyring` in `src/secrets/create.ts`; rule A1 of `.oxlintrc.json`); the suites of `@flawdot/test-support` are for tests.
 
 ## Known limits
 
@@ -87,4 +115,6 @@ needed. `src/` may import only core-model (rule A1 of `.oxlintrc.json`); the sui
 - Two connections in one process cannot compete for a lock (the driver is synchronous), so `sqlite.concurrency.test.ts`
   proves consistency only; `sqlite.processes.test.ts` holds the lock from a second process. Three processes that open a new
   file together are not in the tests (measured by hand).
-- The tests of the file mode (`0600`) skip on Windows; CI runs them on Linux and macOS.
+- The tests of the file mode (`0600`, `0700`, repair on read) skip on Windows; CI runs them on Linux and macOS. The test of
+  the real keyring runs on Windows always, on macOS when the keychain is open, and not on a Linux runner (no Secret Service).
+- The keyring is a native module: the bundle of the cli must keep it external (see the spec).

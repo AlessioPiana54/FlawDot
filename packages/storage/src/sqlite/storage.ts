@@ -8,6 +8,7 @@ import {
   type RunRepository,
   type SettingsRepository,
 } from "@flawdot/core-model";
+import { platformRestrict, type Restrict } from "../secrets/restrict.js";
 import { openDatabase } from "./db.js";
 import { createFindingRepository } from "./findings.js";
 import { createProjectRepository } from "./projects.js";
@@ -20,6 +21,8 @@ export interface SqliteStorageOptions {
   readonly clock: Clock;
   /** How long a write waits for another connection (the web app and the MCP server share the file). Default 5000. */
   readonly busyTimeoutMs?: number | undefined;
+  /** Makes the database files private where the system has no modes. Default: `icacls` on Windows, nothing elsewhere. */
+  readonly restrict?: Restrict | undefined;
 }
 
 export interface SqliteStorage {
@@ -43,6 +46,7 @@ export function createSqliteStorage(options: SqliteStorageOptions): SqliteStorag
   }
   const db = openDatabase(join(options.home, "flawdot.db"), {
     busyTimeoutMs: options.busyTimeoutMs,
+    restrict: options.restrict ?? (process.platform === "win32" ? platformRestrict : undefined),
   });
   let closed = false;
   return {
