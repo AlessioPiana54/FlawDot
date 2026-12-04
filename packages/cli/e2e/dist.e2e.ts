@@ -33,7 +33,9 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await new Promise<void>((resolve) => web.close(() => resolve()));
-  rmSync(folder, { recursive: true, force: true });
+  // The process that was started here has this folder as its working folder, and on Windows it can still hold it for a
+  // moment after its pipes are closed: the removal is tried again instead of failing with EPERM.
+  rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 const env = (): Record<string, string> => ({

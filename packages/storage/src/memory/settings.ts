@@ -1,10 +1,5 @@
-import {
-  defaultSettings,
-  parseOrThrow,
-  settingsSchema,
-  type Settings,
-  type SettingsRepository,
-} from "@flawdot/core-model";
+import { defaultSettings, type Settings, type SettingsRepository } from "@flawdot/core-model";
+import { mergeSettings } from "../settings-merge.js";
 
 /** The settings are `null` until the user changes one, and then the defaults are what is returned. */
 export interface SettingsStorage {
@@ -16,13 +11,7 @@ export function createSettingsRepository(storage: SettingsStorage): SettingsRepo
   return {
     get: async () => structuredClone(inForce()),
     update: async (patch) => {
-      const changes = Object.entries(patch).filter(([, value]) => value !== undefined);
-      // The whole result is checked before it is stored: a patch that is not valid changes nothing.
-      const next = parseOrThrow(
-        settingsSchema,
-        { ...inForce(), ...Object.fromEntries(changes) },
-        { what: "settings" },
-      );
+      const next = mergeSettings(inForce(), patch);
       storage.value = next;
       return structuredClone(next);
     },

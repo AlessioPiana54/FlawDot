@@ -1,0 +1,60 @@
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import {
+  FlawDotError,
+  type Clock,
+  type FindingRepository,
+  type ProjectRepository,
+  type RunRepository,
+  type SettingsRepository,
+} from "@flawdot/core-model";
+import { openDatabase } from "./db.js";
+import { createFindingRepository } from "./findings.js";
+import { createProjectRepository } from "./projects.js";
+import { createRunRepository } from "./runs.js";
+import { createSettingsRepository } from "./settings.js";
+
+export interface SqliteStorageOptions {
+  /** The data folder (`~/.flawdot`): the database is `<home>/flawdot.db`. It is created if it is missing. */
+  readonly home: string;
+  readonly clock: Clock;
+  /** How long a write waits for another connection (the web app and the MCP server share the file). Default 5000. */
+  readonly busyTimeoutMs?: number | undefined;
+}
+
+export interface SqliteStorage {
+  readonly projects: ProjectRepository;
+  readonly runs: RunRepository;
+  readonly findings: FindingRepository;
+  readonly settings: SettingsRepository;
+  /** Closes the connection. Safe to call twice; a repository used after it rejects with `INTERNAL`. */
+  close(): void;
+}
+
+/**
+ * One connection for the four repositories. It opens and migrates at once (the driver is synchronous), and every
+ * method of the repositories is `async` all the same, so a failure is a rejected promise, as in the memory adapter.
+ */
+export function createSqliteStorage(options: SqliteStorageOptions): SqliteStorage {
+  try {
+    mkdirSync(options.home, { recursive: true, mode: 0o700 });
+  } catch (error) {
+    throw new FlawDotError("INTERNAL", "The data folder cannot be created", { cause: error });
+  }
+  const db = openDatabase(join(options.home, "flawdot.db"), {
+    busyTimeoutMs: options.busyTimeoutMs,
+  });
+  let closed = false;
+  return {
+    projects: createProjectRepository(db, options.clock),
+    runs: createRunRepository(db),
+    findings: createFindingRepository(db),
+    settings: createSettingsRepository(db),
+    close: () => {
+      if (!closed) {
+        closed = true;
+        db.close();
+      }
+    },
+  };
+}

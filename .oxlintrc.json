@@ -5,7 +5,18 @@
   "options": { "typeAware": true },
   "ignorePatterns": ["**/dist/**", "**/coverage/**", "docs/**"],
   "rules": {
-    "import/no-cycle": "error"
+    "import/no-cycle": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+            "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+          }
+        ]
+      }
+    ]
   },
   "overrides": [
     {
@@ -27,6 +38,10 @@
                   "@flawdot/cli"
                 ],
                 "message": "capture may import only core-model and Playwright (ADR-0001)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
               },
               { "group": ["../../*"], "message": "Imports must stay inside the package." }
             ]
@@ -78,6 +93,10 @@
                 ],
                 "message": "analyzer-rules may import only core-model, Playwright and axe (ADR-0001, A1)."
               },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
               { "group": ["../../*"], "message": "Imports must stay inside the package." }
             ]
           }
@@ -105,6 +124,10 @@
                   "@flawdot/capture/*"
                 ],
                 "message": "analyzer-rules src may import only core-model, Playwright and axe; capture is for tests only (A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
               },
               { "group": ["../../*"], "message": "Imports must stay inside the package." }
             ]
@@ -152,6 +175,10 @@
                   "@playwright/*"
                 ],
                 "message": "annotation may import only core-model and sharp (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
               },
               { "group": ["../../*"], "message": "Imports must stay inside the package." }
             ]
@@ -266,6 +293,10 @@
                 ],
                 "message": "ai-provider may import only core-model; tests may also use test-support. The Anthropic SDK comes with the ClaudeProvider (Task 35), not before (ADR-0001, A1, N1)."
               },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
               { "group": ["../../*"], "message": "Imports must stay inside the package." }
             ]
           }
@@ -302,6 +333,10 @@
                 ],
                 "message": "ai-provider src may import only core-model; the contract suites are for tests only (A1)."
               },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
               { "group": ["../../*"], "message": "Imports must stay inside the package." }
             ]
           }
@@ -337,6 +372,10 @@
                   "@anthropic-ai/*"
                 ],
                 "message": "analyzer-ai may import only core-model; its tests may also use ai-provider and test-support. No other plugin, no browser, no Anthropic SDK (ADR-0001, A1, N1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
               },
               { "group": ["../../*"], "message": "Imports must stay inside the package." }
             ]
@@ -377,6 +416,10 @@
                 ],
                 "message": "analyzer-ai src may import only core-model; the fake provider and the contract suites are for tests only (A1)."
               },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
               { "group": ["../../*"], "message": "Imports must stay inside the package." }
             ]
           }
@@ -414,6 +457,10 @@
                   "@hono/*"
                 ],
                 "message": "kernel may import only core-model; its tests may also use storage and test-support (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
               },
               { "group": ["../../*"], "message": "Imports must stay inside the package." }
             ]
@@ -459,6 +506,10 @@
                 ],
                 "message": "kernel src may import only core-model: no adapter, no test helper and no runtime module (ADR-0001, A1)."
               },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
               { "group": ["../../*"], "message": "Imports must stay inside the package." }
             ]
           }
@@ -493,6 +544,10 @@
                 ],
                 "message": "test-support may import only core-model and vitest, never an adapter (ADR-0001, A1)."
               },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
               { "group": ["../../*"], "message": "Imports must stay inside the package." }
             ]
           }
@@ -513,6 +568,10 @@
               {
                 "group": ["playwright", "playwright-core", "playwright/*", "@playwright/*"],
                 "message": "Only capture and analyzer-rules may depend on Playwright (ADR-0001)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
               },
               { "group": ["../../*"], "message": "Imports must stay inside the package." }
             ]
@@ -549,6 +608,10 @@
                   "@hono/*"
                 ],
                 "message": "mcp-server may import core-model, kernel and the MCP SDK; no adapter (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
               },
               {
                 "group": ["../../*"],
@@ -608,6 +671,10 @@
                 "message": "mcp-server src has no adapter, no test helper and no file system: pictures and settings are given to it (ADR-0001, A1)."
               },
               {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              {
                 "group": ["../../*"],
                 "message": "Imports must stay inside the package."
               }
@@ -634,6 +701,10 @@
               {
                 "group": ["@flawdot/test-support", "vitest"],
                 "message": "Test helpers do not ship in the cli."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
               },
               {
                 "group": ["../../*"],

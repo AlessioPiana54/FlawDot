@@ -5,18 +5,19 @@ files of a run. It implements the ports of `@flawdot/core-model` (`ProjectReposi
 `SettingsRepository`, `SecretStore`, `ArtifactStore`). It is a private workspace package, and it depends on core-model and
 nothing else of FlawDot.
 
-**Today it has the adapters that need no database**: the repositories and the secret store in memory, and the artifact store
-on a folder. SQLite (`node:sqlite`) comes with Task 23, the key in the system keyring with Task 24. They must pass the same
-contract suites, so what is written here is what they have to do.
+**Today it has**: the repositories and the secret store in memory, the artifact store on a folder, and the repositories on
+**SQLite** (`node:sqlite`, one file `<home>/flawdot.db`). The key in the system keyring comes with Task 24. Every adapter must
+pass the same contract suites, so what is written here is what they all have to do.
 
 ## What is in it
 
-| Export                               | What it is                                                                                                        |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `createInMemoryStorage({ clock })`   | `projects`, `runs`, `findings` and `settings`, all in the memory of the process. Each call is a store of its own. |
-| `createInMemorySecretStore()`        | The API key in a variable of a closure: nothing a log, a dump or `JSON.stringify` could print.                    |
-| `createDirectoryArtifactStore(root)` | The paths of the files of a run and of a login session, on the disk (it makes the folders).                       |
-| `projectFromOrigin(origin)`          | The canonical origin and the id of a project, shared with the SQLite adapter.                                     |
+| Export                                                 | What it is                                                                                                        |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `createInMemoryStorage({ clock })`                     | `projects`, `runs`, `findings` and `settings`, all in the memory of the process. Each call is a store of its own. |
+| `createSqliteStorage({ home, clock, busyTimeoutMs? })` | The same four repositories on `<home>/flawdot.db`, plus `close()`. Opens and migrates at once; see "SQLite".      |
+| `createInMemorySecretStore()`                          | The API key in a variable of a closure: nothing a log, a dump or `JSON.stringify` could print.                    |
+| `createDirectoryArtifactStore(root)`                   | The paths of the files of a run and of a login session, on the disk (it makes the folders).                       |
+| `projectFromOrigin(origin)`                            | The canonical origin and the id of a project, shared with the SQLite adapter.                                     |
 
 ## The rules that every adapter follows
 
@@ -35,6 +36,22 @@ contract suites, so what is written here is what they have to do.
   nothing.
 - **The key never leaves the store**: it is not in an error, in `JSON.stringify` or in `util.inspect`. It is kept exactly as it
   was given, up to 1024 characters.
+
+## SQLite
+
+- **One file, many connections.** The web app and the MCP server open the same `flawdot.db`, each with its own connection
+  (`createSqliteStorage`). The file is in WAL mode, every write is `BEGIN IMMEDIATE … COMMIT`, and a write waits up to
+  `busyTimeoutMs` (5000) for another connection. A lock held longer is `INTERNAL`, `retryable: true`. Opening a new file is tried again a few times on "busy": two processes
+  that start together can get it from the switch to WAL, which does not wait. The file is made `0600` where the system has
+  modes.
+- **The model is stored whole** in `data_json` (a `Run`, a `Finding`, the settings) and checked again with its schema on every
+  read. The other columns only filter and sort. Stored data that is not valid is `INTERNAL`, and the message never repeats it.
+- **Migrations** are an ordered list in `src/sqlite/migrations.ts`, applied in one transaction at open, with the version kept in
+  `PRAGMA user_version`. A released migration is never edited. A file made by a newer FlawDot is refused and left alone.
+- **Errors never carry a path, SQL or a value.** The driver's error stays in `cause`, which `toShape` drops.
+- **`node:sqlite` is loaded by one file, `src/sqlite/db.ts`.** The lint rule bans it in every other package, and
+  `test/sqlite.boundary.test.ts` checks that no SQL leaves this folder.
+- A repository used after `close()` rejects with `INTERNAL` "The database is closed".
 
 ## The files
 
@@ -65,5 +82,9 @@ needed. `src/` may import only core-model (rule A1 of `.oxlintrc.json`); the sui
   are one project, because a project id has no other separator.
 - A host with an underscore (`my_app:3000`) is refused, because a project id does not allow `_`.
 - File names are case-sensitive here, and Windows and macOS are not: `Report.pdf` and `report.pdf` are one file there.
-- There is no transaction yet (`transaction(fn)` of the first spec): the kernel saves a run and its findings with two calls.
-  It comes with SQLite, where it is needed.
+- There is no `transaction(fn)` (decided at Task 23): the kernel saves a run and its findings with two calls, and `saveAll` is
+  all or nothing. It is added only if a caller needs it.
+- Two connections in one process cannot compete for a lock (the driver is synchronous), so `sqlite.concurrency.test.ts`
+  proves consistency only; `sqlite.processes.test.ts` holds the lock from a second process. Three processes that open a new
+  file together are not in the tests (measured by hand).
+- The tests of the file mode (`0600`) skip on Windows; CI runs them on Linux and macOS.
