@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import {
   FlawDotError,
@@ -39,14 +39,27 @@ export interface SqliteStorage {
  * method of the repositories is `async` all the same, so a failure is a rejected promise, as in the memory adapter.
  */
 export function createSqliteStorage(options: SqliteStorageOptions): SqliteStorage {
+  const restrict =
+    options.restrict ?? (process.platform === "win32" ? platformRestrict : undefined);
+  const isNew = !existsSync(options.home);
   try {
     mkdirSync(options.home, { recursive: true, mode: 0o700 });
   } catch (error) {
     throw new FlawDotError("INTERNAL", "The data folder cannot be created", { cause: error });
   }
+  // Windows has no modes, and a file takes the access list of its folder: a folder that is made here is restricted
+  // before any file is made in it. One that already exists is not touched (it can hold much, and the user may have put
+  // it where they want); the files are restricted one by one all the same, at every open.
+  if (isNew && restrict !== undefined) {
+    try {
+      restrict.folder(options.home);
+    } catch {
+      throw new FlawDotError("INTERNAL", "The data folder could not be made private");
+    }
+  }
   const db = openDatabase(join(options.home, "flawdot.db"), {
     busyTimeoutMs: options.busyTimeoutMs,
-    restrict: options.restrict ?? (process.platform === "win32" ? platformRestrict : undefined),
+    restrict,
   });
   let closed = false;
   return {

@@ -92,8 +92,77 @@ describe("making the database files private", () => {
   });
 });
 
+describe("making the data folder private", () => {
+  const clock = new ManualClock();
+
+  it("restricts a folder it makes, before the database is made in it", () => {
+    const home = join(newHome(), "made-here");
+    const seen: string[] = [];
+    const restrict: Restrict = {
+      folder: (path) =>
+        void seen.push(`folder ${existsSync(join(path, "flawdot.db")) ? "late" : "first"}`),
+      file: (path) => void seen.push(`file ${path.slice(path.lastIndexOf("flawdot.db"))}`),
+    };
+
+    createSqliteStorage({ home, clock, restrict }).close();
+
+    expect(seen).toEqual(["folder first", ...FILES.map((name) => `file ${name}`)]);
+  });
+
+  it("does not touch a folder that was there", () => {
+    const home = newHome();
+    const seen: string[] = [];
+    const restrict: Restrict = {
+      folder: (path) => void seen.push(path),
+      file: () => undefined,
+    };
+
+    createSqliteStorage({ home, clock, restrict }).close();
+    createSqliteStorage({ home, clock, restrict }).close();
+
+    expect(seen).toEqual([]);
+  });
+
+  it("does not make the database when the folder cannot be made private, and says nothing of the path", () => {
+    const home = join(newHome(), "made-here");
+    const failing: Restrict = {
+      folder: () => {
+        throw new Error(`icacls said no to ${home}`);
+      },
+      file: () => undefined,
+    };
+
+    let caught: unknown;
+    try {
+      createSqliteStorage({ home, clock, restrict: failing });
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toMatchObject({
+      code: "INTERNAL",
+      message: "The data folder could not be made private",
+    });
+    expect(String(caught)).not.toContain(home);
+    expect(existsSync(join(home, "flawdot.db"))).toBe(false);
+  });
+});
+
 describe("on this system, for real", () => {
   const windows = it.runIf(process.platform === "win32");
+
+  windows("leaves a data folder that it makes to the user alone, and what is made in it", () => {
+    const home = join(newHome(), "made-here");
+    const system32 = join(process.env["SystemRoot"] ?? "C:\\Windows", "System32");
+    const entries = (target: string): string[] =>
+      execFileSync(join(system32, "icacls.exe"), [target], { encoding: "utf8" })
+        .split(/\r?\n/)
+        .filter((line) => /\([A-Z,]+\)/.test(line));
+
+    createSqliteStorage({ home, clock: new ManualClock() }).close();
+
+    expect(entries(home), JSON.stringify(entries(home))).toHaveLength(1);
+  });
 
   windows(
     "leaves the user as the only one with access to the database and to its side files, at every open",
