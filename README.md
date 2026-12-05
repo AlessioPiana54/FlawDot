@@ -59,4 +59,4 @@ need.
 
 ## License
 
-[MIT](LICENSE) © 2026 Alessio Pianaroli
+[PolyForm Noncommercial License 1.0.0](LICENSE) © 2026 Alessio Pianaroli. Free to use, copy and change for any noncommercial purpose; commercial use needs a separate license from the author.
