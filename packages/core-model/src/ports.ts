@@ -70,9 +70,15 @@ export interface SecretStore {
   clearApiKey(): Promise<void>;
 }
 
-/** Draws the numbered circles on the screenshot. Findings that are ignored or have no element get no circle. */
+/**
+ * What the annotator reads of a capture: where the picture is and which page and viewport it shows. A whole `Capture`
+ * fits, and so does one built from a saved run, which is how a picture is drawn again after a problem is ignored.
+ */
+export type AnnotatorCapture = Pick<Capture, "runId" | "page" | "viewport" | "screenshot">;
+
+/** Draws the numbered circles on the screenshot. Findings that are ignored or have no number get no circle. */
 export interface Annotator {
-  annotate(capture: Capture, findings: readonly Finding[]): Promise<{ path: string }>;
+  annotate(capture: AnnotatorCapture, findings: readonly Finding[]): Promise<{ path: string }>;
 }
 
 /**

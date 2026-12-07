@@ -2,6 +2,7 @@ import {
   FlawDotError,
   analysisPlanSchema,
   parseOrThrow,
+  settingsPatchSchema,
   type AiFulfiller,
   type AiMode,
   type AnalysisPlan,
@@ -10,13 +11,20 @@ import {
   type IdGenerator,
   type InputPlugin,
   type ProgressEvent,
+  type Project,
+  type ProjectId,
   type ReportData,
   type RunId,
   type RunSummary,
+  type SetFindingStateInput,
+  type Settings,
+  type SettingsPatch,
   type AnalyzerPlugin,
 } from "@flawdot/core-model";
 import { createAiSession } from "./ai-session.js";
 import { createEventChannel } from "./event-channel.js";
+import { setFindingState, type SetFindingStateResult } from "./finding-state.js";
+import { loadHistory } from "./history.js";
 import { loadReport } from "./load-report.js";
 import { executeRun, type RunRepositories } from "./run.js";
 import { createSteps } from "./steps.js";
@@ -42,6 +50,27 @@ export interface FlawDot {
   analyze(plan: AnalysisPlan): RunHandle;
   /** The report of a run, from what is saved and the weights in force now. */
   report(runId: RunId): Promise<ReportData>;
+  /**
+   * The finished runs of a project, the newest first (30 by default), with the weights in force now. A project that has
+   * no run gives an empty list. A limit that is not a whole number above zero is INVALID_INPUT.
+   */
+  history(projectId: ProjectId, options?: { readonly limit?: number }): Promise<RunSummary[]>;
+  /**
+   * Ignores a problem, or brings it back, for the whole project (by fingerprint). Gives the report of the run with the new
+   * numbers, and the pictures that could not be drawn again. See `setFindingState` in finding-state.ts for the scope.
+   */
+  setFindingState(input: SetFindingStateInput): Promise<SetFindingStateResult>;
+  /** The sites that were analyzed. */
+  projects(): Promise<Project[]>;
+  readonly settings: {
+    get(): Promise<Settings>;
+    /**
+     * Changes some of the settings (a field is replaced as a whole). Nothing is analyzed again: the scores are built
+     * from the saved findings every time, so the old reports and the history change with the weights. An unknown key
+     * or a value out of range is INVALID_INPUT and nothing changes.
+     */
+    update(patch: SettingsPatch): Promise<Settings>;
+  };
 }
 
 export interface FlawDotDeps {
@@ -62,6 +91,10 @@ export interface FlawDotDeps {
 }
 
 const nothing = (): void => undefined;
+
+/** A field that is undefined is not a change: the repository would replace the setting with nothing. */
+const withoutUndefined = (patch: SettingsPatch): Partial<Settings> =>
+  Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined));
 
 /** The fulfiller for a plan. Whatever goes wrong here is told before the run has an id, as a plan that is not valid. */
 function fulfillerFor(make: FlawDotDeps["ai"], mode: AiMode): AiFulfiller {
@@ -128,5 +161,16 @@ export function createFlawDot(deps: FlawDotDeps): FlawDot {
       };
     },
     report: (runId) => loadReport(deps.repos, runId),
+    history: (projectId, options) => loadHistory(deps.repos, projectId, options),
+    setFindingState: (input) =>
+      setFindingState({ repos: deps.repos, annotator: deps.annotator, clock: deps.clock }, input),
+    projects: () => deps.repos.projects.list(),
+    settings: {
+      get: () => deps.repos.settings.get(),
+      update: async (patch) =>
+        deps.repos.settings.update(
+          withoutUndefined(parseOrThrow(settingsPatchSchema, patch, { what: "settings" })),
+        ),
+    },
   };
 }

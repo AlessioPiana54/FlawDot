@@ -113,6 +113,10 @@ describe("public API", () => {
         "reportFindingSchema",
         "reportPageSchema",
         "runSummarySchema",
+        "fingerprintSchema",
+        "findingStateChangeSchema",
+        "settingsPatchSchema",
+        "setFindingStateInputSchema",
       ].sort(),
     );
   });

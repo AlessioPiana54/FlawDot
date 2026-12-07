@@ -27,6 +27,10 @@ export const settingsSchema = z.strictObject({
 });
 export type Settings = z.infer<typeof settingsSchema>;
 
+/** A change to the settings: some of the fields, each replaced as a whole. Strict like the settings. */
+export const settingsPatchSchema = settingsSchema.partial();
+export type SettingsPatch = z.infer<typeof settingsPatchSchema>;
+
 /** A new, mutable copy of the default settings: what a repository returns before the user has changed anything. */
 export function defaultSettings(): Settings {
   return {

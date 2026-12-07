@@ -37,6 +37,13 @@ function fakeCore(close: () => Promise<void> = () => Promise.resolve()) {
         done: forever(),
       }),
       report: () => Promise.reject(new Error("no report here")),
+      history: () => Promise.reject(new Error("no history here")),
+      setFindingState: () => Promise.reject(new Error("no ignore here")),
+      projects: () => Promise.reject(new Error("no projects here")),
+      settings: {
+        get: () => Promise.reject(new Error("no settings here")),
+        update: () => Promise.reject(new Error("no settings here")),
+      },
     }),
     close: async () => {
       order.push("close");

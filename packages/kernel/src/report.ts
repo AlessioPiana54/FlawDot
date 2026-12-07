@@ -20,6 +20,8 @@ import {
   type Run,
   type RunSummary,
 } from "@flawdot/core-model";
+import { compareRuns, type RunComparison, type RunFindings } from "./compare.js";
+import { byNumberThenId, isIgnored } from "./number-visible.js";
 import { groupByRule, suggestionLists } from "./report-groups.js";
 
 export interface ReportInput {
@@ -30,6 +32,8 @@ export interface ReportInput {
   readonly states: ReadonlyMap<string, FindingState>;
   /** The weights in force now. They are not saved with the run, so changing them changes the old reports too. */
   readonly weights: CategoryWeights;
+  /** The last completed run of the project before this one, with its findings. Without it there is no comparison. */
+  readonly previous?: RunFindings | undefined;
 }
 
 const NO_SCORES: ReportPage["categories"] = {
@@ -39,20 +43,11 @@ const NO_SCORES: ReportPage["categories"] = {
   conversion: null,
 };
 
-/** The order of the circle numbers; a problem of the whole page has no number and goes last; ids break a tie. */
-const byNumberThenId = (a: Finding, b: Finding): number => {
-  if (a.number !== b.number) {
-    if (a.number === null) return 1;
-    if (b.number === null) return -1;
-    return a.number - b.number;
-  }
-  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-};
-
 function analyzedPage(
   outcome: Extract<CaptureOutcome, { status: "done" }>,
   found: readonly Finding[],
   { states, weights }: ReportInput,
+  comparison: RunComparison | undefined,
 ): Omit<ReportPage, "url" | "templateKey" | "templateSize" | "viewport"> {
   // `categoryScore` wants the findings of one page, one viewport and one category at a time.
   const categories = { ...NO_SCORES };
@@ -65,15 +60,23 @@ function analyzedPage(
     }
   }
   const score = pageScore(categories, weights);
+  const repeats = new Map<string, number>();
+  for (const finding of found) {
+    repeats.set(finding.fingerprint, (repeats.get(finding.fingerprint) ?? 0) + 1);
+  }
   const entries = [...found].sort(byNumberThenId).map((finding) => {
     const name =
       finding.location.kind === "element"
         ? outcome.names?.[String(finding.location.mark)]
         : undefined;
+    const label = comparison?.labels.get(finding.id);
+    const occurrences = repeats.get(finding.fingerprint) ?? 1;
     return {
       finding,
-      ignored: states.get(finding.fingerprint)?.kind === "ignored",
+      ignored: isIgnored(finding, states),
       ...(name === undefined ? {} : { name }),
+      ...(label === undefined ? {} : { comparison: label }),
+      ...(occurrences > 1 ? { occurrences } : {}),
     };
   });
   const suggestions = suggestionLists(entries);
@@ -97,14 +100,37 @@ function analyzedPage(
 }
 
 /**
+ * Puts the problems that are gone on the first page of their template and viewport that is done: that page was looked at
+ * again (the comparison only calls a problem fixed when one was), and it is the page that stands for the template.
+ */
+function withFixed(pages: ReportPage[], fixed: readonly Finding[]): ReportPage[] {
+  const byScope = new Map<string, Finding[]>();
+  for (const finding of fixed) {
+    const scope = `${finding.templateKey}\0${finding.viewport}`;
+    byScope.set(scope, [...(byScope.get(scope) ?? []), finding]);
+  }
+  return pages.map((page) => {
+    const scope = `${page.templateKey}\0${page.viewport}`;
+    const list = page.status === "done" ? byScope.get(scope) : undefined;
+    if (list === undefined) return page;
+    byScope.delete(scope); // only the first page of the scope gets them
+    return { ...page, fixed: list };
+  });
+}
+
+/**
  * Builds the report of a run from what is saved. A pair of page and viewport that has no outcome was never reached, and
  * one that failed has no findings: neither gets a score, so neither can look like a page with nothing wrong.
  */
 export function buildReport(input: ReportInput): ReportData {
-  const { run, findings, weights } = input;
+  const { run, findings, weights, previous } = input;
+  const comparison =
+    previous === undefined
+      ? undefined
+      : compareRuns({ current: { run, findings }, previous, states: input.states });
   const outcomes = new Map((run.captures ?? []).map((o) => [`${o.viewport} ${o.url}`, o]));
 
-  const pages: ReportPage[] = run.pages.flatMap((target) =>
+  const rows: ReportPage[] = run.pages.flatMap((target) =>
     run.viewports.map((viewport): ReportPage => {
       const where = {
         url: target.url,
@@ -117,7 +143,7 @@ export function buildReport(input: ReportInput): ReportData {
         const found = findings.filter(
           (finding) => finding.pageUrl === target.url && finding.viewport === viewport.name,
         );
-        return { ...where, ...analyzedPage(outcome, found, input) };
+        return { ...where, ...analyzedPage(outcome, found, input, comparison) };
       }
       return {
         ...where,
@@ -133,6 +159,7 @@ export function buildReport(input: ReportInput): ReportData {
     }),
   );
 
+  const pages = withFixed(rows, comparison?.fixed ?? []);
   const site = siteScore(pages.map((page) => page.score));
   const models = new Set<string>();
   for (const finding of findings) {
@@ -151,6 +178,15 @@ export function buildReport(input: ReportInput): ReportData {
       finishedAt: run.finishedAt,
     },
     weights,
+    ...(previous === undefined || comparison === undefined
+      ? {}
+      : {
+          comparedWith: {
+            previousRunId: previous.run.id,
+            previousStartedAt: previous.run.startedAt,
+            ...comparison.counts,
+          },
+        }),
     site: {
       score: site,
       band: site === null ? null : band(site),

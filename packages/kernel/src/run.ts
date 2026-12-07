@@ -32,10 +32,10 @@ import {
 } from "./task.js";
 
 export interface RunRepositories {
-  readonly projects: Pick<ProjectRepository, "getOrCreate">;
-  readonly runs: Pick<RunRepository, "save" | "get">;
-  readonly findings: Pick<FindingRepository, "saveAll" | "byRun" | "states">;
-  readonly settings: Pick<SettingsRepository, "get">;
+  readonly projects: Pick<ProjectRepository, "getOrCreate" | "list">;
+  readonly runs: Pick<RunRepository, "save" | "get" | "latestCompleted" | "list">;
+  readonly findings: Pick<FindingRepository, "saveAll" | "byRun" | "states" | "setState">;
+  readonly settings: Pick<SettingsRepository, "get" | "update">;
 }
 
 /**
@@ -217,7 +217,7 @@ export async function executeRun(args: ExecuteArgs): Promise<RunSummary> {
     await repos.runs.save(finished);
     run = undefined; // saved as it ended: nothing is left to repair
     ctx.emit({ type: "run_finished", runId, status: finished.status });
-    return summarize(await loadReport(repos, runId));
+    return summarize(await loadReport(repos, runId, { compare: false }));
   } catch (error) {
     if (run !== undefined) {
       // Best effort, and never instead of the real error: it is thrown below.

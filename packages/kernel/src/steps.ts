@@ -1,6 +1,5 @@
 import {
   FlawDotError,
-  numberFindings,
   originOf,
   toFinding,
   type AiAnalyzer,
@@ -18,6 +17,7 @@ import { analyzeWithAi } from "./ai-analysis.js";
 import { dedupeAiAgainstRules } from "./dedupe.js";
 import { toErrorShape } from "./errors.js";
 import { namesOfFindings } from "./names.js";
+import { numberVisible } from "./number-visible.js";
 import { capturedOf, locate, type RunContext, type Step, type TaskState } from "./task.js";
 
 export interface StepDeps {
@@ -186,13 +186,9 @@ const dedupeStep: Step = {
 const numberStep: Step = {
   name: "number",
   async run(task, ctx) {
-    const visible = task.findings.filter(
-      (finding) => ctx.states.get(finding.fingerprint)?.kind !== "ignored",
-    );
-    const numbered = numberFindings(visible);
-    const byId = new Map(numbered.map((finding) => [finding.id, finding]));
-    task.findings = task.findings.map((finding) => byId.get(finding.id) ?? finding); // an ignored one stays as it is
-    task.visible = numbered;
+    const { all, visible } = numberVisible(task.findings, ctx.states);
+    task.findings = all;
+    task.visible = visible;
     // All the findings, the ignored too: they stay in the list of the report, and the user can bring them back.
     task.names = namesOfFindings(capturedOf(task), task.findings);
   },

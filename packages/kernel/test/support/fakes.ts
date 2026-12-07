@@ -13,6 +13,7 @@ import {
   type AnalyzerPlugin,
   type AnalyzerContext,
   type Annotator,
+  type AnnotatorCapture,
   type Capture,
   type CaptureContext,
   type Category,
@@ -273,19 +274,22 @@ export const returning = (drafts: FindingDraft[], needsReview = 0) =>
 
 export interface AnnotatorOptions {
   /** Makes the annotator fail with this. */
-  fail?: () => unknown;
+  fail?: (capture: AnnotatorCapture) => unknown;
   /** Runs when the annotator is called, before it answers. */
   onCall?: () => Promise<void> | void;
 }
 
 export function fakeAnnotator(options: AnnotatorOptions = {}) {
-  const calls: { capture: Capture; findings: readonly { id: string; number: number | null }[] }[] =
-    [];
+  const calls: {
+    capture: AnnotatorCapture;
+    findings: readonly { id: string; number: number | null }[];
+  }[] = [];
   const annotator: Annotator = {
     annotate: async (capture, findings) => {
       calls.push({ capture, findings });
       await options.onCall?.();
-      if (options.fail !== undefined) throw options.fail();
+      const failure = options.fail?.(capture); // a `fail` that gives nothing is a draw that works
+      if (failure !== undefined) throw failure;
       return { path: capture.screenshot.path.replace(/\.png$/, ".annotated.png") };
     },
   };

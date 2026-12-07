@@ -11,6 +11,7 @@ import {
   type ViewportName,
 } from "./domain.js";
 import { canonicalAddress, originOf, pathOf } from "./errors.js";
+import { findingStateChangeSchema, fingerprintSchema } from "./finding.js";
 import { projectIdSchema, runIdSchema } from "./ids.js";
 import { parseOrThrow } from "./parse.js";
 import { bandSchema } from "./scoring.js";
@@ -47,6 +48,19 @@ export const analysisPlanSchema = z
     { message: "Every page must be on the origin of the project", path: ["pages"] },
   );
 export type AnalysisPlan = z.infer<typeof analysisPlanSchema>;
+
+/**
+ * Ignoring a problem, or bringing it back. It is tied to the fingerprint and holds for the whole project; `scope` says
+ * which saved runs get their circle numbers and pictures made again now: only the named run (the default) or every run
+ * of the project that has the problem. The report of any run is right either way, because the ignore is read when it is built.
+ */
+export const setFindingStateInputSchema = z.strictObject({
+  runId: runIdSchema,
+  fingerprint: fingerprintSchema,
+  change: findingStateChangeSchema,
+  scope: z.enum(["run", "all"]).default("run"),
+});
+export type SetFindingStateInput = z.input<typeof setFindingStateInputSchema>;
 
 /**
  * The plan of one page, from the address the user typed. The origin is the project, the template is the path (a page
