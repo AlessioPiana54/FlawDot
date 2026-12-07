@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>{{ORIGIN}}/</loc></url>
+<url><loc>{{ORIGIN}}/pricing</loc></url>
+<url><loc>{{ORIGIN}}/pricing?utm_source=newsletter</loc></url>
+<url><loc>{{ORIGIN}}/about</loc></url>
+<url><loc>{{ORIGIN}}/contact</loc></url>
+<url><loc>{{ORIGIN}}/blog</loc></url>
+<url><loc>{{ORIGIN}}/products</loc></url>
+<url><loc>{{ORIGIN}}/docs/getting-started</loc></url>
+<url><loc>{{ORIGIN}}/docs/installation</loc></url>
+<url><loc>{{ORIGIN}}/docs/configuration</loc></url>
+<url><loc>{{ORIGIN}}/docs/usage</loc></url>
+<url><loc>{{ORIGIN}}/docs/api</loc></url>
+<url><loc>{{ORIGIN}}/docs/cli</loc></url>
+<url><loc>{{ORIGIN}}/docs/plugins</loc></url>
+<url><loc>{{ORIGIN}}/docs/themes</loc></url>
+<url><loc>{{ORIGIN}}/docs/deploy</loc></url>
+<url><loc>{{ORIGIN}}/docs/security</loc></url>
+<url><loc>{{ORIGIN}}/docs/faq</loc></url>
+<url><loc>{{ORIGIN}}/docs/troubleshooting</loc></url>
+<url><loc>{{ORIGIN}}/docs/changelog</loc></url>
+<url><loc>{{ORIGIN}}/docs/migration</loc></url>
+<url><loc>{{ORIGIN}}/docs/testing</loc></url>
+<url><loc>{{ORIGIN}}/docs/performance</loc></url>
+<url><loc>{{ORIGIN}}/docs/accessibility</loc></url>
+<url><loc>{{ORIGIN}}/docs/contributing</loc></url>
+<url><loc>https://www.example.org/pricing</loc></url>
+</urlset>

@@ -1,0 +1,251 @@
+import {
+  FlawDotError,
+  httpUrlSchema,
+  parseOrThrow,
+  type AbortSignalLike,
+  type DiscoveryNote,
+} from "@flawdot/core-model";
+import { crawl } from "./crawl.js";
+import { cancelled, getSameOrigin, type HttpClient } from "./http.js";
+import { normalizeUrl } from "./normalize.js";
+import { templatePatterns } from "./pattern.js";
+import { CAPS, isHtml, pageLinks, pathAndQuery, readRobots, readSitemaps } from "./sources.js";
+
+export interface FindPagesOptions {
+  coverage: "page" | "site";
+  /**
+   * How many pages the user wants (default 20 where it comes from). It is not a cut of the result: `totalFound` is the
+   * real number and the grouping needs all of them. Here it decides one thing: the links of the pages are followed
+   * when the sitemaps gave fewer pages than this.
+   */
+  limit: number;
+  /** Leave out the pages that the robots.txt disallows (and do not fetch them). Off by default. */
+  respectRobots?: boolean;
+}
+
+export interface FoundPage {
+  /** Normalized. */
+  url: string;
+  /** The template of the address, as a path: `/blog/:slug`. */
+  templatePattern: string;
+  /** How many of the pages that were downloaded link to it (itself not counted). */
+  inLinks: number;
+  inSitemap: boolean;
+}
+
+export interface FoundPages {
+  origin: string;
+  /** The address that was given, after the redirects that stayed on the origin, normalized. */
+  entry: string;
+  /** The entry first, then the others by the number of links to them (most first), then by address. */
+  pages: FoundPage[];
+  totalFound: number;
+  notes: DiscoveryNote[];
+}
+
+/** The entry first, then the pages that most pages link to, then by address: the same order whatever the arrival of the answers. */
+function rank(
+  urls: readonly string[],
+  entry: string,
+  inLinks: ReadonlyMap<string, ReadonlySet<string>>,
+  inSitemap: ReadonlySet<string>,
+): FoundPage[] {
+  const patterns = templatePatterns(urls);
+  return urls
+    .map((url): FoundPage => ({
+      url,
+      templatePattern: patterns.get(url) ?? "/",
+      inLinks: inLinks.get(url)?.size ?? 0,
+      inSitemap: inSitemap.has(url),
+    }))
+    .sort((a, b) =>
+      a.url === entry
+        ? -1
+        : b.url === entry
+          ? 1
+          : b.inLinks - a.inLinks || (a.url < b.url ? -1 : 1),
+    );
+}
+
+const note = (code: DiscoveryNote["code"], message: string, count?: number): DiscoveryNote =>
+  count === undefined ? { code, message } : { code, message, count };
+
+/**
+ * Finds the pages of a site from an address, with no browser: the address itself, the sitemaps (the robots.txt names
+ * them, or `/sitemap.xml`), and when they gave few pages, the links of the pages, two levels deep. It never goes outside
+ * the origin of the address: a link, a sitemap location or a redirect to another origin is not followed and not asked.
+ *
+ * Throws INVALID_INPUT for an address that is not an http(s) address, one that redirects to another origin (the
+ * message says where, so the user can use that address) and one that is not a web page; UNREACHABLE, TIMEOUT or
+ * CANCELLED when the first request does not get an answer. Whatever goes wrong with anything else (a sitemap, a link)
+ * only leaves that out. With `coverage: "page"` it asks the address and nothing else.
+ */
+export async function findPages(
+  address: string,
+  options: FindPagesOptions,
+  http: HttpClient,
+  signal: AbortSignalLike,
+): Promise<FoundPages> {
+  if (!Number.isInteger(options.limit) || options.limit < 1) {
+    throw new FlawDotError(
+      "INVALID_INPUT",
+      "The limit of pages must be a whole number above zero.",
+    );
+  }
+  const given = parseOrThrow(httpUrlSchema, address, { what: "address" });
+  const start = normalizeUrl(given, given);
+  if (start === null) {
+    throw new FlawDotError(
+      "INVALID_INPUT",
+      "That address cannot be used: it is too long or too deep.",
+    );
+  }
+  const origin = new URL(start).origin;
+
+  const followed = await getSameOrigin(http, start, origin, signal);
+  if (followed.kind === "offsite") {
+    throw new FlawDotError(
+      "INVALID_INPUT",
+      followed.origin === null
+        ? `${origin} redirects to something that is not a web page.`
+        : `${origin} redirects to ${followed.origin}: use that address.`,
+    );
+  }
+  const { response } = followed;
+  if (!isHtml(response.contentType)) {
+    throw new FlawDotError("INVALID_INPUT", `${origin} did not answer with a web page.`);
+  }
+  const entry = normalizeUrl(followed.finalUrl, followed.finalUrl, origin) ?? start;
+  const notes: DiscoveryNote[] = [];
+  if (response.status >= 400) {
+    notes.push(
+      note(
+        "entry_error_status",
+        `The page answered with status ${String(response.status)}: its links are not followed.`,
+      ),
+    );
+  }
+  const truncatedNote = (count: number): void => {
+    if (count === 0) return;
+    notes.push(
+      note(
+        "body_truncated",
+        `${String(count)} pages are larger than the size that is read: only the first part of them was read.`,
+        count,
+      ),
+    );
+  };
+
+  if (options.coverage === "page") {
+    truncatedNote(response.truncated ? 1 : 0);
+    const pages = rank([entry], entry, new Map(), new Set());
+    return { origin, entry, pages, totalFound: pages.length, notes };
+  }
+
+  if (signal.aborted) throw cancelled();
+  const robotsFile = await readRobots(http, origin, signal);
+  const { robots } = robotsFile;
+  const sitemaps = await readSitemaps(
+    http,
+    robotsFile.sitemaps.length > 0 ? robotsFile.sitemaps : [`${origin}/sitemap.xml`],
+    origin,
+    signal,
+  );
+  const inSitemap = new Set(sitemaps.pages);
+
+  const searched = await crawl({
+    http,
+    origin,
+    entry,
+    entryLinks: response.status < 400 ? pageLinks(response.body, followed.finalUrl, origin) : [],
+    known: new Set([entry, ...sitemaps.pages]),
+    follow: inSitemap.size < options.limit,
+    skip: (url) =>
+      options.respectRobots === true && robots !== null && robots.isDisallowed(pathAndQuery(url)),
+    signal,
+  });
+
+  const urls = new Set<string>([entry, ...sitemaps.pages, ...searched.urls]);
+  for (const url of searched.unreadable) urls.delete(url);
+  for (const [from, to] of searched.moved) {
+    // A page that moved is where it ended, also when a sitemap lists the old address.
+    urls.delete(from);
+    urls.add(to);
+    if (inSitemap.delete(from)) inSitemap.add(to);
+  }
+
+  const blocked =
+    robots?.hasDisallow === true
+      ? [...urls].filter((url) => url !== entry && robots.isDisallowed(pathAndQuery(url)))
+      : [];
+  if (options.respectRobots === true) for (const url of blocked) urls.delete(url);
+
+  const otherOrigin = robotsFile.otherOrigin + sitemaps.otherOrigin;
+  if (sitemaps.capped) {
+    notes.push(
+      note(
+        "sitemap_capped",
+        `The sitemaps list more than ${String(CAPS.sitemapUrls)} pages: only the first ${String(CAPS.sitemapUrls)} are used.`,
+      ),
+    );
+  }
+  if (otherOrigin > 0) {
+    notes.push(
+      note(
+        "sitemap_other_origin",
+        `${String(otherOrigin)} addresses in the sitemaps are on another site and were left out (a development site often lists the real domain).`,
+        otherOrigin,
+      ),
+    );
+  }
+  if (searched.dropped > 0) {
+    notes.push(
+      note(
+        "crawl_capped",
+        `The site has more pages than the search follows (${String(CAPS.crawlPages)}): ${String(searched.dropped)} were left out.`,
+        searched.dropped,
+      ),
+    );
+  }
+  if (searched.unreadable.size > 0) {
+    notes.push(
+      note(
+        "pages_unreadable",
+        `${String(searched.unreadable.size)} pages did not answer with a web page and were left out.`,
+        searched.unreadable.size,
+      ),
+    );
+  }
+  if (blocked.length > 0) {
+    notes.push(
+      options.respectRobots === true
+        ? note(
+            "robots_applied",
+            `${String(blocked.length)} pages that the robots.txt of ${origin} disallows were left out.`,
+            blocked.length,
+          )
+        : note(
+            "robots_disallow",
+            `The robots.txt of ${origin} disallows ${String(blocked.length)} of the pages found. They are included: you can leave them out.`,
+            blocked.length,
+          ),
+    );
+  }
+  if (sitemaps.pages.length === 0) {
+    notes.push(
+      note("no_sitemap", "No sitemap was found: the pages come from the links of the pages."),
+    );
+  }
+  if (urls.size === 1) {
+    notes.push(
+      note(
+        "single_page",
+        "Only this page will be analyzed: it has no sitemap and no links to other pages (a single-page app?). Add pages by hand if you need more.",
+      ),
+    );
+  }
+  truncatedNote((response.truncated ? 1 : 0) + searched.truncated);
+
+  const pages = rank([...urls], entry, searched.inLinks, inSitemap);
+  return { origin, entry, pages, totalFound: pages.length, notes };
+}

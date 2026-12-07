@@ -58,12 +58,40 @@ export interface DiscoverOptions {
   ai: AiMode;
   /** How many pages at most (default 20). */
   limit: number;
+  /**
+   * Whether to leave out the pages that the `robots.txt` of the site disallows. Off by default: FlawDot looks at the site of
+   * whoever runs it, and a development site often disallows everything. When it is off and the file disallows some of
+   * the pages found, the result says how many (`robots_disallow`), so the screen can ask and look again with it on.
+   */
+  respectRobots?: boolean;
+}
+
+/**
+ * Something about what discovery found that the user should know. The message is English and never carries a path or a
+ * query of the site; `count` is the number of pages it is about, when it is about some.
+ */
+export interface DiscoveryNote {
+  code:
+    | "no_sitemap"
+    | "single_page"
+    | "sitemap_capped"
+    | "sitemap_other_origin"
+    | "crawl_capped"
+    | "pages_unreadable"
+    | "entry_error_status"
+    | "body_truncated"
+    | "robots_disallow"
+    | "robots_applied";
+  message: string;
+  count?: number;
 }
 
 /** What discovery found, and the options (with time and cost) the user can choose from, the recommended one first. */
 export interface DiscoveryResult {
   origin: string;
   totalFound: number;
+  /** Things to tell the user about the search (no sitemap, a single-page app, a robots.txt that disallows pages). */
+  notes?: DiscoveryNote[];
   groups: Array<{ templateKey: string; size: number; representative: string; samples: string[] }>;
   options: Array<{
     id: "recommended" | "all" | "single";

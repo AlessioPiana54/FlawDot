@@ -32,6 +32,7 @@
             "patterns": [
               {
                 "group": [
+                  "@flawdot/discovery",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -90,6 +91,7 @@
             "patterns": [
               {
                 "group": [
+                  "@flawdot/discovery",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-ai",
@@ -124,6 +126,7 @@
             "patterns": [
               {
                 "group": [
+                  "@flawdot/discovery",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-ai",
@@ -175,6 +178,7 @@
             "patterns": [
               {
                 "group": [
+                  "@flawdot/discovery",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -226,6 +230,7 @@
             "patterns": [
               {
                 "group": [
+                  "@flawdot/discovery",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -259,6 +264,7 @@
             "patterns": [
               {
                 "group": [
+                  "@flawdot/discovery",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -286,6 +292,104 @@
       }
     },
     {
+      "files": ["packages/discovery/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/storage",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "sharp",
+                  "axe-core",
+                  "@axe-core/*",
+                  "@anthropic-ai/*"
+                ],
+                "message": "discovery may import only core-model (ADR-0001, A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              { "group": ["../../*"], "message": "Imports must stay inside the package." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/discovery/src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/storage",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "sharp",
+                  "axe-core",
+                  "@axe-core/*",
+                  "@anthropic-ai/*",
+                  "@flawdot/test-support",
+                  "vitest"
+                ],
+                "message": "discovery src may import only core-model; the test helpers are for tests only (A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              { "group": ["../../*"], "message": "Imports must stay inside the package." }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          { "name": "document", "message": "discovery reads HTML as text; it has no page code." },
+          { "name": "window", "message": "discovery reads HTML as text; it has no page code." },
+          { "name": "CSS", "message": "discovery reads HTML as text; it has no page code." }
+        ]
+      }
+    },
+    {
       "files": ["packages/ai-provider/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
@@ -294,6 +398,7 @@
             "patterns": [
               {
                 "group": [
+                  "@flawdot/discovery",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -336,6 +441,7 @@
             "patterns": [
               {
                 "group": [
+                  "@flawdot/discovery",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -380,6 +486,7 @@
             "patterns": [
               {
                 "group": [
+                  "@flawdot/discovery",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-rules",
@@ -424,6 +531,7 @@
             "patterns": [
               {
                 "group": [
+                  "@flawdot/discovery",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-rules",
@@ -569,6 +677,7 @@
             "patterns": [
               {
                 "group": [
+                  "@flawdot/discovery",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",

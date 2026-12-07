@@ -1,0 +1,99 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { expect, test } from "vitest";
+import { createFetchHttpClient } from "../src/fetch-http.js";
+import { findPages } from "../src/find-pages.js";
+import { serveSite } from "../test/support/serve-site.js";
+import { SITE_64, links, loadSiteDir, xml, type Site } from "../test/support/site.js";
+
+// B1 and B2 of docs/CONSTRAINTS.md section 4: discovery of one page takes less than 1 s, and discovery of 200 URLs on a
+// local fixture less than 10 s. The client is the real one, against a server on the loopback: no network.
+//
+// The times are written to bench-results/B1.json and B2.json, and scripts/bench-gate.mjs compares them with the limits
+// of scripts/bench-limits.json. This file only measures.
+const RUNS = 5;
+const never = new AbortController().signal;
+
+const write = (id: string, samplesMs: Record<string, number[]>): void => {
+  const folder = fileURLToPath(new URL("../../../bench-results/", import.meta.url));
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(`${folder}${id}.json`, `${JSON.stringify({ id, samplesMs }, null, 2)}\n`);
+};
+
+async function sample(work: () => Promise<unknown>): Promise<number[]> {
+  await work(); // the first run pays for loading the code, and for the first connection
+  const times: number[] = [];
+  for (let run = 0; run < RUNS; run += 1) {
+    const started = performance.now();
+    await work();
+    times.push(Math.round(performance.now() - started));
+  }
+  return times;
+}
+
+test("B1: discovery of one page", async () => {
+  const server = await serveSite(loadSiteDir(SITE_64));
+  try {
+    const http = createFetchHttpClient();
+    const times = await sample(async () => {
+      const result = await findPages(
+        `${server.origin}/`,
+        { coverage: "page", limit: 20 },
+        http,
+        never,
+      );
+      expect(result.pages).toHaveLength(1);
+    });
+    write("B1", { "single-page": times });
+  } finally {
+    await server.close();
+  }
+}, 60_000);
+
+test("B2: discovery of 200 URLs", async () => {
+  const COUNT = 200;
+  const paths = Array.from({ length: COUNT - 1 }, (_, n) => `/page-${String(n)}`);
+  const pages: Site = new Map();
+  for (const path of paths) pages.set(path, links("/", ...paths.slice(0, 5)));
+
+  // With a sitemap of 200 addresses.
+  const withSitemap: Site = new Map(pages);
+  withSitemap.set("/", links(...paths.slice(0, 10)));
+  withSitemap.set(
+    "/sitemap.xml",
+    xml(
+      `<urlset>${["/", ...paths].map((path) => `<url><loc>{{ORIGIN}}${path}</loc></url>`).join("")}</urlset>`,
+    ),
+  );
+  // Without one: the links of a page lead to all the others, and each answer takes a few milliseconds, as a real site's does.
+  const withLinks: Site = new Map(pages);
+  withLinks.set("/", links(...paths));
+
+  const sitemapServer = await serveSite(withSitemap, {}, 5);
+  const linksServer = await serveSite(withLinks, {}, 5);
+  try {
+    const http = createFetchHttpClient();
+    const sitemapTimes = await sample(async () => {
+      const result = await findPages(
+        `${sitemapServer.origin}/`,
+        { coverage: "site", limit: 20 },
+        http,
+        never,
+      );
+      expect(result.totalFound).toBe(COUNT);
+    });
+    const crawlTimes = await sample(async () => {
+      const result = await findPages(
+        `${linksServer.origin}/`,
+        { coverage: "site", limit: 20 },
+        http,
+        never,
+      );
+      expect(result.totalFound).toBe(COUNT);
+    });
+    write("B2", { "sitemap-200": sitemapTimes, "crawl-200": crawlTimes });
+  } finally {
+    await sitemapServer.close();
+    await linksServer.close();
+  }
+}, 120_000);
