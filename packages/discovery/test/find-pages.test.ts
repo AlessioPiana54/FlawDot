@@ -472,12 +472,69 @@ describe("findPages: the sitemaps", () => {
     expect(fake.paths()).not.toContain("/deep.xml");
   });
 
-  it("does not read a compressed sitemap", async () => {
+  it("reads a compressed sitemap listed by an index", async () => {
     const index = xml(
       `<sitemapindex><sitemap><loc>${ORIGIN}/s.xml.gz</loc></sitemap></sitemapindex>`,
     );
     const { fake } = await run({ "/sitemap.xml": index, "/robots.txt": null });
-    expect(fake.paths()).not.toContain("/s.xml.gz");
+    expect(fake.paths()).toContain("/s.xml.gz");
+  });
+
+  describe("a compressed sitemap", () => {
+    // The client gives the text of a file that it has unpacked, so the fake answers with it and the type of the file.
+    const gz = (...paths: string[]): Page => ({
+      type: "application/gzip",
+      body: `<urlset>${paths.map((p) => `<url><loc>${ORIGIN}${p}</loc></url>`).join("")}</urlset>`,
+    });
+    const listing = (...children: string[]): Page =>
+      xml(
+        `<sitemapindex>${children.map((c) => `<sitemap><loc>${ORIGIN}${c}</loc></sitemap>`).join("")}</sitemapindex>`,
+      );
+
+    it("gives the pages that it lists, as the pages of a sitemap", async () => {
+      const { result } = await run({
+        "/sitemap.xml": listing("/pages.xml.gz"),
+        "/pages.xml.gz": gz("/g/one", "/g/two", "/g/three"),
+        "/robots.txt": null,
+      });
+      const listed = result.pages.filter((p) => p.url.includes("/g/"));
+      expect(listed.map((p) => p.url).sort()).toEqual(
+        ["/g/one", "/g/three", "/g/two"].map((p) => `${ORIGIN}${p}`),
+      );
+      expect(listed.every((p) => p.inSitemap)).toBe(true);
+    });
+
+    it("leaves out one that cannot be read, and reads the others", async () => {
+      const { result } = await run({
+        "/sitemap.xml": listing("/broken.xml.gz", "/good.xml.gz", "/plain.xml"),
+        "/broken.xml.gz": { type: "application/gzip", body: "" },
+        "/good.xml.gz": gz("/g/good"),
+        "/plain.xml": xml(`<urlset><url><loc>${ORIGIN}/g/plain</loc></url></urlset>`),
+        "/robots.txt": null,
+      });
+      const found = urls(result);
+      expect(found).toContain(`${ORIGIN}/g/good`);
+      expect(found).toContain(`${ORIGIN}/g/plain`);
+    });
+
+    it("is read when the robots.txt names it", async () => {
+      const { result, fake } = await run({
+        "/robots.txt": text(`Sitemap: ${ORIGIN}/all.xml.gz\n`),
+        "/all.xml.gz": gz("/g/named"),
+      });
+      expect(fake.paths()).toContain("/all.xml.gz");
+      expect(fake.paths()).not.toContain("/sitemap.xml");
+      expect(urls(result)).toContain(`${ORIGIN}/g/named`);
+    });
+
+    it("does not leave the origin: a compressed sitemap on another site is only counted", async () => {
+      const index = xml(
+        `<sitemapindex><sitemap><loc>https://elsewhere.test/s.xml.gz</loc></sitemap></sitemapindex>`,
+      );
+      const { result, fake } = await run({ "/sitemap.xml": index, "/robots.txt": null });
+      expect(fake.outside).toEqual([]);
+      expect(codes(result)).toContain("sitemap_other_origin");
+    });
   });
 
   it("takes the page of a single-page app that answers HTML for /sitemap.xml as no sitemap", async () => {
@@ -725,5 +782,79 @@ describe("findPages: cancelling", () => {
     );
     expect(error.code).toBe("CANCELLED");
     expect(fake.requests).toEqual([]);
+  });
+});
+
+describe("findPages: the languages that the pages declare", () => {
+  const page = (lang: string | null, body = ""): Page => ({
+    body: `<!doctype html><html${lang === null ? "" : ` lang="${lang}"`}><head></head><body>${body}</body></html>`,
+  });
+  const patternOf = (result: { pages: { url: string; templatePattern: string }[] }, path: string) =>
+    result.pages.find((p) => p.url === `${ORIGIN}${path}`)?.templatePattern;
+  const folders = ["/en/about", "/en/pricing", "/ai/about", "/ai/pricing"];
+  const leaves = Object.fromEntries(folders.map((path) => [path, page(null)]));
+
+  it("reads a folder of two letters as a section when the entry page says which languages the site has", async () => {
+    const entry = `<!doctype html><html lang="en"><head><link rel="alternate" hreflang="it" href="/it/"></head><body>${folders.map((p) => `<a href="${p}">x</a>`).join("")}</body></html>`;
+    const { result } = await run({ "/": { body: entry }, ...leaves }, {}, new Map());
+    expect(patternOf(result, "/ai/about")).toBe("/ai/:slug");
+    expect(patternOf(result, "/ai/pricing")).toBe("/ai/:slug");
+    expect(patternOf(result, "/en/about")).toBe("/en/about");
+    expect(patternOf(result, "/en/pricing")).toBe("/en/pricing");
+  });
+
+  it("reads them from the xhtml:link of a sitemap", async () => {
+    const sitemap =
+      `<urlset xmlns:xhtml="http://www.w3.org/1999/xhtml">` +
+      folders.map((p) => `<url><loc>${ORIGIN}${p}</loc></url>`).join("") +
+      `<url><loc>${ORIGIN}/</loc><xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}/en/about"/>` +
+      `<xhtml:link rel="alternate" hreflang="it" href="${ORIGIN}/it/about"/></url></urlset>`;
+    const { result } = await run(
+      { "/": page(null), "/sitemap.xml": xml(sitemap), ...leaves },
+      {},
+      new Map(),
+    );
+    expect(patternOf(result, "/ai/about")).toBe("/ai/:slug");
+    expect(patternOf(result, "/en/pricing")).toBe("/en/pricing");
+  });
+
+  it("reads them from the lang of the pages that were downloaded", async () => {
+    const entry = `<!doctype html><html><body>${["/en/a", "/it/a", "/ai/a", "/ai/b"].map((p) => `<a href="${p}">x</a>`).join("")}</body></html>`;
+    const { result } = await run(
+      {
+        "/": { body: entry },
+        "/en/a": page("en"),
+        "/it/a": page("it"),
+        "/ai/a": page("en"),
+        "/ai/b": page("en"),
+      },
+      {},
+      new Map(),
+    );
+    expect(patternOf(result, "/ai/a")).toBe("/ai/:slug");
+    expect(patternOf(result, "/ai/b")).toBe("/ai/:slug");
+  });
+
+  it("is the rule of two letters when no page says a language", async () => {
+    const entry = `<!doctype html><html><body>${folders.map((p) => `<a href="${p}">x</a>`).join("")}</body></html>`;
+    const { result } = await run({ "/": { body: entry }, ...leaves }, {}, new Map());
+    expect(patternOf(result, "/ai/about")).toBe("/ai/about");
+    expect(patternOf(result, "/ai/pricing")).toBe("/ai/pricing");
+  });
+
+  it("does not read the languages of the page of an entry that answers with an error", async () => {
+    const entry = `<!doctype html><html lang="en"><body>${folders.map((p) => `<a href="${p}">x</a>`).join("")}</body></html>`;
+    const { result } = await run(
+      {
+        "/": { status: 500, body: entry },
+        "/sitemap.xml": xml(
+          `<urlset>${folders.map((p) => `<url><loc>${ORIGIN}${p}</loc></url>`).join("")}</urlset>`,
+        ),
+        ...leaves,
+      },
+      {},
+      new Map(),
+    );
+    expect(patternOf(result, "/ai/about")).toBe("/ai/about");
   });
 });

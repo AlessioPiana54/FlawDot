@@ -82,6 +82,17 @@ test("B2: discovery of 200 URLs", async () => {
       );
       expect(result.totalFound).toBe(COUNT);
     });
+    // The same sitemap, with the pages of the first level downloaded only to count who links to whom.
+    const sampledTimes = await sample(async () => {
+      const result = await findPages(
+        `${sitemapServer.origin}/`,
+        { coverage: "site", limit: 20, countInLinks: true },
+        http,
+        never,
+      );
+      expect(result.totalFound).toBe(COUNT);
+      expect(result.pages.some((page) => page.inLinks > 1)).toBe(true);
+    });
     const crawlTimes = await sample(async () => {
       const result = await findPages(
         `${linksServer.origin}/`,
@@ -91,7 +102,11 @@ test("B2: discovery of 200 URLs", async () => {
       );
       expect(result.totalFound).toBe(COUNT);
     });
-    write("B2", { "sitemap-200": sitemapTimes, "crawl-200": crawlTimes });
+    write("B2", {
+      "sitemap-200": sitemapTimes,
+      "sitemap-200-sampled": sampledTimes,
+      "crawl-200": crawlTimes,
+    });
   } finally {
     await sitemapServer.close();
     await linksServer.close();

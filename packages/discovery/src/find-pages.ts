@@ -6,9 +6,11 @@ import {
   type DiscoveryNote,
 } from "@flawdot/core-model";
 import { crawl } from "./crawl.js";
+import { declaredLanguages } from "./languages.js";
 import { cancelled, getSameOrigin, type HttpClient } from "./http.js";
 import { normalizeUrl } from "./normalize.js";
 import { templatePatterns } from "./pattern.js";
+import { sampleInLinks } from "./sample.js";
 import { CAPS, isHtml, pageLinks, pathAndQuery, readRobots, readSitemaps } from "./sources.js";
 
 export interface FindPagesOptions {
@@ -21,6 +23,13 @@ export interface FindPagesOptions {
   limit: number;
   /** Leave out the pages that the robots.txt disallows (and do not fetch them). Off by default. */
   respectRobots?: boolean;
+  /**
+   * When the sitemaps give `limit` pages or more, the links are not followed and only the entry counts for the links
+   * to a page. With this, the first 20 pages that the entry leads to are downloaded (the same ones every time) only to
+   * count who links to whom, so that the page that stands for a template is not chosen by the entry alone. It adds no
+   * page and changes no note. Off by default: it costs up to 20 requests.
+   */
+  countInLinks?: boolean;
 }
 
 export interface FoundPage {
@@ -49,8 +58,9 @@ function rank(
   entry: string,
   inLinks: ReadonlyMap<string, ReadonlySet<string>>,
   inSitemap: ReadonlySet<string>,
+  languages?: ReadonlySet<string>,
 ): FoundPage[] {
-  const patterns = templatePatterns(urls);
+  const patterns = templatePatterns(urls, languages);
   return urls
     .map((url): FoundPage => ({
       url,
@@ -143,6 +153,8 @@ export async function findPages(
   }
 
   if (signal.aborted) throw cancelled();
+  const languages = new Set<string>();
+  if (response.status < 400) declaredLanguages(response.body, languages);
   const robotsFile = await readRobots(http, origin, signal);
   const { robots } = robotsFile;
   const sitemaps = await readSitemaps(
@@ -150,18 +162,24 @@ export async function findPages(
     robotsFile.sitemaps.length > 0 ? robotsFile.sitemaps : [`${origin}/sitemap.xml`],
     origin,
     signal,
+    languages,
   );
   const inSitemap = new Set(sitemaps.pages);
 
+  const entryLinks =
+    response.status < 400 ? pageLinks(response.body, followed.finalUrl, origin) : [];
+  const follow = inSitemap.size < options.limit;
+  const skip = (url: string): boolean =>
+    options.respectRobots === true && robots !== null && robots.isDisallowed(pathAndQuery(url));
   const searched = await crawl({
     http,
     origin,
     entry,
-    entryLinks: response.status < 400 ? pageLinks(response.body, followed.finalUrl, origin) : [],
+    entryLinks,
     known: new Set([entry, ...sitemaps.pages]),
-    follow: inSitemap.size < options.limit,
-    skip: (url) =>
-      options.respectRobots === true && robots !== null && robots.isDisallowed(pathAndQuery(url)),
+    follow,
+    skip,
+    languages,
     signal,
   });
 
@@ -179,6 +197,22 @@ export async function findPages(
       ? [...urls].filter((url) => url !== entry && robots.isDisallowed(pathAndQuery(url)))
       : [];
   if (options.respectRobots === true) for (const url of blocked) urls.delete(url);
+
+  const inLinks = new Map(searched.inLinks);
+  if (options.countInLinks === true && !follow) {
+    const sampled = await sampleInLinks({
+      http,
+      origin,
+      entry,
+      links: entryLinks,
+      known: urls,
+      skip,
+      languages,
+      signal,
+    });
+    for (const [to, froms] of sampled)
+      inLinks.set(to, new Set([...(inLinks.get(to) ?? []), ...froms]));
+  }
 
   const otherOrigin = robotsFile.otherOrigin + sitemaps.otherOrigin;
   if (sitemaps.capped) {
@@ -246,6 +280,6 @@ export async function findPages(
   }
   truncatedNote((response.truncated ? 1 : 0) + searched.truncated);
 
-  const pages = rank([...urls], entry, searched.inLinks, inSitemap);
+  const pages = rank([...urls], entry, inLinks, inSitemap, languages);
   return { origin, entry, pages, totalFound: pages.length, notes };
 }

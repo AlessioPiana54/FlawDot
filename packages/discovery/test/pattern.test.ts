@@ -130,3 +130,49 @@ describe("templatePatterns", () => {
     expect([...map.keys()]).toEqual([`${O}/a`]);
   });
 });
+
+describe("templatePatterns: the languages that the pages declare", () => {
+  const withLanguages = (languages: string[], ...paths: string[]): string[] => {
+    const urls = paths.map((path) => O + path);
+    const map = templatePatterns(urls, new Set(languages));
+    return urls.map((url) => map.get(url) ?? "MISSING");
+  };
+
+  it("keeps the pages of a declared language apart, as the pages of the root", () => {
+    expect(
+      withLanguages(["en", "it"], "/en/about", "/en/pricing", "/it/about", "/it/pricing"),
+    ).toEqual(["/en/about", "/en/pricing", "/it/about", "/it/pricing"]);
+  });
+
+  it("reads a folder of two letters that is not a declared language as a section", () => {
+    expect(withLanguages(["en", "it"], "/ai/about", "/ai/pricing")).toEqual([
+      "/ai/:slug",
+      "/ai/:slug",
+    ]);
+    expect(patternsOf("/ai/about", "/ai/pricing")).toEqual(["/ai/about", "/ai/pricing"]);
+  });
+
+  it("takes a code with a region as the whole and as its language", () => {
+    expect(withLanguages(["pt-br"], "/pt-br/x", "/pt-br/y")).toEqual(["/pt-br/x", "/pt-br/y"]);
+    expect(withLanguages(["pt-br"], "/pt/x", "/pt/y")).toEqual(["/pt/x", "/pt/y"]);
+    expect(withLanguages(["en-us"], "/en/a", "/en/b")).toEqual(["/en/a", "/en/b"]);
+    expect(withLanguages(["en"], "/en-us/a", "/en-us/b")).toEqual(["/en-us/:slug", "/en-us/:slug"]);
+  });
+
+  it("does not tell a language apart by its case", () => {
+    expect(withLanguages(["en"], "/EN/a", "/EN/b")).toEqual(["/EN/a", "/EN/b"]);
+  });
+
+  it("is the rule of two letters when no language is known", () => {
+    expect(withLanguages([], "/ai/about", "/ai/pricing")).toEqual(
+      patternsOf("/ai/about", "/ai/pricing"),
+    );
+  });
+
+  it("does not depend on the order of the addresses", () => {
+    const paths = ["/en/a", "/en/b", "/ai/a", "/ai/b", "/ai/c"];
+    const forward = withLanguages(["en"], ...paths);
+    const backward = withLanguages(["en"], ...[...paths].reverse()).reverse();
+    expect(backward).toEqual(forward);
+  });
+});

@@ -1,8 +1,9 @@
 import type { AbortSignalLike } from "@flawdot/core-model";
 import type { HttpClient } from "./http.js";
+import { declaredLanguages } from "./languages.js";
 import { normalizeUrl } from "./normalize.js";
 import { CONCURRENCY, mapLimit } from "./pool.js";
-import { CAPS, fetchPage, isHtml, pageLinks } from "./sources.js";
+import { CAPS, fetchHtmlPage, pageLinks } from "./sources.js";
 
 export interface CrawlInput {
   readonly http: HttpClient;
@@ -16,6 +17,8 @@ export interface CrawlInput {
   readonly follow: boolean;
   /** Pages that must not be downloaded (disallowed by the robots.txt, when it is respected). */
   readonly skip: (url: string) => boolean;
+  /** Where the languages that the downloaded pages declare are added, when it is given. */
+  readonly languages?: Set<string>;
   readonly signal: AbortSignalLike;
 }
 
@@ -75,12 +78,7 @@ export async function crawl(input: CrawlInput): Promise<CrawlResult> {
     const downloaded = await mapLimit(
       firstLevel.filter((url) => !input.skip(url)),
       CONCURRENCY,
-      async (url) => {
-        const page = await fetchPage(http, url, origin, signal);
-        const readable =
-          page !== null && page.response.status < 400 && isHtml(page.response.contentType);
-        return { url, page: readable ? page : null };
-      },
+      async (url) => ({ url, page: await fetchHtmlPage(http, url, origin, signal) }),
       signal,
     );
     for (const { url, page } of downloaded) {
@@ -89,6 +87,7 @@ export async function crawl(input: CrawlInput): Promise<CrawlResult> {
         continue;
       }
       if (page.response.truncated) truncated += 1;
+      if (input.languages !== undefined) declaredLanguages(page.response.body, input.languages);
       const here = normalizeUrl(page.finalUrl, page.finalUrl, origin) ?? url;
       if (here !== url) {
         moved.set(url, here);

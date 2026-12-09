@@ -9,6 +9,8 @@ export interface TagToken {
   readonly closing: boolean;
   /** The value of an attribute, with its entities decoded. A bare attribute (`download`) is "". The first one wins. */
   attr(name: string): string | undefined;
+  /** The names of the attributes, in lower case, at most 64: what `xmlns:*` declarations are found by. */
+  attributeNames(): string[];
 }
 
 /** A tag longer than this is text: a page that has one is broken or made to be slow. */
@@ -132,6 +134,10 @@ class Tag implements TagToken {
   attr(key: string): string | undefined {
     const value = this.attributes.get(key.toLowerCase());
     return value === undefined ? undefined : decodeEntities(value);
+  }
+
+  attributeNames(): string[] {
+    return [...this.attributes.keys()];
   }
 }
 

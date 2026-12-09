@@ -1,6 +1,7 @@
 import { isFlawDotError, type AbortSignalLike } from "@flawdot/core-model";
 import { cancelled, getSameOrigin, type HttpClient, type HttpResponse } from "./http.js";
 import { extractLinks } from "./links.js";
+import { declaredLanguages } from "./languages.js";
 import { isPageLike, normalizeUrl } from "./normalize.js";
 import { parseRobots, type Robots } from "./robots.js";
 import { parseSitemap } from "./sitemap.js";
@@ -47,6 +48,19 @@ export async function fetchPage(
     if (isFlawDotError(error) && error.code === "CANCELLED") throw error;
     return null;
   }
+}
+
+/** A page of HTML that answers well, for the steps that read links: null for anything else (an error status, a file). */
+export async function fetchHtmlPage(
+  http: HttpClient,
+  url: string,
+  origin: string,
+  signal: AbortSignalLike,
+): Promise<Fetched | null> {
+  const page = await fetchPage(http, url, origin, signal);
+  return page !== null && page.response.status < 400 && isHtml(page.response.contentType)
+    ? page
+    : null;
 }
 
 /** The addresses on the origin that a page links to, normalized, with no file links, and no duplicates. */
@@ -101,12 +115,16 @@ export interface Sitemaps {
   readonly capped: boolean;
 }
 
-/** Reads the sitemaps, and the ones that an index lists (one level), staying on the origin and inside the caps. */
+/**
+ * Reads the sitemaps, and the ones that an index lists (one level), staying on the origin and inside the caps. The
+ * languages that they declare (`hreflang` of an `xhtml:link`) are added to `languages`.
+ */
 export async function readSitemaps(
   http: HttpClient,
   start: readonly string[],
   origin: string,
   signal: AbortSignalLike,
+  languages: Set<string>,
 ): Promise<Sitemaps> {
   const pages = new Set<string>();
   const visited = new Set<string>();
@@ -121,6 +139,7 @@ export async function readSitemaps(
     visited.add(next.url);
     const fetched = await fetchPage(http, next.url, origin, signal);
     if (fetched === null || fetched.response.status !== 200) continue;
+    declaredLanguages(fetched.response.body, languages);
     // One more than the cap, so that the parser can say that there are more.
     const sitemap = parseSitemap(fetched.response.body, CAPS.sitemapUrls + 1);
 
@@ -129,8 +148,7 @@ export async function readSitemaps(
       for (const loc of sitemap.locs.slice(0, CAPS.sitemapChildren)) {
         const child = normalizeUrl(loc, next.url, origin);
         if (child === null) otherOrigin += 1;
-        else if (!/\.gz$/i.test(new URL(child).pathname))
-          queue.push({ url: child, depth: next.depth + 1 });
+        else queue.push({ url: child, depth: next.depth + 1 });
       }
     } else if (sitemap.kind === "urlset") {
       for (const loc of sitemap.locs) {

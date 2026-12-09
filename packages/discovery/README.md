@@ -20,7 +20,7 @@ const found = await findPages(
 // found.origin, found.entry, found.totalFound, found.pages[], found.notes[]
 ```
 
-- `findPages(address, { coverage, limit, respectRobots? }, http, signal)` gives the pages it found. Each has its normalized
+- `findPages(address, { coverage, limit, respectRobots?, countInLinks? }, http, signal)` gives the pages it found. Each has its normalized
   `url`, its `templatePattern` (`/blog/:slug`, `/products/:id`), `inLinks` (how many downloaded pages link to it) and
   `inSitemap`. The entry comes first, then the most linked, then by address. `totalFound` is the real number: `limit` does not cut
   the list, because grouping needs all of it.
@@ -34,10 +34,18 @@ const found = await findPages(
 1. The address is asked (a GET). With `coverage: "page"` that is all: one request.
 2. `robots.txt` is read for its `Sitemap:` lines (the rules that disallow pages are only counted, see below), then the
    sitemaps: those it names or `/sitemap.xml`, an index and the sitemaps it lists (10 at most, one level), 500 addresses at most.
+   A sitemap that is compressed (`.xml.gz`, or a gzip type) is read, also when it is packed twice: what comes out is cut at 5 MB
+   after it is unpacked, and a file that is not valid (or has more layers) is left out. `<ns:loc>` is a location when the file
+   declares `ns` (on any element, in any case) as the namespace of the sitemap protocol (`image:loc` and the like are not pages).
 3. When the sitemaps gave fewer pages than `limit`, the links are followed: the links of the entry page (it is already
    downloaded), then the pages they lead to (at most 199 downloaded), whose own links are listed and not downloaded.
-   Two levels, 200 pages known to the crawl at most.
-4. The templates are decided on all the addresses together, and the result is put in order.
+   Two levels, 200 pages known to the crawl at most. When the sitemaps gave `limit` pages or more the links are not followed
+   (the pages are all there already); with `countInLinks: true` the first 20 pages that the entry leads to, in the order of
+   the document, are still downloaded, only to count which page links to which: it adds, drops and moves no page.
+4. The templates are decided on all the addresses together, and the result is put in order. The languages that the pages
+   say (`lang` of the entry and of the pages that were downloaded, `hreflang` in the pages and in the sitemaps) decide
+   what a first segment is: `/en` is a language on a site that says it is in `en`, and `/ai` is a section. When no page
+   says a language, a path of two letters is read as one.
 
 ## What it never does
 
@@ -64,15 +72,18 @@ given), `sitemap_capped`, `sitemap_other_origin`, `crawl_capped`, `pages_unreada
 
 ## Known limits
 
-These are limits of what is built, and they are lifted before the first version is out (the sources that read languages and compressed sitemaps, and the pages that are built with JavaScript, are planned work).
+These are limits of what is built, and they are lifted before the first version is out (the pages that are built with JavaScript are planned work).
 
 - Pages that are only reached with JavaScript are not found: a single-page app is its sitemap, or the page that was given.
   A later version can look at the page in the browser.
-- `inLinks` comes from the entry page and the pages downloaded in the crawl. With a sitemap of `limit` pages or more the
-  crawl does not run, so only the entry page counts, and the page chosen to stand for a template is a weaker guess.
-- A path of two letters is read as a language (`/en/about` and `/en/pricing` stay apart), and so is `/ai`. The `lang`
-  of the page and its `hreflang` links would tell.
-- `.xml.gz` sitemaps and namespaced `<loc>` are not read.
+- `countInLinks` is off by default (it costs up to 20 requests): without it, a sitemap of `limit` pages or more leaves only
+  the entry page to count for `inLinks`, and the page chosen to stand for a template is a weaker guess.
+- The languages come from what the pages say. A site that says one language in `<html lang>` and has other folders
+  (`/fr/`) that no page declares reads `/fr/about` and `/fr/pricing` as the section `/fr/:slug`; the pages that are
+  downloaded under `/fr/` usually say it. A code with more than one subtag (`zh-Hant-TW`) is a language for `/zh-hant-tw` and
+  `/zh`, not for `/zh-hant`. The step that groups the templates reads the `lang` of the pages that it downloads for the
+  skeletons, and settles the folders that no page declares.
+- A prefix of the sitemap namespace counts for the whole file, and not only inside the element that declares it.
 
 ## Settled by what follows
 
