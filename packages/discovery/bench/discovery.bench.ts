@@ -1,10 +1,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
+import { createUrlDiscovery } from "../src/discover.js";
 import { createFetchHttpClient } from "../src/fetch-http.js";
 import { findPages } from "../src/find-pages.js";
 import { serveSite } from "../test/support/serve-site.js";
-import { SITE_64, links, loadSiteDir, xml, type Site } from "../test/support/site.js";
+import { SITE_64, html, links, loadSiteDir, xml, type Site } from "../test/support/site.js";
 
 // B1 and B2 of docs/CONSTRAINTS.md section 4: discovery of one page takes less than 1 s, and discovery of 200 URLs on a
 // local fixture less than 10 s. The client is the real one, against a server on the loopback: no network.
@@ -69,6 +70,33 @@ test("B2: discovery of 200 URLs", async () => {
   const withLinks: Site = new Map(pages);
   withLinks.set("/", links(...paths));
 
+  // 200 pages in templates, listed by a sitemap: the grouping reads 3 pages of each template with more than one page, and
+  // the worst case has more templates than it reads (100 of 2 pages: it stops at 60 reads, a group whole or not at all).
+  const structured = (name: string): string =>
+    `<html lang="en"><body><header><nav><a href="/">home</a></nav></header><main><article><h1>${name}</h1></article></main></body></html>`;
+  const templated = (templates: number): Site => {
+    const per = Math.floor(COUNT / templates);
+    const site: Site = new Map();
+    const listed: string[] = ["/"];
+    for (let t = 0; t < templates; t += 1) {
+      for (let n = 0; n < per; n += 1) {
+        const path = `/t${String(t)}/p${String(n)}`;
+        site.set(path, { body: structured(path) });
+        listed.push(path);
+      }
+    }
+    site.set("/", html(`<a href="${listed[1] ?? "/"}">first</a>`));
+    site.set(
+      "/sitemap.xml",
+      xml(
+        `<urlset>${listed.map((path) => `<url><loc>{{ORIGIN}}${path}</loc></url>`).join("")}</urlset>`,
+      ),
+    );
+    return site;
+  };
+
+  const groupingServer = await serveSite(templated(10), {}, 5);
+  const worstServer = await serveSite(templated(100), {}, 5);
   const sitemapServer = await serveSite(withSitemap, {}, 5);
   const linksServer = await serveSite(withLinks, {}, 5);
   try {
@@ -102,12 +130,33 @@ test("B2: discovery of 200 URLs", async () => {
       );
       expect(result.totalFound).toBe(COUNT);
     });
+    const discovery = createUrlDiscovery({ http });
+    const discover = (origin: string) =>
+      discovery.discover(
+        `${origin}/`,
+        { coverage: "site", viewports: ["desktop", "mobile"], ai: { kind: "none" }, limit: 20 },
+        never,
+      );
+    const groupingTimes = await sample(async () => {
+      const result = await discover(groupingServer.origin);
+      expect(result.totalFound).toBe(201);
+      expect(result.groups.length).toBeGreaterThanOrEqual(10);
+    });
+    const worstTimes = await sample(async () => {
+      const result = await discover(worstServer.origin);
+      expect(result.totalFound).toBe(201);
+      expect(result.notes?.map((note) => note.code)).toContain("templates_unverified");
+    });
     write("B2", {
       "sitemap-200": sitemapTimes,
       "sitemap-200-sampled": sampledTimes,
       "crawl-200": crawlTimes,
+      "grouping-200": groupingTimes,
+      "grouping-200-worst": worstTimes,
     });
   } finally {
+    await groupingServer.close();
+    await worstServer.close();
     await sitemapServer.close();
     await linksServer.close();
   }

@@ -15,5 +15,6 @@ export * from "./errors.js";
 export * from "./parse.js";
 export * from "./events.js";
 export * from "./analysis.js";
+export * from "./estimate.js";
 export * from "./report.js";
 export * from "./ports.js";

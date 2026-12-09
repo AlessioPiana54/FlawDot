@@ -22,6 +22,8 @@ describe("public API", () => {
         "originOf",
         "pathOf",
         "singlePagePlan",
+        "ESTIMATE",
+        "estimateRun",
         "tileSchema",
         "AI_RESPONSE_JSON_SCHEMA",
         "AI_AXE_EQUIVALENTS",

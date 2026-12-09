@@ -3,6 +3,7 @@ import type { HttpClient } from "./http.js";
 import { declaredLanguages } from "./languages.js";
 import { normalizeUrl } from "./normalize.js";
 import { CONCURRENCY, mapLimit } from "./pool.js";
+import { digestOf, type PageDigest } from "./skeleton.js";
 import { CAPS, fetchHtmlPage, pageLinks } from "./sources.js";
 
 export interface CrawlInput {
@@ -19,6 +20,8 @@ export interface CrawlInput {
   readonly skip: (url: string) => boolean;
   /** Where the languages that the downloaded pages declare are added, when it is given. */
   readonly languages?: Set<string>;
+  /** Where the skeleton and the language of each downloaded page are put, by the address it ended at, when it is given. */
+  readonly digests?: Map<string, PageDigest>;
   readonly signal: AbortSignalLike;
 }
 
@@ -89,6 +92,7 @@ export async function crawl(input: CrawlInput): Promise<CrawlResult> {
       if (page.response.truncated) truncated += 1;
       if (input.languages !== undefined) declaredLanguages(page.response.body, input.languages);
       const here = normalizeUrl(page.finalUrl, page.finalUrl, origin) ?? url;
+      if (!page.response.truncated) input.digests?.set(here, digestOf(page.response.body));
       if (here !== url) {
         moved.set(url, here);
         crawled.delete(url);

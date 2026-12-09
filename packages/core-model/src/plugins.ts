@@ -64,6 +64,12 @@ export interface DiscoverOptions {
    * the pages found, the result says how many (`robots_disallow`), so the screen can ask and look again with it on.
    */
   respectRobots?: boolean;
+  /**
+   * When the sitemaps already give `limit` pages, only the entry counts for the links to a page, so the page that stands
+   * for a template is chosen by little. With this, the first 20 pages that the entry leads to are downloaded to count
+   * who links to whom. Off by default: it costs up to 20 requests.
+   */
+  countInLinks?: boolean;
 }
 
 /**
@@ -81,7 +87,11 @@ export interface DiscoveryNote {
     | "entry_error_status"
     | "body_truncated"
     | "robots_disallow"
-    | "robots_applied";
+    | "robots_applied"
+    /** Some templates were not checked by their structure (the search reads a limited number of pages for it). */
+    | "templates_unverified"
+    /** There are more templates than the limit of pages: the recommended option has the most linked ones only. */
+    | "templates_capped";
   message: string;
   count?: number;
 }

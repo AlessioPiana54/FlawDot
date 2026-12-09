@@ -3,6 +3,7 @@ import type { HttpClient } from "./http.js";
 import { declaredLanguages } from "./languages.js";
 import { normalizeUrl } from "./normalize.js";
 import { CONCURRENCY, mapLimit } from "./pool.js";
+import { digestOf, type PageDigest } from "./skeleton.js";
 import { fetchHtmlPage, pageLinks } from "./sources.js";
 
 /** How many pages of the first level are downloaded to count the links, at most. */
@@ -21,6 +22,8 @@ export interface SampleInput {
   readonly skip: (url: string) => boolean;
   /** Where the languages that the downloaded pages declare are added. */
   readonly languages: Set<string>;
+  /** Where the skeleton and the language of each downloaded page are put, by the address it ended at, when it is given. */
+  readonly digests?: Map<string, PageDigest>;
   readonly signal: AbortSignalLike;
 }
 
@@ -46,6 +49,7 @@ export async function sampleInLinks(input: SampleInput): Promise<Map<string, Set
     declaredLanguages(page.response.body, languages);
     // The page is where the redirects ended: two links that lead to the same page are one page that links.
     const here = normalizeUrl(page.finalUrl, page.finalUrl, origin) ?? url;
+    if (!page.response.truncated) input.digests?.set(here, digestOf(page.response.body));
     for (const to of pageLinks(page.response.body, page.finalUrl, origin)) {
       if (to === here || !known.has(to)) continue;
       inLinks.set(to, (inLinks.get(to) ?? new Set()).add(here));

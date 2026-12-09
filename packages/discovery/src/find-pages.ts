@@ -11,6 +11,7 @@ import { cancelled, getSameOrigin, type HttpClient } from "./http.js";
 import { normalizeUrl } from "./normalize.js";
 import { templatePatterns } from "./pattern.js";
 import { sampleInLinks } from "./sample.js";
+import { digestOf, type PageDigest } from "./skeleton.js";
 import { CAPS, isHtml, pageLinks, pathAndQuery, readRobots, readSitemaps } from "./sources.js";
 
 export interface FindPagesOptions {
@@ -30,6 +31,18 @@ export interface FindPagesOptions {
    * page and changes no note. Off by default: it costs up to 20 requests.
    */
   countInLinks?: boolean;
+}
+
+/**
+ * What a search leaves for the step that groups the pages, when it is given one: the skeleton and the language of each
+ * page that the search downloaded anyway (the entry, the pages of the first level, the sample), by the address that the
+ * page has in the result, so that the check of the templates does not ask for them again. Only the small digest of a
+ * page is kept and never its text. The languages are the ones that the search reads, the sitemaps' too, and they are the
+ * set that the step that groups the pages goes on adding to. Nothing is added by a search of one page.
+ */
+export interface SearchTrace {
+  readonly digests: Map<string, PageDigest>;
+  readonly languages: Set<string>;
 }
 
 export interface FoundPage {
@@ -95,6 +108,7 @@ export async function findPages(
   options: FindPagesOptions,
   http: HttpClient,
   signal: AbortSignalLike,
+  trace?: SearchTrace,
 ): Promise<FoundPages> {
   if (!Number.isInteger(options.limit) || options.limit < 1) {
     throw new FlawDotError(
@@ -153,8 +167,12 @@ export async function findPages(
   }
 
   if (signal.aborted) throw cancelled();
-  const languages = new Set<string>();
-  if (response.status < 400) declaredLanguages(response.body, languages);
+  const languages = trace?.languages ?? new Set<string>();
+  if (response.status < 400) {
+    declaredLanguages(response.body, languages);
+    // A body that was cut gives the skeleton of a part of the page: it is not kept.
+    if (!response.truncated) trace?.digests.set(entry, digestOf(response.body));
+  }
   const robotsFile = await readRobots(http, origin, signal);
   const { robots } = robotsFile;
   const sitemaps = await readSitemaps(
@@ -180,6 +198,7 @@ export async function findPages(
     follow,
     skip,
     languages,
+    ...(trace === undefined ? {} : { digests: trace.digests }),
     signal,
   });
 
@@ -208,6 +227,7 @@ export async function findPages(
       known: urls,
       skip,
       languages,
+      ...(trace === undefined ? {} : { digests: trace.digests }),
       signal,
     });
     for (const [to, froms] of sampled)

@@ -1,8 +1,8 @@
 # @flawdot/discovery
 
-Finds the pages of a site from an address, with no browser: only HTTP requests and a reading of the text of the pages. It is
-the first half of what the screen "New analysis" needs. The second half (the templates, the one page that stands for each,
-and the estimate of time and cost) comes after it and uses what is here.
+Finds the pages of a site from an address, with no browser: only HTTP requests and a reading of the text of the pages, groups
+them by template, picks the one page that stands for each, and gives the options of the screen "New analysis" with the
+estimate of captures, time and cost.
 
 It imports only `@flawdot/core-model`, and nothing here is for the browser: a page is read as text.
 
@@ -26,8 +26,20 @@ const found = await findPages(
   the list, because grouping needs all of it.
 - `createFetchHttpClient({ timeoutMs, maxBytes })` is the client on the `fetch` of Node. Tests give a site in memory
   behind the same `HttpClient` port.
-- `mapLimit` runs work with at most 4 requests at the same time, and `scanTags` reads the tags of a page: the next step
-  uses both for the skeletons.
+- `createUrlDiscovery({ http })` is the discovery half of the `url` input (`InputPlugin["discover"]`): it runs `findPages`,
+  groups the templates and gives a `DiscoveryResult` with `groups`, `options` and `notes`:
+
+  ```ts
+  const { discover } = createUrlDiscovery({ http: createFetchHttpClient() });
+  const result = await discover(
+    "http://localhost:3000",
+    { coverage: "site", viewports: ["desktop", "mobile"], ai: { kind: "none" }, limit: 20 },
+    signal,
+  );
+  // result.options[0] is "recommended": a page for each template, with its captures, minutes and costUsd
+  ```
+
+- `mapLimit` runs work with at most 4 requests at the same time, and `scanTags` reads the tags of a page.
 
 ## How a search goes
 
@@ -46,6 +58,26 @@ const found = await findPages(
    say (`lang` of the entry and of the pages that were downloaded, `hreflang` in the pages and in the sitemaps) decide
    what a first segment is: `/en` is a language on a site that says it is in `en`, and `/ai` is a section. When no page
    says a language, a path of two letters is read as one.
+
+## Templates and options
+
+`createUrlDiscovery` goes on from step 4 above:
+
+1. The pages are grouped by the pattern of their address (`/blog/:slug`). A group of two pages or more is checked by the
+   structure of up to 3 of its pages (the first, the middle and the last): a page is turned into its **skeleton**, the set of
+   `parent>child` edges between its structural tags (`main>aside`, `ul>li`, `form>input`), so a list of 3 items and a list of 18 are
+   the same, and two skeletons that are less than 0.8 alike (`SIMILAR_AT`) are two templates. The key of a divided group is the
+   pattern and a short name of the skeleton: `/company/:slug#3f2a9c01`. A page that the search downloaded anyway is not asked
+   again, and at most 60 pages are read for this in all (`SKELETON_FETCH_CAP`); a group is read whole or not at all.
+2. A page that says its language (`<html lang="fr">`) under a folder with that name (`/fr/`) makes the folder a language, when
+   the site declares some already, and the patterns are made again: `/fr/about` and `/fr/pricing` are two templates, and
+   `/ai/about` and `/ai/pricing` (under `lang="en"`) are `/ai/:slug`. No request is added.
+3. The page that stands for a template is the one that most pages link to, then one in a sitemap, then the one with the shorter
+   address; the entry is the page of its own group.
+4. The options: `recommended` is a page for each template (cut at `limit`, with a note), `all` is the pages up to `limit`
+   (a page for each template first), and a single page has one option, `single`. Each has its `captures` (pages times viewports),
+   `minutes` and `costUsd`, from `estimateRun` of core-model: 0.22 minutes and $0.0333 for a capture of the accurate level (a
+   twentieth of that for the economy level), and no cost (`null`) without an API key or with Claude Code.
 
 ## What it never does
 
@@ -68,7 +100,8 @@ those pages out and does not download them. The entry is never left out.
 
 `found.notes` tell what the user should know: `no_sitemap`, `single_page` (a single-page app: only the page that was
 given), `sitemap_capped`, `sitemap_other_origin`, `crawl_capped`, `pages_unreadable`, `entry_error_status`,
-`body_truncated`, `robots_disallow`, `robots_applied`. The type is `DiscoveryNote` in core-model.
+`body_truncated`, `robots_disallow`, `robots_applied`, and from `createUrlDiscovery` `templates_capped` (more templates than the
+limit) and `templates_unverified` (some templates could not be checked by their structure). The type is `DiscoveryNote` in core-model.
 
 ## Known limits
 
@@ -78,17 +111,17 @@ These are limits of what is built, and they are lifted before the first version 
   A later version can look at the page in the browser.
 - `countInLinks` is off by default (it costs up to 20 requests): without it, a sitemap of `limit` pages or more leaves only
   the entry page to count for `inLinks`, and the page chosen to stand for a template is a weaker guess.
-- The languages come from what the pages say. A site that says one language in `<html lang>` and has other folders
-  (`/fr/`) that no page declares reads `/fr/about` and `/fr/pricing` as the section `/fr/:slug`; the pages that are
-  downloaded under `/fr/` usually say it. A code with more than one subtag (`zh-Hant-TW`) is a language for `/zh-hant-tw` and
-  `/zh`, not for `/zh-hant`. The step that groups the templates reads the `lang` of the pages that it downloads for the
-  skeletons, and settles the folders that no page declares.
+- The languages come from what the pages say. A code with more than one subtag (`zh-Hant-TW`) is a language for `/zh-hant-tw` and
+  `/zh`, not for `/zh-hant`. A folder that no page declares is learned from the pages that are read for the skeletons, so one
+  that is not read (a group the 60 reads did not reach) stays a section.
 - A prefix of the sitemap namespace counts for the whole file, and not only inside the element that declares it.
-
-## Settled by what follows
-
-- The slug rule has to guess: `/company/team` and `/company/careers` are taken for `/company/:slug`. The check of the
-  skeletons that comes next splits what is wrong, so this is not a limit of the product.
+- Three pages are read of a group, so a rare variant of a template in a large group can go unseen, and the size of the
+  templates that a division makes apart from the first is what was read of them. Past 60 pages read, the groups that are left
+  stay by address with a note. The 0.8 threshold and the price of the economy level are not tuned on real sites.
+- A page larger than the 5 MB that is read has no skeleton (it would be the skeleton of a part of it): a group of such pages
+  stays by address, with the note `templates_unverified`.
+- A page that is built with JavaScript has no structure in its text (the shell of a single-page app): two of them are
+  taken for the same template. The pages that are only reached with JavaScript are planned work (they are read in the browser).
 
 ## Choices (not limits)
 
@@ -105,7 +138,7 @@ These are limits of what is built, and they are lifted before the first version 
 
 ```
 pnpm --filter @flawdot/discovery test
-pnpm bench          # B1 (one page, 1 s) and B2 (200 URLs, 10 s), with the rest
+pnpm bench          # B1 (one page, 1 s) and B2 (200 URLs, 10 s, also grouped in templates), with the rest
 ```
 
 The test site is `test/fixtures/site-64` (64 pages in 9 templates, with sitemaps, a robots.txt, circular links, tracking
