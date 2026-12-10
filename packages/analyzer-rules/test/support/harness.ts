@@ -41,6 +41,8 @@ function tempArtifacts(): ArtifactStore & { dispose(): void } {
     pathFor: (runId, kind, name) => join(root, runId, `${name}.${extension[kind]}`),
     sessionPath: (projectId) => join(root, "sessions", `${projectId}.json`),
     clearSession: () => Promise.resolve(),
+    saveSession: () => Promise.resolve(),
+    loadSession: () => Promise.resolve(null),
     dispose: () => rmSync(root, { recursive: true, force: true }),
   };
 }

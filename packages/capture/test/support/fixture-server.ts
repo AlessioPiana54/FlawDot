@@ -43,6 +43,12 @@ export const flipPath = (to: string): string => `/__flip?to=${encodeURIComponent
 export const PDF_PATH = "/__pdf";
 export const DOWNLOAD_PATH = "/__download";
 export const JSON_PATH = "/__json";
+/** A page that only a visitor with the cookie below sees: anyone else gets a 401. */
+export const PRIVATE_PATH = "/__private";
+/** Sets the cookie of the login, as the site does when a user logs in. */
+export const LOGIN_SET_PATH = "/__login-set";
+/** A made-up value that must never be found in a message, a log or a file that is saved by a test. */
+export const SESSION_SENTINEL = "FLAWDOT-COOKIE-SENTINEL-7f3a";
 
 const STATUS_PAGE = '<!doctype html><title>Status</title><button id="ok">ok</button>';
 
@@ -97,6 +103,28 @@ function serveSpecial(
         "content-disposition": 'attachment; filename="report.bin"',
       })
       .end("data");
+    return true;
+  }
+  if (url.pathname === LOGIN_SET_PATH) {
+    response
+      .writeHead(200, {
+        "content-type": "text/html; charset=utf-8",
+        "set-cookie": `sid=${SESSION_SENTINEL}; Path=/; HttpOnly; SameSite=Lax`,
+      })
+      .end("<!doctype html><title>Logged in</title><p>You are in.</p>");
+    return true;
+  }
+  if (url.pathname === PRIVATE_PATH) {
+    const cookie = request.headers.cookie ?? "";
+    if (!cookie.split(/;\s*/).includes(`sid=${SESSION_SENTINEL}`)) {
+      response.writeHead(401, { "content-type": "text/html; charset=utf-8" }).end(STATUS_PAGE);
+      return true;
+    }
+    response
+      .writeHead(200, { "content-type": "text/html; charset=utf-8" })
+      .end(
+        '<!doctype html><html lang="en"><head><title>Private</title></head><body><main><h1>Private</h1><a href="/__private/next">Next</a></main></body></html>',
+      );
     return true;
   }
   if (url.pathname === JSON_PATH) {

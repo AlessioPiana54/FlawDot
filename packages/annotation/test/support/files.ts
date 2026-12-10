@@ -19,6 +19,8 @@ export function folderStore(root: string): ArtifactStore {
     pathFor: (runId: RunId, kind, name) => join(root, runId, `${name}.${EXTENSIONS[kind]}`),
     sessionPath: (projectId: ProjectId) => join(root, "session", `${projectId}.json`),
     clearSession: () => Promise.resolve(),
+    saveSession: () => Promise.resolve(),
+    loadSession: () => Promise.resolve(null),
   };
 }
 

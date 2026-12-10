@@ -10,7 +10,7 @@ export interface BrowserProvider {
   close(): Promise<void>;
 }
 
-const LAUNCH_FAILED =
+export const LAUNCH_FAILED =
   "Could not start Chromium. If it is not installed yet, install it with: pnpm browsers";
 
 /** One Chromium, started when it is first needed and shared by every capture. */

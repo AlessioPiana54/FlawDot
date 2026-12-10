@@ -342,6 +342,8 @@ export interface KernelOptions {
   limits?: FlawDotDeps["limits"];
   /** The discovery of the kernel; by default one that finds nothing. */
   discovery?: FlawDotDeps["discovery"];
+  /** The login by hand of the kernel; by default one that nobody can use. */
+  login?: FlawDotDeps["login"];
   /** Another analysis on the same storage, clock and ids as an earlier kernel. */
   over?: { storage: InMemoryStorage; clock: ManualClock; ids: ReturnType<typeof fakeIds> };
 }
@@ -367,6 +369,7 @@ export function makeKernel(options: KernelOptions = {}) {
     ids,
     ai: options.ai ?? noAnswer,
     limits: options.limits ?? { captures: 1 },
+    login: options.login ?? { login: () => Promise.reject(new Error("no login here")) },
     discovery: options.discovery ?? {
       discover: () => Promise.reject(new Error("no discovery here")),
     },

@@ -55,6 +55,8 @@ export function useSqliteHomes(): {
 export interface HeldLock {
   /** Resolves when the other process has committed, closed the file and gone. */
   readonly released: Promise<void>;
+  /** Makes the other process commit now, instead of when its time is up. */
+  release(): void;
 }
 
 /**
@@ -70,7 +72,7 @@ export function holdLock(
 ): Promise<HeldLock> {
   const script = fileURLToPath(new URL("./sqlite.hold-lock.mjs", import.meta.url));
   const child = spawn(process.execPath, [script, file, begin, String(holdMs), sql], {
-    stdio: ["ignore", "pipe", "pipe"],
+    stdio: ["pipe", "pipe", "pipe"],
   });
   let errors = "";
   child.stderr.on("data", (chunk: Buffer) => (errors += chunk.toString()));
@@ -87,7 +89,7 @@ export function holdLock(
   return new Promise<HeldLock>((resolve, reject) => {
     child.stdout.on("data", (chunk: Buffer) => {
       if (chunk.toString().includes("locked")) {
-        resolve({ released });
+        resolve({ released, release: () => child.stdin.write("release") });
       }
     });
     child.on("error", reject);

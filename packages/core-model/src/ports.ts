@@ -6,6 +6,7 @@ import type { Capture, Project, Run, ViewportName } from "./domain.js";
 import type { Finding, FindingState } from "./finding.js";
 import type { FindingId, ProjectId, RunId } from "./ids.js";
 import type { AiAnalysisResponse } from "./schemas.js";
+import type { SessionState } from "./session.js";
 import type { Settings } from "./settings.js";
 
 /**
@@ -135,6 +136,33 @@ export interface ArtifactStore {
   /** Where the saved login session of a project lives. */
   sessionPath(projectId: ProjectId): string;
   clearSession(projectId: ProjectId): Promise<void>;
+  /**
+   * Saves the login of a project, replacing the one that was there. The file is private to the user and is never written
+   * half: a reader sees the old login or the new one. A state that is not valid is refused and nothing is written. Every
+   * error has a fixed message that names no path and no value.
+   */
+  saveSession(projectId: ProjectId, state: SessionState): Promise<void>;
+  /**
+   * The saved login of a project, or `null` when there is none. A file that cannot be read as a login says so with
+   * `INVALID_INPUT` and a fixed message ("log in again"); a login that is saved over it replaces it.
+   */
+  loadSession(projectId: ProjectId): Promise<SessionState | null>;
+}
+
+/**
+ * A browser that the user drives to log in to a site by hand: nothing is typed by FlawDot and no password passes through
+ * it, only what the browser keeps (cookies and local storage) is saved, for the site of `url` alone.
+ */
+export interface LoginSession {
+  /**
+   * Opens a visible browser on `url` and resolves when the user closes the window, saving what the site kept. `saved` is
+   * false when there was nothing to save (the file that was there stays). A cancel rejects with CANCELLED and saves
+   * nothing; the end of the time limit saves what there is.
+   */
+  login(
+    target: { readonly url: string; readonly projectId: ProjectId },
+    signal: AbortSignalLike,
+  ): Promise<{ readonly saved: boolean }>;
 }
 
 /**

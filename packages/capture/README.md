@@ -80,7 +80,19 @@ page to analyze. A path that only adds a language (`/` → `/en/`) is not a redi
 Known limits: a login that appears after stabilization without the address changing is not seen; a full navigation in
 the middle of stabilization gives an `INTERNAL` error; a page reached by a redirect with one visible password field
 (for example a landing page with an inline login) is read as a login; a two-letter path such as `/ai` is read as a
-language. Keeping a login session is a later task.
+language.
+
+## Login by hand
+
+`createLoginSession` opens a window on a site and the user logs in as usual; when the window is closed, what the
+browser kept for that site (cookies and local storage, no password) is saved through the artifact store, private to the
+user. A cancel saves nothing; after 10 minutes what there is is saved. The saved login is used by every later capture of
+the site and by the reader of links of discovery, and only for its own site (`www.` and the bare name count as one). If
+the site still asks for a login the message says that the saved one no longer works; it is not deleted. Limits: the
+storage state of Playwright holds no `sessionStorage` and no IndexedDB, so a site that keeps its token there is not
+supported yet (both are a planned task); the file is protected by permissions and is not encrypted yet (planned); two ports of
+`localhost` share their cookies, because a cookie has no port. The window is read every 3 seconds and when a page moves or closes,
+so only a browser that crashes loses what the site set in the last seconds.
 
 ## Boxes
 

@@ -69,12 +69,15 @@ describe("opening while another process holds the file", () => {
     const home = newHome();
     open(home).close();
     const file = join(home, "flawdot.db");
-    const lock = await holdLock(file, "BEGIN IMMEDIATE", 1200);
+    // The lock is held until the test lets go of it: the attempts to open take as long as the machine makes them take,
+    // and a lock with a time of its own could be gone before the last one.
+    const lock = await holdLock(file, "BEGIN IMMEDIATE", 60_000);
     try {
       expect(() => openDatabase(file, { busyTimeoutMs: 1 })).toThrow(
         expect.objectContaining({ code: "INTERNAL", retryable: true }),
       );
     } finally {
+      lock.release();
       await lock.released;
     }
   }, 10000);

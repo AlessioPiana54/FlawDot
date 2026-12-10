@@ -40,6 +40,7 @@ function fakeCore(close: () => Promise<void> = () => Promise.resolve()) {
         throw new Error("no retry here");
       },
       discover: () => Promise.reject(new Error("no discovery here")),
+      login: () => Promise.reject(new Error("no login here")),
       estimate: () => {
         throw new Error("no estimate here");
       },

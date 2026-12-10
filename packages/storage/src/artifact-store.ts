@@ -3,12 +3,16 @@ import { rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import {
   FlawDotError,
+  SESSION_LIMITS,
   parseOrThrow,
+  parseSessionText,
   projectIdSchema,
   runIdSchema,
+  sessionStateSchema,
   type ArtifactStore,
   type ProjectId,
 } from "@flawdot/core-model";
+import { readPrivateFile, writePrivateFileAtomic } from "./secrets/private-file.js";
 import { platformRestrict, type Restrict } from "./secrets/restrict.js";
 
 type Kind = Parameters<ArtifactStore["pathFor"]>[1];
@@ -21,6 +25,7 @@ const EXTENSION: Readonly<Record<Exclude<Kind, "export">, string>> = {
 };
 
 const NAME_MAX = 150;
+const SESSION_FILE = "storage-state.json";
 // Letters, digits, "_", "-", "@" and dots in the middle: the names that capture makes ("a1b2c3d4e5f6__mobile@1.5x",
 // "...__t3") and an export ("report.pdf"). No separator, no ":" (a stream on Windows), no space, no non-ASCII letter.
 const SAFE_NAME = /^[A-Za-z0-9@_-][A-Za-z0-9._@-]*$/;
@@ -78,7 +83,7 @@ export function createDirectoryArtifactStore(
     return join(base, "sessions", `project-${id}`);
   };
 
-  return {
+  const self: ArtifactStore = {
     pathFor(runId, kind, name) {
       const run = parseOrThrow(runIdSchema, runId, { what: "run id" });
       checkName(kind, name);
@@ -100,10 +105,39 @@ export function createDirectoryArtifactStore(
         }
         restricted.add(folder);
       }
-      return join(folder, "storage-state.json");
+      return join(folder, SESSION_FILE);
     },
     clearSession: async (projectId) => {
-      await rm(join(sessionFolder(projectId), "storage-state.json"), { force: true });
+      await rm(join(sessionFolder(projectId), SESSION_FILE), { force: true });
+    },
+    saveSession: async (projectId, state) => {
+      // The messages are fixed: the one of a schema repeats the names of what it read, and this is a login.
+      const checked = sessionStateSchema.safeParse(state);
+      if (!checked.success) {
+        throw new FlawDotError("INVALID_INPUT", "The login to save is not valid.");
+      }
+      const text = JSON.stringify(checked.data);
+      if (text.length > SESSION_LIMITS.totalChars) {
+        throw new FlawDotError("INVALID_INPUT", "The login to save is too big.");
+      }
+      const path = self.sessionPath(projectId);
+      try {
+        // On POSIX the file is 0600 whatever the options: a login is as private as the key.
+        writePrivateFileAtomic(path, text, restrict ?? platformRestrict);
+      } catch {
+        throw new FlawDotError("INTERNAL", "The login could not be saved.");
+      }
+    },
+    loadSession: async (projectId) => {
+      const path = self.sessionPath(projectId);
+      let text: string | null;
+      try {
+        text = readPrivateFile(path);
+      } catch {
+        throw new FlawDotError("INTERNAL", "The saved login could not be read.");
+      }
+      return text === null ? null : parseSessionText(text);
     },
   };
+  return self;
 }

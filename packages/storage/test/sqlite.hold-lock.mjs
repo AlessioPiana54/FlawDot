@@ -8,7 +8,17 @@ if (sql) {
   db.exec(sql);
 }
 process.stdout.write("locked\n");
-setTimeout(() => {
+// It lets go when the time is up, or when the test says so on stdin (a test that must hold the lock for as long as it
+// needs, whatever the speed of the machine, gives a long time and releases it itself).
+let done = false;
+const finish = () => {
+  if (done) {
+    return;
+  }
+  done = true;
   db.exec("COMMIT");
   db.close();
-}, Number(holdMs));
+  process.exit(0);
+};
+setTimeout(finish, Number(holdMs));
+process.stdin.once("data", finish);

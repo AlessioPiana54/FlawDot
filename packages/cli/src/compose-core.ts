@@ -4,9 +4,13 @@ import { createAxeAnalyzer, defaultCatalog, WCAG_CRITERIA } from "@flawdot/analy
 import { createSharpAnnotator } from "@flawdot/annotation";
 import {
   createChromiumProvider,
+  createLoginSession,
   createRenderedLinks,
   createUrlCapture,
+  launchVisibleChromium,
+  loginForSite,
   type BrowserProvider,
+  type LoginSessionDeps,
 } from "@flawdot/capture";
 import type { AiFulfiller, AiMode, Clock, SettingsRepository } from "@flawdot/core-model";
 import { createFetchHttpClient, createUrlDiscovery } from "@flawdot/discovery";
@@ -24,6 +28,8 @@ export interface CoreOptions {
   /** For a test: the browser to use instead of Chromium. Whoever gives it still gets it closed by `close()`. */
   readonly browser?: BrowserProvider;
   readonly clock?: Clock;
+  /** For a test: how the browser of the login starts, instead of a Chromium with a window. */
+  readonly loginLaunch?: LoginSessionDeps["launch"];
 }
 
 /**
@@ -52,7 +58,17 @@ export function composeCore(options: CoreOptions): CoreGraph {
   // The discovery reads the pages that a script builds in the same browser as the captures: one Chromium, which `close()` closes.
   const discovery = createUrlDiscovery({
     http: createFetchHttpClient(),
-    rendered: createRenderedLinks({ browser }),
+    rendered: createRenderedLinks({
+      browser,
+      // The pages of a site that needs a login are read as the user who logged in sees them.
+      loginFor: async (origin) =>
+        loginForSite(artifacts, (await storage.projects.getOrCreate(origin)).id, origin),
+    }),
+  });
+  // The window of the login is a browser of its own: the shared one has no window, and closes when FlawDot does.
+  const login = createLoginSession({
+    launch: options.loginLaunch ?? launchVisibleChromium,
+    artifacts,
   });
   const analyzer = createAxeAnalyzer({ catalog: defaultCatalog, wcag: WCAG_CRITERIA });
   const annotator = createSharpAnnotator({ artifacts });
@@ -64,6 +80,7 @@ export function composeCore(options: CoreOptions): CoreGraph {
         entry,
         inputs: [input],
         discovery,
+        login,
         analyzers: [analyzer, ...aiAnalyzers],
         repos: storage,
         annotator,

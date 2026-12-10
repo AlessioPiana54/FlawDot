@@ -1,5 +1,10 @@
 import type { Browser, BrowserContext } from "playwright-core";
-import { FlawDotError, type AbortSignalLike, type Viewport } from "@flawdot/core-model";
+import {
+  FlawDotError,
+  type AbortSignalLike,
+  type SessionState,
+  type Viewport,
+} from "@flawdot/core-model";
 import { contextOptionsFor } from "./viewports.js";
 
 /**
@@ -12,9 +17,12 @@ export async function withContext<T>(
   viewport: Viewport,
   signal: AbortSignalLike,
   work: (context: BrowserContext) => Promise<T>,
+  /** A saved login of the site: the context starts with its cookies and local storage, as if the user was logged in. */
+  login?: SessionState,
 ): Promise<T> {
   const context = await browser.newContext({
     ...contextOptionsFor(viewport),
+    ...(login === undefined ? {} : { storageState: login }),
     colorScheme: "light",
     reducedMotion: "reduce",
     serviceWorkers: "block",

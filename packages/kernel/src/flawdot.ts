@@ -15,6 +15,7 @@ import {
   type InputPlugin,
   type ProgressEvent,
   type Project,
+  type LoginSession,
   type ProjectId,
   type ReportData,
   type RunId,
@@ -36,6 +37,7 @@ import { createEventChannel, type EventChannel } from "./event-channel.js";
 import { setFindingState, type SetFindingStateResult } from "./finding-state.js";
 import { loadHistory } from "./history.js";
 import { loadReport } from "./load-report.js";
+import { login } from "./login.js";
 import { executeRetry } from "./retry.js";
 import { createLimiter } from "./limiter.js";
 import { executeRun, type RunRepositories } from "./run.js";
@@ -79,6 +81,15 @@ export interface FlawDot {
     signal?: AbortSignalLike,
   ): Promise<DiscoveryResult>;
   /**
+   * Lets the user log in to the site of `url` by hand, in a visible browser, and saves the login for the next analyses of
+   * that site. It resolves when the window is closed: `saved` is false when there was nothing to save. A cancel rejects with
+   * CANCELLED and saves nothing. The address must be http or https, with no user name or password.
+   */
+  login(
+    url: string,
+    signal?: AbortSignalLike,
+  ): Promise<{ readonly saved: boolean; readonly projectId: ProjectId }>;
+  /**
    * What a plan comes to before it starts: captures, minutes, cost and up to how many AI tasks. It is pure, so it is not a
    * promise, and it is made again for every change of the plan. A plan that is not valid throws INVALID_INPUT.
    */
@@ -114,6 +125,8 @@ export interface FlawDotDeps {
   readonly inputs: readonly Pick<InputPlugin, "id" | "capture">[];
   /** Finds the pages of a site. It comes from the composition root: the kernel may not import the discovery. */
   readonly discovery: Pick<InputPlugin, "discover">;
+  /** The browser in which the user logs in by hand. It comes from the composition root too. */
+  readonly login: LoginSession;
   readonly analyzers: readonly AnalyzerPlugin[];
   readonly repos: RunRepositories;
   readonly annotator: Annotator;
@@ -188,6 +201,8 @@ export function createFlawDot(deps: FlawDotDeps): FlawDot {
 
   /** The runs and the retries that are going: a run that is going cannot be made again, nor made again twice. */
   const active = new Set<RunId>();
+  /** The projects that have a login window open. */
+  const openLogins = new Set<ProjectId>();
 
   /** The handle of a piece of work that has a controller, an event channel and a summary at the end. */
   function startHandle(
@@ -271,6 +286,12 @@ export function createFlawDot(deps: FlawDotDeps): FlawDot {
         }),
       );
     },
+    login: (address, signal) =>
+      login(
+        { login: deps.login, repos: deps.repos, open: openLogins },
+        address,
+        signal ?? new AbortController().signal,
+      ),
     discover: async (input, opts, signal) => {
       try {
         return await deps.discovery.discover(input, opts, signal ?? new AbortController().signal);
