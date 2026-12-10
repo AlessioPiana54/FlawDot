@@ -1,10 +1,12 @@
 # @flawdot/discovery
 
-Finds the pages of a site from an address, with no browser: only HTTP requests and a reading of the text of the pages, groups
+Finds the pages of a site from an address with HTTP requests and a reading of the text of the pages (and, for a site that
+builds its links with JavaScript, with a browser that comes in through a port), groups
 them by template, picks the one page that stands for each, and gives the options of the screen "New analysis" with the
 estimate of captures, time and cost.
 
-It imports only `@flawdot/core-model`, and nothing here is for the browser: a page is read as text.
+It imports only `@flawdot/core-model`. It has no browser of its own: a page is read as text, and the pages that need a browser
+are read through the `RenderedLinks` port, which `@flawdot/capture` implements and the composition root gives it.
 
 ## What it offers
 
@@ -79,6 +81,26 @@ const found = await findPages(
    `minutes` and `costUsd`, from `estimateRun` of core-model: 0.22 minutes and $0.0333 for a capture of the accurate level (a
    twentieth of that for the economy level), and no cost (`null`) without an API key or with Claude Code.
 
+## A site that builds its links with JavaScript
+
+A single-page app sends the same shell for every address and builds its links with a script, so the text of the entry has none.
+With `createUrlDiscovery({ http, rendered })` (a `RenderedLinks` from `createRenderedLinks` of `@flawdot/capture`):
+
+1. **When.** The browser is used only for `coverage: "site"` when the entry answered well, its text has no link to another
+   page of the site (the ones to itself do not count), and the sitemaps gave fewer than `limit` pages. Without the port, or in
+   any other case, a search is what it was: the sitemaps, or the page that was given, with the note `single_page`.
+2. **What it reads.** The entry, then the first 20 pages of the first level (in the order of the document, so the same ones
+   every time), one at a time and without the ones a robots.txt disallows when it is respected. The pages that those link to
+   are listed and not read. The links that the browser gives go through the same rule as any link (the origin, `normalizeUrl`,
+   no file, the cap of 200 pages): a `//evil` address, a `javascript:` one or one with a password is dropped.
+3. **How much.** One discovery reads at most 40 pages in the browser and spends at most 90 seconds of it (`RenderSession`), the
+   search and the check of the templates together; a page that takes more than 10 seconds is left out. What is not read is
+   listed, not counted as unreadable. The note `rendered_links` says how many pages were read.
+4. **The templates of such a site.** The text of its pages is a shell, so a skeleton from it is no fact about the page: only the
+   skeleton of the page as the browser drew it counts. The pages that stand for a group are read in the browser (one at a time,
+   with what is left of the 40), and a group whose pages cannot be read that way stays by address with `templates_unverified`: two
+   shells are never taken for one template. The same reads give the language of the pages.
+
 ## What it never does
 
 - It never goes outside the origin of the address. A link, a sitemap location or a redirect to another origin (another
@@ -100,15 +122,19 @@ those pages out and does not download them. The entry is never left out.
 
 `found.notes` tell what the user should know: `no_sitemap`, `single_page` (a single-page app: only the page that was
 given), `sitemap_capped`, `sitemap_other_origin`, `crawl_capped`, `pages_unreadable`, `entry_error_status`,
-`body_truncated`, `robots_disallow`, `robots_applied`, and from `createUrlDiscovery` `templates_capped` (more templates than the
+`body_truncated`, `robots_disallow`, `robots_applied`, `rendered_links` (links read from the page as a browser draws it), and from `createUrlDiscovery` `templates_capped` (more templates than the
 limit) and `templates_unverified` (some templates could not be checked by their structure). The type is `DiscoveryNote` in core-model.
 
 ## Known limits
 
-These are limits of what is built, and they are lifted before the first version is out (the pages that are built with JavaScript are planned work).
+These are limits of what is built, and they are lifted before the first version is out.
 
-- Pages that are only reached with JavaScript are not found: a single-page app is its sitemap, or the page that was given.
-  A later version can look at the page in the browser.
+- A site that builds its links with JavaScript is found only two levels deep (the links of the pages of the first level are
+  listed, not followed), and only when the entry has no link in its text: a static footer link to `/privacy` hides a
+  navigation that a script builds. Links that appear only after a click, in a closed shadow root, in an `<svg>` or in a hash
+  router (`#/page`, which `normalizeUrl` takes for one page) are not found, and nor is a login that shows up later.
+- With a big sitemap (`limit` pages or more) the browser is not used to find pages, only to see the structure of the groups
+  (and `countInLinks` counts from the text, which for such a site is a shell).
 - `countInLinks` is off by default (it costs up to 20 requests): without it, a sitemap of `limit` pages or more leaves only
   the entry page to count for `inLinks`, and the page chosen to stand for a template is a weaker guess.
 - The languages come from what the pages say. A code with more than one subtag (`zh-Hant-TW`) is a language for `/zh-hant-tw` and
@@ -120,8 +146,10 @@ These are limits of what is built, and they are lifted before the first version 
   stay by address with a note. The 0.8 threshold and the price of the economy level are not tuned on real sites.
 - A page larger than the 5 MB that is read has no skeleton (it would be the skeleton of a part of it): a group of such pages
   stays by address, with the note `templates_unverified`.
-- A page that is built with JavaScript has no structure in its text (the shell of a single-page app): two of them are
-  taken for the same template. The pages that are only reached with JavaScript are planned work (they are read in the browser).
+- Without a browser, a page that is built with JavaScript has no structure in its text (the shell of a single-page app): two of
+  them are taken for the same template. With one, a group that the 40 reads did not reach stays by address.
+- The time of a search of such a site depends on the browser: about 0.8 s a page here, so about 20 s for the entry and the
+  first level. The caps bound it (40 reads, 90 s), and what they leave out depends on how fast the machine is.
 
 ## Choices (not limits)
 

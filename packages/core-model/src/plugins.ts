@@ -91,7 +91,9 @@ export interface DiscoveryNote {
     /** Some templates were not checked by their structure (the search reads a limited number of pages for it). */
     | "templates_unverified"
     /** There are more templates than the limit of pages: the recommended option has the most linked ones only. */
-    | "templates_capped";
+    | "templates_capped"
+    /** The links of the site are built with JavaScript: this many pages were read in a browser to find them. */
+    | "rendered_links";
   message: string;
   count?: number;
 }

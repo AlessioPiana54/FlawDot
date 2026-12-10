@@ -3,6 +3,7 @@ import type { HttpClient } from "./http.js";
 import { declaredLanguages } from "./languages.js";
 import { normalizeUrl } from "./normalize.js";
 import { CONCURRENCY, mapLimit } from "./pool.js";
+import { RENDER_FIRST_LEVEL, type RenderSession } from "./rendered.js";
 import { digestOf, type PageDigest } from "./skeleton.js";
 import { CAPS, fetchHtmlPage, pageLinks } from "./sources.js";
 
@@ -22,6 +23,14 @@ export interface CrawlInput {
   readonly languages?: Set<string>;
   /** Where the skeleton and the language of each downloaded page are put, by the address it ended at, when it is given. */
   readonly digests?: Map<string, PageDigest>;
+  /**
+   * Reads the pages of the first level in a browser instead of downloading their text (a site that builds its links with
+   * JavaScript has none in its text): the first {@link RENDER_FIRST_LEVEL} that are not skipped, one at a time, in the order of
+   * the document. The others are listed and not read.
+   */
+  readonly render?: RenderSession;
+  /** Where the address of each page whose skeleton came from the browser is put, when it is given. */
+  readonly renderedPages?: Set<string>;
   readonly signal: AbortSignalLike;
 }
 
@@ -38,11 +47,13 @@ export interface CrawlResult {
   readonly dropped: number;
   /** How many of the downloaded pages were larger than the size that is read. */
   readonly truncated: number;
+  /** How many pages were read in the browser (the ones that gave an answer). */
+  readonly rendered: number;
 }
 
 /**
- * Follows the links two levels deep: the pages that the entry leads to (the first level) are downloaded, in parallel
- * and at most {@link CAPS.crawlPages} pages are known in all; the pages that the first level leads to are listed and not
+ * Follows the links two levels deep: the pages that the entry leads to (the first level) are downloaded, in parallel (or
+ * read in a browser, one at a time and the first {@link RENDER_FIRST_LEVEL}, when `render` is given) and at most {@link CAPS.crawlPages} pages are known in all; the pages that the first level leads to are listed and not
  * downloaded. What the downloads say is taken in the order of the list and not of their arrival, so the result does not
  * depend on which answer came first. A page that redirects on the origin is where it ended, with the links to it.
  */
@@ -54,6 +65,7 @@ export async function crawl(input: CrawlInput): Promise<CrawlResult> {
   const moved = new Map<string, string>();
   const dropped = new Set<string>();
   let truncated = 0;
+  let rendered = 0;
 
   const link = (from: string, to: string): void => {
     if (from === to) return;
@@ -76,32 +88,87 @@ export async function crawl(input: CrawlInput): Promise<CrawlResult> {
     return added;
   };
 
+  /** What a page that was read says, whether it was downloaded as text or drawn by a browser. */
+  interface Read {
+    readonly finalUrl: string;
+    /** Normalized, on the origin. */
+    readonly links: string[];
+    /** The text that the language and the skeleton come from; undefined when there is none. */
+    readonly text: string | undefined;
+    readonly truncated: boolean;
+  }
+  const overHttp = async (url: string): Promise<Read | null> => {
+    const page = await fetchHtmlPage(http, url, origin, signal);
+    return page === null
+      ? null
+      : {
+          finalUrl: page.finalUrl,
+          links: pageLinks(page.response.body, page.finalUrl, origin),
+          text: page.response.body,
+          truncated: page.response.truncated,
+        };
+  };
+
+  const inBrowser = async (render: RenderSession, url: string): Promise<Read | null> => {
+    const read = await render.read(url, origin, signal);
+    return read === null
+      ? null
+      : { finalUrl: read.finalUrl, links: read.links, text: read.html, truncated: false };
+  };
+
   const firstLevel = discover(entry, input.entryLinks);
   if (input.follow) {
-    const downloaded = await mapLimit(
-      firstLevel.filter((url) => !input.skip(url)),
-      CONCURRENCY,
-      async (url) => ({ url, page: await fetchHtmlPage(http, url, origin, signal) }),
-      signal,
-    );
+    const targets = firstLevel.filter((url) => !input.skip(url));
+    const { render } = input;
+    const downloaded: { url: string; page: Read | null }[] = [];
+    if (render === undefined) {
+      downloaded.push(
+        ...(await mapLimit(
+          targets,
+          CONCURRENCY,
+          async (url) => ({ url, page: await overHttp(url) }),
+          signal,
+        )),
+      );
+    } else {
+      // The browser is read one page at a time: it is one Chromium, and the site is asked politely.
+      for (const url of targets.slice(0, RENDER_FIRST_LEVEL)) {
+        if (!render.canRead()) break;
+        downloaded.push({ url, page: await inBrowser(render, url) });
+      }
+    }
     for (const { url, page } of downloaded) {
       if (page === null) {
         unreadable.add(url);
         continue;
       }
-      if (page.response.truncated) truncated += 1;
-      if (input.languages !== undefined) declaredLanguages(page.response.body, input.languages);
+      if (page.truncated) truncated += 1;
+      if (render !== undefined) rendered += 1;
+      const { text } = page;
+      if (text !== undefined && input.languages !== undefined)
+        declaredLanguages(text, input.languages);
       const here = normalizeUrl(page.finalUrl, page.finalUrl, origin) ?? url;
-      if (!page.response.truncated) input.digests?.set(here, digestOf(page.response.body));
+      if (text !== undefined && !page.truncated) {
+        input.digests?.set(here, digestOf(text));
+        if (render !== undefined) input.renderedPages?.add(here);
+      }
       if (here !== url) {
         moved.set(url, here);
         crawled.delete(url);
         crawled.add(here);
         for (const from of inLinks.get(url) ?? []) link(from, here);
       }
-      discover(here, pageLinks(page.response.body, page.finalUrl, origin));
+      discover(here, page.links);
     }
   }
 
-  return { urls: [...crawled], inLinks, unreadable, moved, dropped: dropped.size, truncated };
+  return {
+    urls: [...crawled],
+    inLinks,
+    unreadable,
+    moved,
+    dropped: dropped.size,
+    truncated,
+    rendered,
+  };
 }

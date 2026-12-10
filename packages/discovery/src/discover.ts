@@ -7,6 +7,7 @@ import {
   type DiscoveryResult,
   type InputPlugin,
   type PageTarget,
+  type RenderedLinks,
 } from "@flawdot/core-model";
 import {
   findPages,
@@ -16,6 +17,7 @@ import {
 } from "./find-pages.js";
 import type { HttpClient } from "./http.js";
 import { inspectTemplates, type TemplateGroup } from "./inspect.js";
+import { createRenderSession } from "./rendered.js";
 
 type Option = DiscoveryResult["options"][number];
 
@@ -61,11 +63,15 @@ function searchOptions(opts: DiscoverOptions): FindPagesOptions {
  */
 export function createUrlDiscovery(deps: {
   readonly http: HttpClient;
+  /** A browser, for a site that builds its links with JavaScript. Without it, such a site is the page that was given and its sitemaps. */
+  readonly rendered?: RenderedLinks;
 }): Pick<InputPlugin, "discover"> {
   return {
     async discover(input, opts, signal): Promise<DiscoveryResult> {
       const trace: SearchTrace = { digests: new Map(), languages: new Set() };
-      const found = await findPages(input, searchOptions(opts), deps.http, signal, trace);
+      // The reads of the browser have a limit for the whole discovery: the search and the templates share it.
+      const render = deps.rendered === undefined ? undefined : createRenderSession(deps.rendered);
+      const found = await findPages(input, searchOptions(opts), deps.http, signal, trace, render);
       const viewports = opts.viewports.length;
       const notes: DiscoveryNote[] = [...found.notes];
 
@@ -97,6 +103,7 @@ export function createUrlDiscovery(deps: {
         entry: found.entry,
         pages: found.pages,
         trace,
+        ...(render === undefined ? {} : { render }),
         signal,
       });
       const groups = ordered(inspected.groups, found.entry);

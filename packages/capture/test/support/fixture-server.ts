@@ -23,6 +23,22 @@ export const statusPath = (code: number): string => `/__status/${String(code)}`;
 export const redirectPath = (to: string, query = ""): string =>
   `/__redirect?to=${encodeURIComponent(to)}${query === "" ? "" : `&${query}`}`;
 
+/**
+ * An answer that sends the browser to ANOTHER origin: `/__redirect-out?to=http%3A%2F%2F127.0.0.1%3A4000%2Fx`. The
+ * other one, `/__redirect`, only goes to a path of this server; this is how a test makes a navigation leave it.
+ */
+export const redirectOutPath = (to: string): string =>
+  `/__redirect-out?to=${encodeURIComponent(to)}`;
+
+/** An answer that redirects to itself for ever: how a test makes a page that never settles. */
+export const LOOP_PATH = "/__loop";
+
+/**
+ * An answer that sends the first request to a page of this server and every later one to `to`, an address that may be
+ * on another origin: `/__flip?to=...`. It is what a server that answers differently the second time looks like.
+ */
+export const flipPath = (to: string): string => `/__flip?to=${encodeURIComponent(to)}`;
+
 /** Answers that are not pages: a PDF shown inline, a download, and JSON. */
 export const PDF_PATH = "/__pdf";
 export const DOWNLOAD_PATH = "/__download";
@@ -31,7 +47,11 @@ export const JSON_PATH = "/__json";
 const STATUS_PAGE = '<!doctype html><title>Status</title><button id="ok">ok</button>';
 
 /** Answers the special paths above. Returns false for any other path, which is a file. */
-function serveSpecial(request: IncomingMessage, response: ServerResponse): boolean {
+function serveSpecial(
+  request: IncomingMessage,
+  response: ServerResponse,
+  hits: Map<string, number>,
+): boolean {
   const url = new URL(request.url ?? "/", "http://127.0.0.1");
   const status = /^\/__status\/(\d{3})$/.exec(url.pathname);
   if (status?.[1] !== undefined) {
@@ -45,6 +65,25 @@ function serveSpecial(request: IncomingMessage, response: ServerResponse): boole
     // Only a path of this server: never an address that could send the browser somewhere else.
     if (!to.startsWith("/") || to.startsWith("//")) response.writeHead(400).end();
     else response.writeHead(302, { location: to }).end();
+    return true;
+  }
+  if (url.pathname === LOOP_PATH) {
+    response.writeHead(302, { location: LOOP_PATH }).end();
+    return true;
+  }
+  if (url.pathname === "/__flip") {
+    const key = request.url ?? "";
+    const seen = hits.get(key) ?? 0;
+    hits.set(key, seen + 1);
+    response
+      .writeHead(302, {
+        location: seen === 0 ? "/spa-js/products" : (url.searchParams.get("to") ?? "/"),
+      })
+      .end();
+    return true;
+  }
+  if (url.pathname === "/__redirect-out") {
+    response.writeHead(302, { location: url.searchParams.get("to") ?? "/" }).end();
     return true;
   }
   if (url.pathname === PDF_PATH) {
@@ -79,7 +118,9 @@ function contentTypeOf(path: string): string {
 
 async function serveFile(request: IncomingMessage, response: ServerResponse): Promise<void> {
   const path = new URL(request.url ?? "/", "http://127.0.0.1").pathname;
-  const target = resolve(join(ROOT, decodeURIComponent(path)));
+  // A single-page app answers every route with its one page: the paths under /spa-js/ that are not a file are it.
+  const route = /^\/spa-js(\/|$)/.test(path) && extname(path) === "";
+  const target = resolve(join(ROOT, route ? "spa-js/index.html" : decodeURIComponent(path)));
   // Whatever the URL says, only files inside the fixtures folder are served.
   if (!target.startsWith(ROOT + sep)) {
     response.writeHead(404).end();
@@ -96,10 +137,11 @@ async function serveFile(request: IncomingMessage, response: ServerResponse): Pr
 /** Serves the fixture pages on 127.0.0.1 and a free port. */
 export async function startFixtureServer(): Promise<FixtureServer> {
   const requests: FixtureServer["requests"] = [];
+  const hits = new Map<string, number>();
   const server: Server = createServer((request, response) => {
     requests.push({ method: request.method ?? "GET", url: request.url ?? "/" });
     if (request.url === HANG_PATH) return; // keep the connection open and say nothing
-    if (serveSpecial(request, response)) return;
+    if (serveSpecial(request, response, hits)) return;
     void serveFile(request, response);
   });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));

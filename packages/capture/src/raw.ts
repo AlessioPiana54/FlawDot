@@ -24,7 +24,7 @@ export interface RawPage {
 
 const KINDS: ReadonlySet<string> = new Set(Object.keys(KIND_PRIORITY));
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 const isNumber = (value: unknown): value is number =>

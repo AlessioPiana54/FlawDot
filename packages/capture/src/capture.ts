@@ -1,12 +1,11 @@
 import { createHash } from "node:crypto";
-import type { Browser, BrowserContext, Page } from "playwright-core";
+import type { Page } from "playwright-core";
 import {
   FlawDotError,
   SELECTOR_MAX,
   boxSchema,
   captureSchema,
   parseOrThrow,
-  type AbortSignalLike,
   type ArtifactStore,
   type Clock,
   type InputPlugin,
@@ -17,6 +16,7 @@ import type { BrowserProvider } from "./browser-provider.js";
 import { measureBox } from "./in-page/measure.js";
 import { boxOfPath } from "./measure-path.js";
 import { collectCandidates } from "./in-page/collect.js";
+import { withContext } from "./context.js";
 import { createGuard } from "./guard.js";
 import { readAriaSnapshot } from "./aria.js";
 import { shootMarked } from "./marked.js";
@@ -27,7 +27,6 @@ import { RAW_MAX, parsePageMetrics, parseRawPage } from "./raw.js";
 import { dropOutsideCut, numberElements, usableElements } from "./set-of-marks.js";
 import { QUIET_NETWORK_MS, stabilize } from "./stabilize.js";
 import { buildTruncation, maxCutHeight, maxCutWidth } from "./tiles.js";
-import { contextOptionsFor } from "./viewports.js";
 
 export interface UrlCaptureDeps {
   browser: BrowserProvider;
@@ -45,42 +44,6 @@ function fileNameFor(url: string, viewport: Viewport): string {
   // Two captures of one page at different pixel ratios must not write the same file.
   const ratio = viewport.deviceScaleFactor === 1 ? "" : `@${String(viewport.deviceScaleFactor)}x`;
   return `${hash}__${viewport.name}${ratio}`;
-}
-
-/**
- * Opens a browser context for one capture and closes it when the work ends, however it ends. Playwright closes a
- * context once: a second `close()` returns at once, before the first has finished. So the first close is kept, and
- * everyone who needs the context gone waits for that one.
- */
-async function withContext<T>(
-  browser: Browser,
-  viewport: Viewport,
-  signal: AbortSignalLike,
-  work: (context: BrowserContext) => Promise<T>,
-): Promise<T> {
-  const context = await browser.newContext({
-    ...contextOptionsFor(viewport),
-    colorScheme: "light",
-    reducedMotion: "reduce",
-    serviceWorkers: "block",
-    acceptDownloads: false,
-  });
-  let closing: Promise<void> | undefined;
-  const close = (): Promise<void> => (closing ??= context.close());
-  // Closing the context makes every call that is waiting on the page fail; the error is then CANCELLED. A close
-  // that fails has nothing to report: the capture's own result or error matters more.
-  const closeOnAbort = (): void => {
-    close().catch(() => undefined);
-  };
-  signal.addEventListener("abort", closeOnAbort, { once: true });
-  try {
-    // A signal that fired while the browser was starting reached no listener, so look again now that one is set.
-    if (signal.aborted) throw new FlawDotError("CANCELLED", "The capture was cancelled.");
-    return await work(context);
-  } finally {
-    signal.removeEventListener("abort", closeOnAbort);
-    await close().catch(() => undefined);
-  }
 }
 
 /**

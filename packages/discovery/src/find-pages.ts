@@ -10,6 +10,7 @@ import { declaredLanguages } from "./languages.js";
 import { cancelled, getSameOrigin, type HttpClient } from "./http.js";
 import { normalizeUrl } from "./normalize.js";
 import { templatePatterns } from "./pattern.js";
+import type { RenderSession } from "./rendered.js";
 import { sampleInLinks } from "./sample.js";
 import { digestOf, type PageDigest } from "./skeleton.js";
 import { CAPS, isHtml, pageLinks, pathAndQuery, readRobots, readSitemaps } from "./sources.js";
@@ -39,10 +40,16 @@ export interface FindPagesOptions {
  * page has in the result, so that the check of the templates does not ask for them again. Only the small digest of a
  * page is kept and never its text. The languages are the ones that the search reads, the sitemaps' too, and they are the
  * set that the step that groups the pages goes on adding to. Nothing is added by a search of one page.
+ *
+ * When a browser is given and the site builds its links with JavaScript (the text of the entry has no link to another
+ * page), `scripted` is set: the text of the pages of that site is a shell, and a skeleton that came from it is not a
+ * fact about the page. `rendered` holds the addresses whose skeleton came from the browser, the only ones to trust.
  */
 export interface SearchTrace {
   readonly digests: Map<string, PageDigest>;
   readonly languages: Set<string>;
+  scripted?: boolean;
+  rendered?: Set<string>;
 }
 
 export interface FoundPage {
@@ -109,6 +116,7 @@ export async function findPages(
   http: HttpClient,
   signal: AbortSignalLike,
   trace?: SearchTrace,
+  render?: RenderSession,
 ): Promise<FoundPages> {
   if (!Number.isInteger(options.limit) || options.limit < 1) {
     throw new FlawDotError(
@@ -184,9 +192,34 @@ export async function findPages(
   );
   const inSitemap = new Set(sitemaps.pages);
 
-  const entryLinks =
-    response.status < 400 ? pageLinks(response.body, followed.finalUrl, origin) : [];
+  let entryLinks = response.status < 400 ? pageLinks(response.body, followed.finalUrl, origin) : [];
   const follow = inSitemap.size < options.limit;
+  // A site that builds its links with JavaScript has no link in its text but the ones to itself.
+  let scripted =
+    render !== undefined && response.status < 400 && !entryLinks.some((u) => u !== entry);
+  let renderedReads = 0;
+  if (render !== undefined && scripted && follow) {
+    const drawn = await render.read(followed.finalUrl, origin, signal);
+    if (drawn === null) {
+      scripted = false; // the browser cannot read it: the search goes on as it would without one
+    } else {
+      renderedReads += 1;
+      entryLinks = drawn.links;
+      if (drawn.html !== undefined) {
+        declaredLanguages(drawn.html, languages);
+        trace?.digests.set(entry, digestOf(drawn.html));
+      } else {
+        trace?.digests.delete(entry);
+      }
+      if (trace !== undefined) {
+        trace.rendered ??= new Set();
+        if (drawn.html !== undefined) trace.rendered.add(entry);
+      }
+    }
+  }
+  if (scripted && trace !== undefined) trace.scripted = true;
+  // The pages of the first level are read in the browser only when the search follows links and the site needs one.
+  const browser = scripted && follow ? render : undefined;
   const skip = (url: string): boolean =>
     options.respectRobots === true && robots !== null && robots.isDisallowed(pathAndQuery(url));
   const searched = await crawl({
@@ -199,8 +232,13 @@ export async function findPages(
     skip,
     languages,
     ...(trace === undefined ? {} : { digests: trace.digests }),
+    ...(browser === undefined ? {} : { render: browser }),
+    ...(browser === undefined || trace?.rendered === undefined
+      ? {}
+      : { renderedPages: trace.rendered }),
     signal,
   });
+  renderedReads += searched.rendered;
 
   const urls = new Set<string>([entry, ...sitemaps.pages, ...searched.urls]);
   for (const url of searched.unreadable) urls.delete(url);
@@ -288,6 +326,15 @@ export async function findPages(
   if (sitemaps.pages.length === 0) {
     notes.push(
       note("no_sitemap", "No sitemap was found: the pages come from the links of the pages."),
+    );
+  }
+  if (renderedReads > 0) {
+    notes.push(
+      note(
+        "rendered_links",
+        `The links of this site are built by JavaScript: ${String(renderedReads)} pages were read in a browser to find them.`,
+        renderedReads,
+      ),
     );
   }
   if (urls.size === 1) {

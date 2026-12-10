@@ -3,6 +3,7 @@ import type { FoundPage, SearchTrace } from "./find-pages.js";
 import { cancelled, type HttpClient } from "./http.js";
 import { templatePatterns } from "./pattern.js";
 import { CONCURRENCY, mapLimit } from "./pool.js";
+import type { RenderSession } from "./rendered.js";
 import { digestOf, skeletonKey } from "./skeleton.js";
 import { fetchHtmlPage } from "./sources.js";
 import { clusterBySkeleton, groupByPattern, learnLanguages, pickSamples } from "./templates.js";
@@ -39,6 +40,14 @@ export interface InspectInput {
   readonly pages: readonly FoundPage[];
   /** What the search downloaded already (not asked again), and the languages: both grow with what is read here. */
   readonly trace: SearchTrace;
+  /**
+   * The reads of the browser that the search used, when there is one. They are used here only for a site that builds its
+   * pages with JavaScript (`trace.scripted`): the text of its pages is a shell, so the pages that stand for a group are
+   * read in the browser, one at a time and with what is left of the limit of reads, and only a skeleton that the browser
+   * drew counts. A group whose pages cannot be read that way is left unchecked, and never taken for one template
+   * because its shells are alike.
+   */
+  readonly render?: RenderSession;
   readonly signal: AbortSignalLike;
 }
 
@@ -56,7 +65,13 @@ export async function inspectTemplates(input: InspectInput): Promise<Inspected> 
   if (signal.aborted) throw cancelled();
   const urls = pages.map((page) => page.url);
   const tried = new Set<string>();
-  let budget = SKELETON_FETCH_CAP;
+  const browser = input.render !== undefined && trace.scripted === true ? input.render : undefined;
+  if (browser !== undefined) trace.rendered ??= new Set();
+  /** Whether what is known of a page is a fact about it: in a site that is built with JavaScript, only what was drawn. */
+  const have = (url: string): boolean =>
+    trace.digests.has(url) && (browser === undefined || trace.rendered?.has(url) === true);
+  let budget =
+    browser === undefined ? SKELETON_FETCH_CAP : Math.min(SKELETON_FETCH_CAP, browser.remaining());
   let groups = new Map<string, FoundPage[]>();
 
   for (let round = 1; ; round += 1) {
@@ -66,23 +81,33 @@ export async function inspectTemplates(input: InspectInput): Promise<Inspected> 
     const plan: string[] = [];
     for (const members of largestFirst) {
       if (members.length < 2) continue;
-      const missing = pickSamples(members).filter(
-        (url) => !trace.digests.has(url) && !tried.has(url),
-      );
+      const missing = pickSamples(members).filter((url) => !have(url) && !tried.has(url));
       if (missing.length > budget) continue;
       plan.push(...missing);
       budget -= missing.length;
     }
-    const read = await mapLimit(
-      plan,
-      CONCURRENCY,
-      async (url) => ({ url, page: await fetchHtmlPage(http, url, origin, signal) }),
-      signal,
-    );
-    for (const { url, page } of read) {
-      tried.add(url);
-      if (page !== null && !page.response.truncated) {
-        trace.digests.set(url, digestOf(page.response.body));
+    if (browser === undefined) {
+      const read = await mapLimit(
+        plan,
+        CONCURRENCY,
+        async (url) => ({ url, page: await fetchHtmlPage(http, url, origin, signal) }),
+        signal,
+      );
+      for (const { url, page } of read) {
+        tried.add(url);
+        if (page !== null && !page.response.truncated) {
+          trace.digests.set(url, digestOf(page.response.body));
+        }
+      }
+    } else {
+      // One at a time, in the order of the plan; what the time or the limit does not allow is left unread.
+      for (const url of plan) {
+        if (!browser.canRead()) break;
+        tried.add(url);
+        const drawn = await browser.read(url, origin, signal);
+        if (drawn?.html === undefined) continue;
+        trace.digests.set(url, digestOf(drawn.html));
+        trace.rendered?.add(url);
       }
     }
     if (round >= ROUNDS || !learnLanguages(trace.digests, trace.languages)) break;
@@ -104,7 +129,7 @@ export async function inspectTemplates(input: InspectInput): Promise<Inspected> 
       continue;
     }
     const read = pickSamples(members).flatMap((url) => {
-      const digest = trace.digests.get(url);
+      const digest = have(url) ? trace.digests.get(url) : undefined;
       return digest === undefined ? [] : [{ url, skeleton: digest.skeleton }];
     });
     if (read.length < 2) {

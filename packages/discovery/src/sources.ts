@@ -63,14 +63,23 @@ export async function fetchHtmlPage(
     : null;
 }
 
-/** The addresses on the origin that a page links to, normalized, with no file links, and no duplicates. */
-export function pageLinks(html: string, pageUrl: string, origin: string): string[] {
+/**
+ * The addresses of pages on the origin among `hrefs` (as a page wrote them, or as a browser resolved them), resolved
+ * against `pageUrl`, normalized, with no file links and no duplicates, in the order they come: the one rule for what a
+ * link is worth, whether it was read from the text of a page or from the page as a browser drew it.
+ */
+export function normalizeLinks(hrefs: Iterable<string>, pageUrl: string, origin: string): string[] {
   const links = new Set<string>();
-  for (const href of extractLinks(html, pageUrl)) {
+  for (const href of hrefs) {
     const url = normalizeUrl(href, pageUrl, origin);
     if (url !== null && isPageLike(url)) links.add(url);
   }
   return [...links];
+}
+
+/** The addresses on the origin that a page links to, normalized, with no file links, and no duplicates. */
+export function pageLinks(html: string, pageUrl: string, origin: string): string[] {
+  return normalizeLinks(extractLinks(html, pageUrl), pageUrl, origin);
 }
 
 /** The path and the query of an address: what a robots.txt rule is matched against. */
