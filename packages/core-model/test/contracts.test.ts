@@ -215,6 +215,7 @@ describe("the ports towards the infrastructure", () => {
     const findings = {
       saveAll: async () => undefined,
       byRun: async () => [],
+      deleteByCapture: async () => undefined,
       setState: async () => undefined,
       states: async () => new Map(),
     } satisfies FindingRepository;

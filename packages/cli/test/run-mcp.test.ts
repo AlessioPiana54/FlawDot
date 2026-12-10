@@ -36,6 +36,13 @@ function fakeCore(close: () => Promise<void> = () => Promise.resolve()) {
         },
         done: forever(),
       }),
+      retryCapture: () => {
+        throw new Error("no retry here");
+      },
+      discover: () => Promise.reject(new Error("no discovery here")),
+      estimate: () => {
+        throw new Error("no estimate here");
+      },
       report: () => Promise.reject(new Error("no report here")),
       history: () => Promise.reject(new Error("no history here")),
       setFindingState: () => Promise.reject(new Error("no ignore here")),

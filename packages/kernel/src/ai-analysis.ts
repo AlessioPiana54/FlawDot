@@ -3,6 +3,7 @@ import {
   originOf,
   toDrafts,
   type AbortSignalLike,
+  type AiAnalysisRequest,
   type AiAnalyzer,
   type AiFulfillment,
   type Capture,
@@ -77,6 +78,8 @@ export async function analyzeWithAi(
   language: ReportLanguage,
   session: Pick<AiSession, "ask">,
   signal: AbortSignalLike,
+  /** The requests, when the caller made them already (to count them); without it the analyzer makes them. */
+  prebuilt?: readonly AiAnalysisRequest[],
 ): Promise<AiAnalyzerResult> {
   const failed = (error: unknown): AiAnalyzerResult => {
     const shape = toErrorShape(
@@ -88,7 +91,7 @@ export async function analyzeWithAi(
   };
 
   try {
-    const requests = analyzer.buildRequests(capture, language);
+    const requests = prebuilt ?? analyzer.buildRequests(capture, language);
     const first = requests[0];
     if (first === undefined) return { kind: "not_analyzed" };
 

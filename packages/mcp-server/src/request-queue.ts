@@ -95,6 +95,13 @@ export function createRequestQueue(): RequestQueue {
           reject(cancelled());
           return;
         }
+        // Two requests under one id would answer the first from the second: the second is refused, the first stays.
+        if (waiting.has(request.requestId)) {
+          reject(new FlawDotError("INTERNAL", "A request with this id is already waiting."));
+          return;
+        }
+        // An id that was answered or expired is free again: a capture that is made again asks the same questions.
+        closed.delete(request.requestId);
         const onAbort = (): void => {
           if (waiting.delete(request.requestId)) close(request.requestId, "expired");
           reject(cancelled());

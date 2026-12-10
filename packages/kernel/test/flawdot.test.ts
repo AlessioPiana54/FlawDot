@@ -29,6 +29,7 @@ describe("createFlawDot", () => {
         clock,
         ids: fakeIds(),
         ai: noAnswer,
+        discovery: { discover: () => Promise.reject(new Error("no discovery here")) },
       });
 
     expect(build).toThrow(FlawDotError);
@@ -49,6 +50,7 @@ describe("createFlawDot", () => {
         clock,
         ids: fakeIds(),
         ai: noAnswer,
+        discovery: { discover: () => Promise.reject(new Error("no discovery here")) },
       }),
     ).toThrow("input for URLs");
   });

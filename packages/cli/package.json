@@ -28,6 +28,7 @@
     "@flawdot/annotation": "workspace:*",
     "@flawdot/capture": "workspace:*",
     "@flawdot/core-model": "workspace:*",
+    "@flawdot/discovery": "workspace:*",
     "@flawdot/kernel": "workspace:*",
     "@flawdot/mcp-server": "workspace:*",
     "@flawdot/storage": "workspace:*",

@@ -259,3 +259,60 @@ describe("whenPending", () => {
     expect((await settled(queue.whenPending(R1, controller.signal))).state).toBe("resolved");
   });
 });
+
+describe("a request id that is already waiting", () => {
+  it("is refused with INTERNAL, and the request that was waiting is untouched", async () => {
+    const queue = createRequestQueue();
+    const first = queue.submit(request("a"), never);
+    const second = queue.submit(request("a"), never);
+
+    const refused = await settled(second);
+    expect(refused.state).toBe("rejected");
+    expect(refused.error).toMatchObject({ code: "INTERNAL" });
+    expect((await settled(first)).state).toBe("pending");
+    expect(queue.peek(R1)?.requestId).toBe("a");
+
+    expect(queue.record("a", answer(null))).toMatchObject({ ok: true });
+    expect((await settled(first)).state).toBe("resolved");
+  });
+
+  it("does not take the place of the request that was waiting when the one that was refused is aborted", async () => {
+    const queue = createRequestQueue();
+    const first = queue.submit(request("a"), never);
+    const controller = new AbortController();
+    const second = queue.submit(request("a"), controller.signal);
+    await settled(second);
+
+    controller.abort();
+
+    expect((await settled(first)).state).toBe("pending");
+    expect(queue.record("a", answer(null))).toMatchObject({ ok: true });
+  });
+
+  it("can be used again once its request was answered: a capture that is made again asks the same questions", async () => {
+    const queue = createRequestQueue();
+    const first = queue.submit(request("a"), never);
+    queue.record("a", answer(null));
+    await first;
+
+    const again = queue.submit(request("a"), never);
+
+    expect(queue.peek(R1)?.requestId).toBe("a");
+    expect(queue.record("a", answer(null))).toMatchObject({ ok: true });
+    await again;
+  });
+
+  it("can be used again once its request expired", async () => {
+    const queue = createRequestQueue();
+    const controller = new AbortController();
+    const first = queue.submit(request("a"), controller.signal);
+    controller.abort();
+    await expect(first).rejects.toMatchObject({ code: "CANCELLED" });
+    expect(queue.record("a", answer(null))).toMatchObject({ ok: false, reason: "expired" });
+
+    const again = queue.submit(request("a"), never);
+
+    expect(queue.record("a", answer(null))).toMatchObject({ ok: true });
+    await again;
+  });
+});

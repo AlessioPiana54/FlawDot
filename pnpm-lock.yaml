@@ -310,6 +310,9 @@ importers:
       '@flawdot/core-model':
         specifier: workspace:*
         version: link:../core-model
+      '@flawdot/discovery':
+        specifier: workspace:*
+        version: link:../discovery
       '@flawdot/kernel':
         specifier: workspace:*
         version: link:../kernel

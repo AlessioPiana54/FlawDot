@@ -2,8 +2,14 @@ import { join } from "node:path";
 import { aiAnalyzers } from "@flawdot/analyzer-ai";
 import { createAxeAnalyzer, defaultCatalog, WCAG_CRITERIA } from "@flawdot/analyzer-rules";
 import { createSharpAnnotator } from "@flawdot/annotation";
-import { createChromiumProvider, createUrlCapture, type BrowserProvider } from "@flawdot/capture";
+import {
+  createChromiumProvider,
+  createRenderedLinks,
+  createUrlCapture,
+  type BrowserProvider,
+} from "@flawdot/capture";
 import type { AiFulfiller, AiMode, Clock, SettingsRepository } from "@flawdot/core-model";
+import { createFetchHttpClient, createUrlDiscovery } from "@flawdot/discovery";
 import { createFlawDot, createNoAiFulfiller, type FlawDot } from "@flawdot/kernel";
 import { createDirectoryArtifactStore, createInMemoryStorage } from "@flawdot/storage";
 import { createIdGenerator, systemClock } from "./system.js";
@@ -43,6 +49,11 @@ export function composeCore(options: CoreOptions): CoreGraph {
   const artifacts = createDirectoryArtifactStore(join(options.home, "artifacts"));
   const browser = options.browser ?? createChromiumProvider();
   const input = { id: "url" as const, ...createUrlCapture({ browser, artifacts, clock }) };
+  // The discovery reads the pages that a script builds in the same browser as the captures: one Chromium, which `close()` closes.
+  const discovery = createUrlDiscovery({
+    http: createFetchHttpClient(),
+    rendered: createRenderedLinks({ browser }),
+  });
   const analyzer = createAxeAnalyzer({ catalog: defaultCatalog, wcag: WCAG_CRITERIA });
   const annotator = createSharpAnnotator({ artifacts });
 
@@ -52,6 +63,7 @@ export function composeCore(options: CoreOptions): CoreGraph {
       createFlawDot({
         entry,
         inputs: [input],
+        discovery,
         analyzers: [analyzer, ...aiAnalyzers],
         repos: storage,
         annotator,

@@ -14,6 +14,7 @@ import {
   type RuleAnalyzer,
 } from "@flawdot/core-model";
 import { analyzeWithAi } from "./ai-analysis.js";
+import { AI_CLOSED_MESSAGE } from "./ai-session.js";
 import { dedupeAiAgainstRules } from "./dedupe.js";
 import { toErrorShape } from "./errors.js";
 import { namesOfFindings } from "./names.js";
@@ -24,7 +25,7 @@ export interface StepDeps {
   readonly input: Pick<InputPlugin, "capture">;
   readonly analyzers: readonly RuleAnalyzer[];
   readonly aiAnalyzers: readonly AiAnalyzer[];
-  readonly findings: Pick<FindingRepository, "saveAll">;
+  readonly findings: Pick<FindingRepository, "saveAll" | "deleteByCapture">;
   readonly annotator: Annotator;
   readonly ids: IdGenerator;
 }
@@ -132,14 +133,49 @@ function aiStep(deps: StepDeps): Step {
       if (!ctx.ai.enabled || deps.aiAnalyzers.length === 0) return;
       ctx.emit({ type: "phase", ...locate(task, ctx.runId), phase: "ai" });
       const capture = capturedOf(task);
+      // The requests are made first, so that they can be counted before any of them is asked: an analyzer is asked whole or
+      // not at all. One that cannot make its requests is left to `analyzeWithAi`, which makes them again and tells the failure.
+      const built = deps.aiAnalyzers.map((analyzer) => {
+        try {
+          return { analyzer, requests: analyzer.buildRequests(capture, ctx.language) };
+        } catch {
+          return { analyzer, requests: undefined };
+        }
+      });
+      const verdicts = ctx.ai.reserve(built.map((one) => one.requests?.length ?? 0));
       const results = await Promise.all(
-        deps.aiAnalyzers.map(async (analyzer) => ({
-          analyzer,
-          result: await analyzeWithAi(analyzer, capture, ctx.language, ctx.ai, ctx.signal),
-        })),
+        built.map(async ({ analyzer, requests }, index) => {
+          const verdict = verdicts[index];
+          if (verdict !== "ok") {
+            return { analyzer, result: { kind: "capped", verdict } as const };
+          }
+          return {
+            analyzer,
+            result: await analyzeWithAi(
+              analyzer,
+              capture,
+              ctx.language,
+              ctx.ai,
+              ctx.signal,
+              requests,
+            ),
+          };
+        }),
       );
       for (const { analyzer, result } of results) {
-        if (result.kind === "analyzed") {
+        if (result.kind === "capped") {
+          // Left out whole: the category has no score, and the user is told which analyzer and why, once for the run.
+          const where = result.verdict === "page" ? "this page" : "this analysis";
+          task.problems.push({
+            analyzer: analyzer.id,
+            once: `cap:${analyzer.id}`,
+            error: {
+              code: "AI_RATE_LIMIT",
+              retryable: false,
+              message: `The ${analyzer.id} analyzer was skipped: ${where} has already as many AI tasks as it may (${String(ctx.ai.caps.perPage)} for a page, ${String(ctx.ai.caps.perRun)} for the analysis). Choose one viewport or fewer checks.`,
+            },
+          });
+        } else if (result.kind === "analyzed") {
           try {
             // A draft that toDrafts accepted but the finding schema does not is a failure of this analyzer, as for the rules.
             task.findings.push(...findingsFrom(result.drafts, task, ctx, deps.ids));
@@ -161,7 +197,11 @@ function aiStep(deps: StepDeps): Step {
           }
           task.promptVersions[analyzer.id] = result.promptVersion; // it was asked, and its prompt gave this answer
         } else if (result.kind === "failed" && result.report) {
-          task.problems.push({ analyzer: analyzer.id, error: result.error });
+          task.problems.push({
+            analyzer: analyzer.id,
+            error: result.error,
+            ...(result.error.message === AI_CLOSED_MESSAGE ? { once: "ai_closed" } : {}),
+          });
         }
       }
     },
@@ -186,7 +226,10 @@ const dedupeStep: Step = {
 const numberStep: Step = {
   name: "number",
   async run(task, ctx) {
-    const { all, visible } = numberVisible(task.findings, ctx.states);
+    // The states are read again for each page: a problem that was ignored while the run was going has no circle on the pages
+    // that come after. If they cannot be read, the ones the run started with are used: a page is not lost for that.
+    const states = (await ctx.refreshStates?.().catch(() => undefined)) ?? ctx.states;
+    const { all, visible } = numberVisible(task.findings, states);
     task.findings = all;
     task.visible = visible;
     // All the findings, the ignored too: they stay in the list of the report, and the user can bring them back.
@@ -197,14 +240,18 @@ const numberStep: Step = {
 /**
  * Saves the findings (all of them, the ignored too) and then draws the picture. The picture comes second because a
  * failure to draw it must not lose the findings: it is noted, the capture goes on without the picture, and nothing
- * saved has to be taken back (the repository has no way to delete). The annotator is not given a signal, so this
- * part is not interrupted.
+ * saved has to be taken back. The annotator is not given a signal, so this part is not interrupted.
  */
 function persistStep(deps: StepDeps): Step {
   return {
     name: "persist",
-    async run(task) {
+    async run(task, ctx) {
       const capture = capturedOf(task);
+      // A capture that is made again takes the place of the first attempt: what that left is removed just before the new
+      // findings are saved, so that a retry that fails earlier leaves the first attempt as it was.
+      if (task.replacing === true) {
+        await deps.findings.deleteByCapture(ctx.runId, task.target.url, task.viewport.name);
+      }
       await deps.findings.saveAll(task.findings);
       try {
         task.annotatedPath = (await deps.annotator.annotate(capture, task.visible)).path;
@@ -230,6 +277,7 @@ const doneStep: Step = {
       // is taken here, just before the event goes out, and not when the failure is found: a page that is lost before this
       // point (its save fails) leaves it for the next page. No `await` between the claim and the event.
       if (problem.error.code === "AI_AUTH" && !ctx.ai.claimAuthReport()) continue;
+      if (problem.once !== undefined && !ctx.ai.claimReport(problem.once)) continue;
       ctx.emit({
         type: "analysis_failed",
         ...locate(task, ctx.runId),

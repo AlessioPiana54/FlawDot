@@ -62,6 +62,15 @@ export function createFindingRepository(db: DatabaseSync): FindingRepository {
           .all(id)
           .map(toFinding),
       ),
+    deleteByCapture: async (id, pageUrl, viewport) => {
+      tx(db, () => {
+        db.prepare("DELETE FROM findings WHERE run_id = ? AND page_url = ? AND viewport = ?").run(
+          id,
+          pageUrl,
+          viewport,
+        );
+      });
+    },
     setState: async (projectId, fingerprint, state) => {
       const key = parseOrThrow(findingSchema.shape.fingerprint, fingerprint, {
         what: "fingerprint",

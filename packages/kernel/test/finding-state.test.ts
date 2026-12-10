@@ -1,11 +1,14 @@
 import type { Finding, FlawDotErrorShape } from "@flawdot/core-model";
 import { FlawDotError, isFlawDotError } from "@flawdot/core-model";
 import { fingerprint, makeRun, rejectionOf, runId } from "@flawdot/test-support";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   collect,
   elementDraft,
   fakeAnnotator,
+  fakeInput,
+  forPage,
+  type Behaviour,
   makeKernel,
   makePlan,
   returning,
@@ -381,5 +384,26 @@ describe("setFindingState: only what has the problem is made again", () => {
 
     expect(annotator.calls.map((call) => call.capture.runId)).toEqual([first.runId]); // only the run that was named
     expect(await numbersOf(second.storage, other.runId)).toEqual({ low: 1 });
+  });
+});
+
+describe("setFindingState: a run that a retry is going on", () => {
+  it("is refused, because the numbers and pictures of the run are being made again", async () => {
+    const script: Record<string, Behaviour> = {};
+    const input = fakeInput(script);
+    const { kernel, storage, by, runId: id } = await analyzed({ input });
+    const run = await storage.runs.get(id);
+    const page = run.pages[0]?.url ?? "";
+    await storage.runs.save({ ...run, captures: [] });
+    script[forPage(page)] = { hangsUntilAborted: true };
+    const calls = input.calls.length;
+    const retry = kernel.retryCapture(id, page, "desktop");
+    await vi.waitFor(() => expect(input.calls).toHaveLength(calls + 1));
+
+    await expect(kernel.setFindingState(ignore(id, by("critical")))).rejects.toMatchObject({
+      code: "INVALID_INPUT",
+    });
+
+    await retry.cancel();
   });
 });

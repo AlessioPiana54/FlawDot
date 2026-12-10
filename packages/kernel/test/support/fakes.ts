@@ -40,6 +40,7 @@ import {
   createFlawDot,
   createNoAiFulfiller,
   type FlawDot,
+  type FlawDotDeps,
   type RunHandle,
 } from "../../src/index.js";
 
@@ -100,6 +101,8 @@ export interface Behaviour {
   skipsLive?: true;
   /** The page is cut into two tiles and has three elements, the marks 1 to 3 (what the AI is asked about). */
   tiled?: true;
+  /** It waits for this before it goes on, and stops waiting when the signal is aborted: a test holds a capture here. */
+  gate?: Promise<void>;
 }
 
 export interface CaptureCall {
@@ -116,33 +119,52 @@ export const forPage = (url: string, viewport: ViewportName = "desktop"): string
 
 /**
  * An input that behaves like the capture module where it matters to the kernel: the analyzers run inside `onLive`,
- * before it returns, and an error from `onLive` ends the capture.
+ * before it returns, and an error from `onLive` ends the capture. `peak()` is the most captures that were going at
+ * the same time.
  */
 export function fakeInput(script: Record<string, Behaviour> = {}) {
   const calls: CaptureCall[] = [];
+  let active = 0;
+  let peak = 0;
   const input: Pick<InputPlugin, "id" | "capture"> = {
     id: "url",
     capture: async (page, viewport, ctx, signal, onLive) => {
       const behaviour = script[keyOf(page.url, viewport.name)] ?? {};
       const live = { page: {}, boxOf: async () => null };
       calls.push({ target: page, viewport, ctx, signal, live });
-      if (behaviour.throws !== undefined) throw behaviour.throws;
-      if (behaviour.hangsUntilAborted) {
-        await new Promise<void>((resolve) => {
-          if (signal.aborted) resolve();
-          signal.addEventListener("abort", () => resolve(), { once: true });
-        });
-        throw new FlawDotError("CANCELLED", "The capture was cancelled.");
+      active += 1;
+      peak = Math.max(peak, active);
+      try {
+        if (behaviour.gate !== undefined) {
+          await Promise.race([
+            behaviour.gate,
+            new Promise<void>((resolve) => {
+              if (signal.aborted) resolve();
+              signal.addEventListener("abort", () => resolve(), { once: true });
+            }),
+          ]);
+          if (signal.aborted) throw new FlawDotError("CANCELLED", "The capture was cancelled.");
+        }
+        if (behaviour.throws !== undefined) throw behaviour.throws;
+        if (behaviour.hangsUntilAborted) {
+          await new Promise<void>((resolve) => {
+            if (signal.aborted) resolve();
+            signal.addEventListener("abort", () => resolve(), { once: true });
+          });
+          throw new FlawDotError("CANCELLED", "The capture was cancelled.");
+        }
+        const capture = behaviour.tiled
+          ? sampleTiledCapture({ runId: ctx.runId, page, viewport })
+          : makeCapture(page, viewport, ctx.runId);
+        if (!behaviour.skipsLive) await onLive?.(live, capture);
+        behaviour.afterAnalysis?.();
+        return capture;
+      } finally {
+        active -= 1;
       }
-      const capture = behaviour.tiled
-        ? sampleTiledCapture({ runId: ctx.runId, page, viewport })
-        : makeCapture(page, viewport, ctx.runId);
-      if (!behaviour.skipsLive) await onLive?.(live, capture);
-      behaviour.afterAnalysis?.();
-      return capture;
     },
   };
-  return { input, calls };
+  return { input, calls, peak: () => peak };
 }
 
 export const draft = (overrides: Record<string, unknown> = {}): FindingDraft =>
@@ -312,6 +334,14 @@ export interface KernelOptions {
   entry?: "web" | "mcp";
   /** Wraps the storage, to change or watch what the kernel calls. */
   wrap?: (storage: InMemoryStorage) => InMemoryStorage;
+  /**
+   * The limits of the kernel. Without this the kernel captures one page at a time, which is what the tests of a single
+   * task expect (the events of two pages that go together interleave); a test of the scheduler asks for more. An empty
+   * object is the kernel as it comes: its own limits.
+   */
+  limits?: FlawDotDeps["limits"];
+  /** The discovery of the kernel; by default one that finds nothing. */
+  discovery?: FlawDotDeps["discovery"];
   /** Another analysis on the same storage, clock and ids as an earlier kernel. */
   over?: { storage: InMemoryStorage; clock: ManualClock; ids: ReturnType<typeof fakeIds> };
 }
@@ -336,6 +366,10 @@ export function makeKernel(options: KernelOptions = {}) {
     clock,
     ids,
     ai: options.ai ?? noAnswer,
+    limits: options.limits ?? { captures: 1 },
+    discovery: options.discovery ?? {
+      discover: () => Promise.reject(new Error("no discovery here")),
+    },
   });
   return { kernel, storage, clock, ids, input, analyzers, annotator };
 }

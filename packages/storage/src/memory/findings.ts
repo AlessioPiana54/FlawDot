@@ -50,6 +50,13 @@ export function createFindingRepository(
         .filter((finding) => finding.runId === id)
         .sort((a, b) => compareText(a.id, b.id))
         .map((finding) => structuredClone(finding)),
+    deleteByCapture: async (id, pageUrl, viewport) => {
+      for (const [findingId, finding] of findings) {
+        if (finding.runId === id && finding.pageUrl === pageUrl && finding.viewport === viewport) {
+          findings.delete(findingId);
+        }
+      }
+    },
     setState: async (projectId, fingerprint, state) => {
       const key = parseOrThrow(findingSchema.shape.fingerprint, fingerprint, {
         what: "fingerprint",

@@ -24,6 +24,8 @@ export interface FindingStateDeps {
   readonly repos: RunRepositories;
   readonly annotator: Annotator;
   readonly clock: Clock;
+  /** Whether a run, or a capture made again, is going on in this kernel: its numbers and pictures are not touched. */
+  readonly isActive?: (runId: RunId) => boolean;
 }
 
 /** A picture that could not be drawn again. The state and the numbers are saved all the same. */
@@ -119,7 +121,7 @@ export async function setFindingState(
     what: "change of a problem",
   });
   const run = await deps.repos.runs.get(input.runId);
-  if (run.status === "running") {
+  if (run.status === "running" || deps.isActive?.(run.id) === true) {
     throw new FlawDotError(
       "INVALID_INPUT",
       "The analysis is still running: try again when it is over.",
@@ -144,7 +146,9 @@ export async function setFindingState(
   const targets: { run: Run; findings: readonly Finding[] }[] = [{ run, findings: own }];
   if (input.scope === "all") {
     for (const other of await deps.repos.runs.list(run.projectId)) {
-      if (other.id === run.id || other.status === "running") continue;
+      if (other.id === run.id || other.status === "running" || deps.isActive?.(other.id) === true) {
+        continue;
+      }
       const findings = await deps.repos.findings.byRun(other.id);
       if (findings.some((finding) => finding.fingerprint === input.fingerprint)) {
         targets.push({ run: other, findings });

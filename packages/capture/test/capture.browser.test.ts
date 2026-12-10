@@ -417,7 +417,12 @@ describe("when the capture fails", () => {
 
   it("says CANCELLED when the signal is aborted while the page loads, and closes what it opened", async () => {
     const controller = new AbortController();
-    setTimeout(() => controller.abort(), 150);
+    // The cancel starts from what the page does, not from a guess of time: it comes when the server has the request.
+    void vi
+      .waitFor(() => expect(server.requests.some((r) => r.url === HANG_PATH)).toBe(true), {
+        timeout: 10_000,
+      })
+      .then(() => controller.abort());
     await expect(
       urlCapture().capture(
         target(`${server.origin}${HANG_PATH}`),

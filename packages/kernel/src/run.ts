@@ -2,7 +2,6 @@ import {
   CATEGORIES,
   DEFAULT_VIEWPORTS,
   FlawDotError,
-  originOf,
   type AbortSignalLike,
   type AnalysisPlan,
   type CaptureOutcome,
@@ -18,84 +17,20 @@ import {
 } from "@flawdot/core-model";
 import type { AiSession } from "./ai-session.js";
 import type { EventChannel } from "./event-channel.js";
-import { toErrorShape } from "./errors.js";
+import type { Limit } from "./limiter.js";
 import { loadReport } from "./load-report.js";
 import { summarize } from "./report.js";
-import {
-  capturedOf,
-  locate,
-  newTask,
-  type RunContext,
-  type Step,
-  type TaskResult,
-  type TaskState,
-} from "./task.js";
+import { runPairs } from "./scheduler.js";
+import type { RunContext, Step, TaskResult } from "./task.js";
 
 export interface RunRepositories {
   readonly projects: Pick<ProjectRepository, "getOrCreate" | "list">;
   readonly runs: Pick<RunRepository, "save" | "get" | "latestCompleted" | "list">;
-  readonly findings: Pick<FindingRepository, "saveAll" | "byRun" | "states" | "setState">;
+  readonly findings: Pick<
+    FindingRepository,
+    "saveAll" | "byRun" | "states" | "setState" | "deleteByCapture"
+  >;
   readonly settings: Pick<SettingsRepository, "get" | "update">;
-}
-
-/**
- * Runs one task through the steps. It never throws: whatever goes wrong in the task is the result of that task, a failed
- * capture that can be tried again. That includes a failure to save its findings: the findings are saved whole or not at
- * all, so nothing of the task is left behind. A failure of the storage that stops the whole run is another thing, and
- * `executeRun` takes it.
- */
-async function runTask(
-  steps: readonly Step[],
-  task: TaskState,
-  ctx: RunContext,
-): Promise<TaskResult> {
-  const base = { url: task.target.url, viewport: task.viewport.name } as const;
-  const stopped = (step: Step): boolean => step.interruptible === true && ctx.signal.aborted;
-  try {
-    for (const step of steps) {
-      if (stopped(step)) return { kind: "cancelled" };
-      await step.run(task, ctx);
-      if (stopped(step)) return { kind: "cancelled" }; // the browser was busy while the user cancelled: nothing is kept
-    }
-    return {
-      kind: "done",
-      outcome: {
-        ...base,
-        status: "done",
-        screenshot: capturedOf(task).screenshot, // a task that has no capture must not look done
-        annotatedPath: task.annotatedPath,
-        ...categoriesOf(task),
-        needsReview: task.needsReview,
-        analysisFailures: task.problems.length,
-        ...(Object.keys(task.names).length > 0 ? { names: task.names } : {}),
-      },
-      ...(Object.keys(task.promptVersions).length > 0
-        ? { promptVersions: task.promptVersions }
-        : {}),
-    };
-  } catch (error) {
-    // Once the user has cancelled, whatever the work throws is that: the browser is closed under it.
-    if (ctx.signal.aborted) return { kind: "cancelled" };
-    const shape = toErrorShape(
-      error,
-      `Capturing ${originOf(task.target.url)} failed unexpectedly.`,
-    );
-    ctx.emit({ type: "capture_failed", ...locate(task, ctx.runId), error: shape });
-    return { kind: "failed", outcome: { ...base, status: "failed", error: shape } };
-  }
-}
-
-/**
- * The categories of a task for its outcome, in the order of `CATEGORIES`. One that was analyzed is never also not
- * applicable (two analyzers can share a category: the one that scored it wins), and `notApplicable` is written only
- * when there is one, as `names` is, so an outcome that has none is the one that older runs have.
- */
-function categoriesOf(task: TaskState) {
-  const analyzed = CATEGORIES.filter((category) => task.analyzed.includes(category));
-  const notApplicable = CATEGORIES.filter(
-    (category) => task.notApplicable.includes(category) && !analyzed.includes(category),
-  );
-  return { analyzed, ...(notApplicable.length > 0 ? { notApplicable } : {}) };
 }
 
 /** A run that is over: it has an end time and one of the three states that a run can end in. */
@@ -115,15 +50,35 @@ export function foldRun(
   const outcomes: CaptureOutcome[] = results.flatMap((result) =>
     result.kind === "cancelled" ? [] : [result.outcome],
   );
-  const done = outcomes.filter(
-    (o): o is Extract<CaptureOutcome, { status: "done" }> => o.status === "done",
-  );
-  const anyFailed = outcomes.some((o) => o.status === "failed");
   const promptVersions = Object.assign(
     {},
     ...results.map((result) => (result.kind === "done" ? result.promptVersions : undefined)),
   ) as Record<string, string>;
-  const status = interrupted ? "cancelled" : anyFailed ? "partial" : "completed";
+  return foldOutcomes(run, outcomes, promptVersions, { interrupted, incomplete: false }, now);
+}
+
+/**
+ * The run as it ends, from the outcomes of its captures (in the order of the plan) and the prompt versions of its AI.
+ * `interrupted`: the user cancelled before every task was done, and it wins. `incomplete`: some pair has no outcome
+ * and the run was not cancelled (a capture that is made again for a run that was). A run is `partial` when a capture
+ * failed or one is missing.
+ */
+export function foldOutcomes(
+  run: Run,
+  outcomes: readonly CaptureOutcome[],
+  promptVersions: Readonly<Record<string, string>>,
+  flags: { readonly interrupted: boolean; readonly incomplete: boolean },
+  now: Date,
+): FinishedRun {
+  const done = outcomes.filter(
+    (o): o is Extract<CaptureOutcome, { status: "done" }> => o.status === "done",
+  );
+  const anyFailed = outcomes.some((o) => o.status === "failed");
+  const status = flags.interrupted
+    ? "cancelled"
+    : anyFailed || flags.incomplete
+      ? "partial"
+      : "completed";
   return {
     ...run,
     status,
@@ -136,8 +91,8 @@ export function foldRun(
         done.some((o) => o.analyzed.includes(category)) &&
         done.every((o) => o.analyzed.includes(category) || o.notApplicable?.includes(category)),
     ),
-    captures: outcomes,
-    ...(Object.keys(promptVersions).length > 0 ? { promptVersions } : {}),
+    captures: [...outcomes],
+    ...(Object.keys(promptVersions).length > 0 ? { promptVersions: { ...promptVersions } } : {}),
   };
 }
 
@@ -152,10 +107,14 @@ export interface ExecuteArgs {
   readonly clock: Clock;
   readonly signal: AbortSignalLike;
   readonly events: EventChannel;
+  /** How many pages this run captures at the same time. */
+  readonly concurrency: number;
+  /** The places for captures in the whole kernel. */
+  readonly limit: Limit;
 }
 
 /**
- * The life of a run: the project, the run saved as "running", the tasks one after the other, the run saved as it
+ * The life of a run: the project, the run saved as "running", the tasks (some at the same time), the run saved as it
  * ended, and only then the event that says so, so that whoever reads the run when it hears the end finds the end.
  * The summary is made after that event, from what is saved.
  *
@@ -193,27 +152,26 @@ export async function executeRun(args: ExecuteArgs): Promise<RunSummary> {
       language: plan.language,
       limits: settings.captureLimits,
       states,
+      refreshStates: () => repos.findings.states(project.id),
       signal,
       ai: args.ai,
       emit: (event) => events.emit(event),
     };
-    ctx.emit({ type: "run_started", runId, total: plan.pages.length * plan.viewports.length });
+    const pairs = plan.pages.flatMap((target) =>
+      started.viewports.map((viewport) => ({ target, viewport })),
+    );
+    ctx.emit({ type: "run_started", runId, total: pairs.length });
 
-    const results: TaskResult[] = [];
-    let interrupted = false;
-    for (const target of plan.pages) {
-      for (const viewport of started.viewports) {
-        const result = await runTask(args.steps, newTask(target, viewport), ctx);
-        if (result.kind === "cancelled") {
-          interrupted = true;
-          break;
-        }
-        results.push(result);
-      }
-      if (interrupted) break;
-    }
+    const results = await runPairs(pairs, args.steps, ctx, args.concurrency, args.limit);
+    // Interrupted: a task was cancelled, or the cancel came before one was started. A cancel after the last task is nothing.
+    const interrupted = results.some((r) => r === undefined || r.kind === "cancelled");
 
-    const finished = foldRun(started, results, interrupted, clock.now());
+    const finished = foldRun(
+      started,
+      results.filter((result) => result !== undefined),
+      interrupted,
+      clock.now(),
+    );
     await repos.runs.save(finished);
     run = undefined; // saved as it ended: nothing is left to repair
     ctx.emit({ type: "run_finished", runId, status: finished.status });
