@@ -1,1 +1,638 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="914" height="4650" viewBox="0 0 914 4650" font-family="Atkinson Hyperlegible, Arial, sans-serif"><title>Dependency map of the FlawDot packages</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8fa59a"/></marker></defs><rect width="914" height="4650" fill="#ffffff"/><path d="M457,314 C457,334 457,334 457,354" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,240 C370,260 457,260 457,280" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,92 C457,112 544,112 544,132" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,92 C457,112 370,112 370,132" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,166 C544,186 370,186 370,206" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,166 C544,186 544,186 544,206" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M196,620 C196,640 370,640 370,660" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,694 C370,714 631,714 631,734" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,694 C544,714 283,714 283,734" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,694 C544,714 457,714 457,734" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M718,546 C718,566 370,566 370,586" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M718,546 C718,566 544,566 544,586" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,620 C544,640 544,640 544,660" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,620 C544,677 631,677 631,734" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M196,546 C196,603 370,603 370,660" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M196,546 C196,566 544,566 544,586" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,546 C370,566 544,566 544,586" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,546 C370,566 196,566 196,586" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,546 C370,566 718,566 718,586" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,546 C544,566 544,566 544,586" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M196,1074 C196,1094 196,1094 196,1114" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M196,1074 C196,1131 370,1131 370,1188" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,1222 C370,1242 457,1242 457,1262" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,926 C370,946 544,946 544,966" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,926 C370,946 370,946 370,966" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,1000 C370,1020 718,1020 718,1040" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,1148 C544,1168 544,1168 544,1188" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M718,1074 C718,1094 196,1094 196,1114" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M718,1074 C718,1094 718,1094 718,1114" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M718,1074 C718,1094 544,1094 544,1114" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M718,1074 C718,1094 370,1094 370,1114" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,1000 C544,1057 718,1057 718,1114" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,1000 C544,1020 196,1020 196,1040" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,1000 C544,1020 544,1020 544,1040" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,1000 C544,1020 370,1020 370,1040" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M718,1148 C718,1168 370,1168 370,1188" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,1454 C370,1474 457,1474 457,1494" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,1602 C370,1622 457,1622 457,1642" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,1528 C457,1548 544,1548 544,1568" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,1528 C457,1548 370,1548 370,1568" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,1454 C544,1548 457,1548 457,1642" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M283,1908 C283,1928 631,1928 631,1948" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M283,1908 C283,1928 283,1928 283,1948" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M283,1908 C283,1928 457,1928 457,1948" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,1834 C370,1854 631,1854 631,1874" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,1834 C370,1854 457,1854 457,1874" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,1834 C370,1854 283,1854 283,1874" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,2130 C457,2150 457,2150 457,2170" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,1834 C544,1891 283,1891 283,1948" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,1982 C457,2039 457,2039 457,2096" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,1982 C631,2002 544,2002 544,2022" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,1982 C631,2002 370,2002 370,2022" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,2056 C370,2076 457,2076 457,2096" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M196,2362 C196,2382 370,2382 370,2402" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M196,2362 C196,2382 544,2382 544,2402" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,2436 C544,2456 457,2456 457,2476" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,2362 C370,2382 370,2382 370,2402" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,2362 C544,2382 370,2382 370,2402" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M718,2362 C718,2382 370,2382 370,2402" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M718,2362 C718,2382 544,2382 544,2402" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,2668 C370,2688 457,2688 457,2708" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,2816 C457,2836 457,2836 457,2856" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,2890 C457,2910 283,2910 283,2930" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,2890 C457,2910 631,2910 631,2930" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,2890 C457,2910 457,2910 457,2930" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,2742 C457,2762 457,2762 457,2782" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M196,3196 C196,3216 370,3216 370,3236" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,3196 C370,3216 370,3216 370,3236" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,3196 C370,3216 544,3216 544,3236" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,3196 C544,3216 370,3216 370,3236" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,3122 C631,3142 544,3142 544,3162" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,3122 C631,3142 370,3142 370,3162" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,3122 C631,3142 196,3142 196,3162" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,3122 C631,3142 718,3142 718,3162" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,3428 C457,3448 805,3448 805,3468" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,3428 C457,3485 631,3485 631,3542" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,3428 C457,3485 805,3485 805,3542" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,3428 C457,3485 457,3485 457,3542" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,3428 C457,3485 109,3485 109,3542" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,3428 C457,3448 631,3448 631,3468" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,3428 C457,3448 109,3448 109,3468" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,3428 C457,3485 283,3485 283,3542" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,3428 C457,3448 283,3448 283,3468" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,3428 C457,3448 457,3448 457,3468" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,3650 C631,3744 457,3744 457,3838" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,3502 C457,3596 631,3596 631,3690" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,3502 C631,3633 457,3633 457,3764" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,3502 C631,3596 457,3596 457,3690" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,3502 C631,3596 283,3596 283,3690" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,3502 C631,3559 631,3559 631,3616" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M805,3502 C805,3596 109,3596 109,3690" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M805,3502 C805,3559 631,3559 631,3616" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M283,3576 C283,3596 805,3596 805,3616" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M283,3576 C283,3596 631,3596 631,3616" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,3576 C457,3633 631,3633 631,3690" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,3576 C631,3596 109,3596 109,3616" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,3576 C631,3633 805,3633 805,3690" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,3576 C631,3596 457,3596 457,3616" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,3576 C631,3596 283,3596 283,3616" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,3576 C631,3596 631,3596 631,3616" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,4252 C370,4272 370,4272 370,4292" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M283,4030 C283,4161 544,4161 544,4292" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M283,4474 C283,4494 544,4494 544,4514" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M283,4474 C283,4494 370,4494 370,4514" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,4030 C457,4235 283,4235 283,4440" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,4400 C457,4420 631,4420 631,4440" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,4400 C457,4420 457,4420 457,4440" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,4400 C457,4420 283,4420 283,4440" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,4030 C631,4235 283,4235 283,4440" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M805,4030 C805,4198 457,4198 457,4366" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,4474 C457,4494 370,4494 370,4514" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M283,4104 C283,4124 457,4124 457,4144" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,4178 C457,4198 544,4198 544,4218" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,4178 C457,4198 370,4198 370,4218" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M457,4104 C457,4198 544,4198 544,4292" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M370,4326 C370,4346 457,4346 457,4366" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,4326 C544,4346 457,4346 457,4366" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M544,4252 C544,4272 544,4272 544,4292" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><path d="M631,4104 C631,4272 283,4272 283,4440" fill="none" stroke="#8fa59a" stroke-width="1.2" marker-end="url(#a)" opacity="0.8"/><text x="34" y="40" font-size="16" font-weight="700" fill="#1f4d3a">packages/cli</text><rect x="382" y="58" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="80" font-size="12" text-anchor="middle" fill="#1b2420">main.ts</text><rect x="295" y="132" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="154" font-size="12" text-anchor="middle" fill="#1b2420">env.ts</text><rect x="469" y="132" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="154" font-size="12" text-anchor="middle" fill="#1b2420">run-mcp.ts</text><rect x="295" y="206" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="228" font-size="12" text-anchor="middle" fill="#1b2420">compose-mcp.ts</text><rect x="469" y="206" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="228" font-size="12" text-anchor="middle" fill="#1b2420">io.ts</text><rect x="382" y="280" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="302" font-size="12" text-anchor="middle" fill="#1b2420">compose-core.ts</text><rect x="382" y="354" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="376" font-size="12" text-anchor="middle" fill="#1b2420">system.ts</text><text x="34" y="494" font-size="16" font-weight="700" fill="#1f4d3a">packages/mcp-server</text><rect x="121" y="512" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="196" y="534" font-size="12" text-anchor="middle" fill="#1b2420">analyze.ts</text><rect x="295" y="512" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="534" font-size="12" text-anchor="middle" fill="#1b2420">next.ts</text><rect x="469" y="512" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="534" font-size="12" text-anchor="middle" fill="#1b2420">record-findings.ts</text><rect x="643" y="512" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="718" y="534" font-size="12" text-anchor="middle" fill="#1b2420">server.ts</text><rect x="121" y="586" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="196" y="608" font-size="12" text-anchor="middle" fill="#1b2420">format-task.ts</text><rect x="295" y="586" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="608" font-size="12" text-anchor="middle" fill="#1b2420">instructions.ts</text><rect x="469" y="586" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="608" font-size="12" text-anchor="middle" fill="#1b2420">tool.ts</text><rect x="643" y="586" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="718" y="608" font-size="12" text-anchor="middle" fill="#1b2420">wait.ts</text><rect x="295" y="660" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="682" font-size="12" text-anchor="middle" fill="#1b2420">format.ts</text><rect x="469" y="660" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="682" font-size="12" text-anchor="middle" fill="#1b2420">ports.ts</text><rect x="208" y="734" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="283" y="756" font-size="12" text-anchor="middle" fill="#1b2420">request-queue.ts</text><rect x="382" y="734" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="756" font-size="12" text-anchor="middle" fill="#1b2420">result.ts</text><rect x="556" y="734" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="631" y="756" font-size="12" text-anchor="middle" fill="#1b2420">runs.ts</text><text x="34" y="874" font-size="16" font-weight="700" fill="#1f4d3a">packages/kernel</text><rect x="295" y="892" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="914" font-size="12" text-anchor="middle" fill="#1b2420">flawdot.ts</text><rect x="469" y="892" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="914" font-size="12" text-anchor="middle" fill="#1b2420">no-ai-fulfiller.ts</text><rect x="295" y="966" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="988" font-size="12" text-anchor="middle" fill="#1b2420">load-report.ts</text><rect x="469" y="966" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="988" font-size="12" text-anchor="middle" fill="#1b2420">steps.ts</text><rect x="121" y="1040" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="196" y="1062" font-size="12" text-anchor="middle" fill="#1b2420">ai-analysis.ts</text><rect x="295" y="1040" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="1062" font-size="12" text-anchor="middle" fill="#1b2420">dedupe.ts</text><rect x="469" y="1040" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="1062" font-size="12" text-anchor="middle" fill="#1b2420">names.ts</text><rect x="643" y="1040" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="718" y="1062" font-size="12" text-anchor="middle" fill="#1b2420">run.ts</text><rect x="121" y="1114" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="196" y="1136" font-size="12" text-anchor="middle" fill="#1b2420">errors.ts</text><rect x="295" y="1114" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="1136" font-size="12" text-anchor="middle" fill="#1b2420">event-channel.ts</text><rect x="469" y="1114" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="1136" font-size="12" text-anchor="middle" fill="#1b2420">report.ts</text><rect x="643" y="1114" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="718" y="1136" font-size="12" text-anchor="middle" fill="#1b2420">task.ts</text><rect x="295" y="1188" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="1210" font-size="12" text-anchor="middle" fill="#1b2420">ai-session.ts</text><rect x="469" y="1188" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="1210" font-size="12" text-anchor="middle" fill="#1b2420">report-groups.ts</text><rect x="382" y="1262" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="1284" font-size="12" text-anchor="middle" fill="#1b2420">limiter.ts</text><text x="34" y="1402" font-size="16" font-weight="700" fill="#1f4d3a">packages/analyzer-ai</text><rect x="295" y="1420" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="1442" font-size="12" text-anchor="middle" fill="#1b2420">analyzers.ts</text><rect x="469" y="1420" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="1442" font-size="12" text-anchor="middle" fill="#1b2420">parse-pack.ts</text><rect x="382" y="1494" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="1516" font-size="12" text-anchor="middle" fill="#1b2420">create-ai-analyzer.ts</text><rect x="295" y="1568" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="1590" font-size="12" text-anchor="middle" fill="#1b2420">build-requests.ts</text><rect x="469" y="1568" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="1590" font-size="12" text-anchor="middle" fill="#1b2420">merge-tiles.ts</text><rect x="382" y="1642" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="1664" font-size="12" text-anchor="middle" fill="#1b2420">pack.ts</text><text x="34" y="1782" font-size="16" font-weight="700" fill="#1f4d3a">packages/analyzer-rules</text><rect x="295" y="1800" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="1822" font-size="12" text-anchor="middle" fill="#1b2420">analyzer.ts</text><rect x="469" y="1800" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="1822" font-size="12" text-anchor="middle" fill="#1b2420">default-catalog.ts</text><rect x="208" y="1874" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="283" y="1896" font-size="12" text-anchor="middle" fill="#1b2420">adapter.ts</text><rect x="382" y="1874" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="1896" font-size="12" text-anchor="middle" fill="#1b2420">axe-runner.ts</text><rect x="556" y="1874" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="631" y="1896" font-size="12" text-anchor="middle" fill="#1b2420">deadline.ts</text><rect x="208" y="1948" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="283" y="1970" font-size="12" text-anchor="middle" fill="#1b2420">catalog.ts</text><rect x="382" y="1948" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="1970" font-size="12" text-anchor="middle" fill="#1b2420">evidence.ts</text><rect x="556" y="1948" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="631" y="1970" font-size="12" text-anchor="middle" fill="#1b2420">principle.ts</text><rect x="295" y="2022" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="2044" font-size="12" text-anchor="middle" fill="#1b2420">severity.ts</text><rect x="469" y="2022" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="2044" font-size="12" text-anchor="middle" fill="#1b2420">wcag-criteria.ts</text><rect x="382" y="2096" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="2118" font-size="12" text-anchor="middle" fill="#1b2420">axe-results.ts</text><rect x="382" y="2170" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="2192" font-size="12" text-anchor="middle" fill="#1b2420">text.ts</text><text x="34" y="2310" font-size="16" font-weight="700" fill="#1f4d3a">packages/ai-provider</text><rect x="121" y="2328" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="196" y="2350" font-size="12" text-anchor="middle" fill="#1b2420">fake-provider.ts</text><rect x="295" y="2328" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="2350" font-size="12" text-anchor="middle" fill="#1b2420">mcp-fulfiller.ts</text><rect x="469" y="2328" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="2350" font-size="12" text-anchor="middle" fill="#1b2420">provider-fulfiller.ts</text><rect x="643" y="2328" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="718" y="2350" font-size="12" text-anchor="middle" fill="#1b2420">record.ts</text><rect x="295" y="2402" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="2424" font-size="12" text-anchor="middle" fill="#1b2420">abort.ts</text><rect x="469" y="2402" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="2424" font-size="12" text-anchor="middle" fill="#1b2420">fixture-file.ts</text><rect x="382" y="2476" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="2498" font-size="12" text-anchor="middle" fill="#1b2420">fixture-key.ts</text><text x="34" y="2616" font-size="16" font-weight="700" fill="#1f4d3a">packages/annotation</text><rect x="295" y="2634" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="2656" font-size="12" text-anchor="middle" fill="#1b2420">annotator.ts</text><rect x="469" y="2634" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="2656" font-size="12" text-anchor="middle" fill="#1b2420">shrink.ts</text><rect x="382" y="2708" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="2730" font-size="12" text-anchor="middle" fill="#1b2420">svg.ts</text><rect x="382" y="2782" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="2804" font-size="12" text-anchor="middle" fill="#1b2420">layout.ts</text><rect x="382" y="2856" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="2878" font-size="12" text-anchor="middle" fill="#1b2420">legend.ts</text><rect x="208" y="2930" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="283" y="2952" font-size="12" text-anchor="middle" fill="#1b2420">geometry.ts</text><rect x="382" y="2930" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="2952" font-size="12" text-anchor="middle" fill="#1b2420">glyphs.ts</text><rect x="556" y="2930" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="631" y="2952" font-size="12" text-anchor="middle" fill="#1b2420">theme.ts</text><text x="34" y="3070" font-size="16" font-weight="700" fill="#1f4d3a">packages/storage</text><rect x="208" y="3088" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="283" y="3110" font-size="12" text-anchor="middle" fill="#1b2420">artifact-store.ts</text><rect x="382" y="3088" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="3110" font-size="12" text-anchor="middle" fill="#1b2420">secret-store.ts</text><rect x="556" y="3088" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="631" y="3110" font-size="12" text-anchor="middle" fill="#1b2420">storage.ts</text><rect x="121" y="3162" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="196" y="3184" font-size="12" text-anchor="middle" fill="#1b2420">findings.ts</text><rect x="295" y="3162" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="3184" font-size="12" text-anchor="middle" fill="#1b2420">projects.ts</text><rect x="469" y="3162" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="3184" font-size="12" text-anchor="middle" fill="#1b2420">runs.ts</text><rect x="643" y="3162" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="718" y="3184" font-size="12" text-anchor="middle" fill="#1b2420">settings.ts</text><rect x="295" y="3236" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="3258" font-size="12" text-anchor="middle" fill="#1b2420">compare.ts</text><rect x="469" y="3236" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="3258" font-size="12" text-anchor="middle" fill="#1b2420">project-id.ts</text><text x="34" y="3376" font-size="16" font-weight="700" fill="#1f4d3a">packages/capture</text><rect x="382" y="3394" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="3416" font-size="12" text-anchor="middle" fill="#1b2420">capture.ts</text><rect x="34" y="3468" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="109" y="3490" font-size="12" text-anchor="middle" fill="#1b2420">aria.ts</text><rect x="208" y="3468" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="283" y="3490" font-size="12" text-anchor="middle" fill="#1b2420">browser-provider.ts</text><rect x="382" y="3468" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="3490" font-size="12" text-anchor="middle" fill="#1b2420">collect.ts</text><rect x="556" y="3468" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="631" y="3490" font-size="12" text-anchor="middle" fill="#1b2420">marked.ts</text><rect x="730" y="3468" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="805" y="3490" font-size="12" text-anchor="middle" fill="#1b2420">measure-path.ts</text><rect x="34" y="3542" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="109" y="3564" font-size="12" text-anchor="middle" fill="#1b2420">measure.ts</text><rect x="208" y="3542" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="283" y="3564" font-size="12" text-anchor="middle" fill="#1b2420">navigation.ts</text><rect x="382" y="3542" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="3564" font-size="12" text-anchor="middle" fill="#1b2420">raw.ts</text><rect x="556" y="3542" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="631" y="3564" font-size="12" text-anchor="middle" fill="#1b2420">stabilize.ts</text><rect x="730" y="3542" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="805" y="3564" font-size="12" text-anchor="middle" fill="#1b2420">viewports.ts</text><rect x="34" y="3616" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="109" y="3638" font-size="12" text-anchor="middle" fill="#1b2420">apply-style.ts</text><rect x="208" y="3616" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="283" y="3638" font-size="12" text-anchor="middle" fill="#1b2420">banner-rules.ts</text><rect x="382" y="3616" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="3638" font-size="12" text-anchor="middle" fill="#1b2420">banners.ts</text><rect x="556" y="3616" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="631" y="3638" font-size="12" text-anchor="middle" fill="#1b2420">guard.ts</text><rect x="730" y="3616" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="805" y="3638" font-size="12" text-anchor="middle" fill="#1b2420">login-form.ts</text><rect x="34" y="3690" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="109" y="3712" font-size="12" text-anchor="middle" fill="#1b2420">measure-path.ts</text><rect x="208" y="3690" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="283" y="3712" font-size="12" text-anchor="middle" fill="#1b2420">overlay.ts</text><rect x="382" y="3690" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="3712" font-size="12" text-anchor="middle" fill="#1b2420">png.ts</text><rect x="556" y="3690" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="631" y="3712" font-size="12" text-anchor="middle" fill="#1b2420">set-of-marks.ts</text><rect x="730" y="3690" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="805" y="3712" font-size="12" text-anchor="middle" fill="#1b2420">settle.ts</text><rect x="382" y="3764" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="3786" font-size="12" text-anchor="middle" fill="#1b2420">tiles.ts</text><rect x="382" y="3838" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="3860" font-size="12" text-anchor="middle" fill="#1b2420">navigation-errors.ts</text><text x="34" y="3978" font-size="16" font-weight="700" fill="#1f4d3a">packages/core-model</text><rect x="34" y="3996" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="109" y="4018" font-size="12" text-anchor="middle" fill="#1b2420">ai-axe.ts</text><rect x="208" y="3996" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="283" y="4018" font-size="12" text-anchor="middle" fill="#1b2420">analysis.ts</text><rect x="382" y="3996" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="4018" font-size="12" text-anchor="middle" fill="#1b2420">events.ts</text><rect x="556" y="3996" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="631" y="4018" font-size="12" text-anchor="middle" fill="#1b2420">marks.ts</text><rect x="730" y="3996" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="805" y="4018" font-size="12" text-anchor="middle" fill="#1b2420">numbering.ts</text><rect x="208" y="4070" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="283" y="4092" font-size="12" text-anchor="middle" fill="#1b2420">plugins.ts</text><rect x="382" y="4070" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="4092" font-size="12" text-anchor="middle" fill="#1b2420">report.ts</text><rect x="556" y="4070" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="631" y="4092" font-size="12" text-anchor="middle" fill="#1b2420">tiles.ts</text><rect x="382" y="4144" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="4166" font-size="12" text-anchor="middle" fill="#1b2420">ports.ts</text><rect x="295" y="4218" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="4240" font-size="12" text-anchor="middle" fill="#1b2420">ai-request.ts</text><rect x="469" y="4218" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="4240" font-size="12" text-anchor="middle" fill="#1b2420">settings.ts</text><rect x="295" y="4292" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="4314" font-size="12" text-anchor="middle" fill="#1b2420">schemas.ts</text><rect x="469" y="4292" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="4314" font-size="12" text-anchor="middle" fill="#1b2420">scoring.ts</text><rect x="382" y="4366" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="4388" font-size="12" text-anchor="middle" fill="#1b2420">finding.ts</text><rect x="208" y="4440" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="283" y="4462" font-size="12" text-anchor="middle" fill="#1b2420">domain.ts</text><rect x="382" y="4440" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="457" y="4462" font-size="12" text-anchor="middle" fill="#1b2420">parse.ts</text><rect x="556" y="4440" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="631" y="4462" font-size="12" text-anchor="middle" fill="#1b2420">sha256.ts</text><rect x="295" y="4514" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="370" y="4536" font-size="12" text-anchor="middle" fill="#1b2420">errors.ts</text><rect x="469" y="4514" width="150" height="34" rx="6" fill="#f3f6f4" stroke="#1f4d3a" stroke-width="1.2"/><text x="544" y="4536" font-size="12" text-anchor="middle" fill="#1b2420">ids.ts</text><text x="34" y="4608" font-size="11" fill="#5b6b63">An arrow goes from a module to one it imports. Indirect imports are omitted. Foundations are at the bottom of each panel.</text><text x="34" y="4623" font-size="11" fill="#5b6b63">Packages depend on each other from the top of this list downwards: cli, mcp-server, kernel, then the plugins, then core-model.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="7103" viewBox="0 0 1040 7103" font-family="Atkinson Hyperlegible, Arial, sans-serif"><title>FlawDot module dependencies</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#648777"/></marker></defs><rect width="100%" height="100%" fill="white"/><text x="30" y="34" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/cli</text>
+<text x="1010" y="34" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">7 modules</text>
+<path d="M520,362 C520,389 520,389 520,416" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>compose-core.ts imports system.ts</title></path>
+<path d="M420,272 C420,299 520,299 520,326" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>compose-mcp.ts imports compose-core.ts</title></path>
+<path d="M520,92 C520,119 620,119 620,146" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>main.ts imports run-mcp.ts</title></path>
+<path d="M520,92 C520,119 420,119 420,146" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>main.ts imports env.ts</title></path>
+<path d="M620,182 C620,209 420,209 420,236" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>run-mcp.ts imports compose-mcp.ts</title></path>
+<path d="M620,182 C620,209 620,209 620,236" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>run-mcp.ts imports io.ts</title></path>
+<rect x="432" y="56" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="520" y="79" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">main.ts</text>
+<rect x="332" y="146" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="169" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">env.ts</text>
+<rect x="532" y="146" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="169" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">run-mcp.ts</text>
+<rect x="332" y="236" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="259" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">compose-mcp.ts</text>
+<rect x="532" y="236" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="259" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">io.ts</text>
+<rect x="432" y="326" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="349" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">compose-core.ts</text>
+<rect x="432" y="416" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="439" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">system.ts</text>
+<path d="M30 485H1010" stroke="#cfdfd5"/>
+<text x="30" y="525" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/mcp-server</text>
+<text x="1010" y="525" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">25 modules</text>
+<path d="M120,943 C120,970 420,970 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding-target.ts imports format.ts</title></path>
+<path d="M320,943 C320,970 420,970 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>format-site.ts imports format.ts</title></path>
+<path d="M520,943 C520,970 420,970 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>format-task.ts imports format.ts</title></path>
+<path d="M420,1033 C420,1060 220,1060 220,1087" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>format.ts imports runs.ts</title></path>
+<path d="M920,943 C920,970 620,970 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>past-runs.ts imports tool.ts</title></path>
+<path d="M420,1123 C420,1150 420,1150 420,1177" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ports.ts imports request-queue.ts</title></path>
+<path d="M420,1123 C420,1150 620,1150 620,1177" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ports.ts imports result.ts</title></path>
+<path d="M520,583 C520,610 520,610 520,637" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>server.ts imports tools/index.ts</title></path>
+<path d="M520,583 C520,610 720,610 720,637" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>server.ts imports confirm.ts</title></path>
+<path d="M520,583 C520,610 320,610 320,637" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>server.ts imports instructions.ts</title></path>
+<path d="M620,1033 C620,1060 220,1060 220,1087" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tool.ts imports runs.ts</title></path>
+<path d="M620,1033 C620,1060 420,1060 420,1087" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tool.ts imports ports.ts</title></path>
+<path d="M620,1033 C620,1060 820,1060 820,1087" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tool.ts imports logins.ts</title></path>
+<path d="M620,1033 C620,1060 620,1060 620,1087" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tool.ts imports discoveries.ts</title></path>
+<path d="M520,673 C520,700 420,700 420,727" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/discover.ts</title></path>
+<path d="M520,673 C520,700 620,700 620,727" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/history.ts</title></path>
+<path d="M520,673 C520,700 220,700 220,727" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/analyze.ts</title></path>
+<path d="M520,673 C520,700 820,700 820,727" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/cancel.ts</title></path>
+<path d="M620,853 C620,880 720,880 720,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/login.ts imports wait.ts</title></path>
+<path d="M820,853 C820,880 720,880 720,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/next.ts imports wait.ts</title></path>
+<path d="M820,853 C820,880 520,880 520,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/next.ts imports format-task.ts</title></path>
+<path d="M820,853 C820,880 920,880 920,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/next.ts imports past-runs.ts</title></path>
+<path d="M220,853 C220,880 320,880 320,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/set-finding-state.ts imports format-site.ts</title></path>
+<path d="M220,853 C220,880 120,880 120,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/set-finding-state.ts imports finding-target.ts</title></path>
+<path d="M220,763 C220,787 317,767 317,791 V878 C317,902 320,882 320,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/analyze.ts imports format-site.ts</title></path>
+<path d="M820,763 C820,787 917,767 917,791 V878 C917,902 920,882 920,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/cancel.ts imports past-runs.ts</title></path>
+<path d="M820,763 C820,787 517,767 517,791 V878 C517,902 320,882 320,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/cancel.ts imports format-site.ts</title></path>
+<path d="M420,763 C420,797 320,777 320,801 V868 C320,892 320,872 320,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/discover.ts imports format-site.ts</title></path>
+<path d="M620,763 C620,797 520,777 520,801 V868 C520,892 320,872 320,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/history.ts imports format-site.ts</title></path>
+<path d="M520,673 C520,697 523,677 523,701 V788 C523,812 620,792 620,817" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/login.ts</title></path>
+<path d="M520,673 C520,697 526,677 526,701 V788 C526,812 420,792 420,817" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/record-findings.ts</title></path>
+<path d="M520,673 C520,697 323,677 323,701 V788 C323,812 220,792 220,817" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/set-finding-state.ts</title></path>
+<path d="M520,673 C520,697 717,677 717,701 V788 C717,812 820,792 820,817" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/next.ts</title></path>
+<path d="M620,853 C620,877 417,857 417,881 V968 C417,992 420,972 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/login.ts imports format.ts</title></path>
+<path d="M620,853 C620,877 617,857 617,881 V968 C617,992 620,972 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/login.ts imports tool.ts</title></path>
+<path d="M420,853 C420,887 420,867 420,891 V958 C420,982 620,962 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/record-findings.ts imports tool.ts</title></path>
+<path d="M220,853 C220,877 217,857 217,881 V968 C217,992 620,972 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/set-finding-state.ts imports tool.ts</title></path>
+<path d="M220,763 C220,787 15,767 15,791 V968 C15,992 620,972 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/analyze.ts imports tool.ts</title></path>
+<path d="M420,763 C420,787 1019,767 1019,791 V968 C1019,992 620,972 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/discover.ts imports tool.ts</title></path>
+<path d="M620,763 C620,797 1022,777 1022,801 V958 C1022,982 620,962 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/history.ts imports tool.ts</title></path>
+<path d="M720,673 C720,697 1025,677 1025,701 V968 C1025,992 620,972 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>confirm.ts imports tool.ts</title></path>
+<rect x="432" y="547" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="520" y="570" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">server.ts</text>
+<rect x="632" y="637" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="660" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">confirm.ts</text>
+<rect x="232" y="637" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="660" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">instructions.ts</text>
+<rect x="432" y="637" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="660" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/index.ts</text>
+<rect x="132" y="727" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="750" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/analyze.ts</text>
+<rect x="732" y="727" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="750" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/cancel.ts</text>
+<rect x="332" y="727" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="750" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/discover.ts</text>
+<rect x="532" y="727" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="750" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/history.ts</text>
+<rect x="532" y="817" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="840" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/login.ts</text>
+<rect x="732" y="817" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="840" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/next.ts</text>
+<rect x="332" y="817" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="840" text-anchor="middle" font-size="11.2" font-weight="400" fill="#182e24">tools/record-findings.ts</text>
+<rect x="132" y="817" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="840" text-anchor="middle" font-size="10.4" font-weight="400" fill="#182e24">tools/set-finding-state.ts</text>
+<rect x="32" y="907" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="120" y="930" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">finding-target.ts</text>
+<rect x="232" y="907" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="930" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">format-site.ts</text>
+<rect x="432" y="907" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="930" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">format-task.ts</text>
+<rect x="832" y="907" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="920" y="930" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">past-runs.ts</text>
+<rect x="632" y="907" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="930" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">wait.ts</text>
+<rect x="332" y="997" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="1020" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">format.ts</text>
+<rect x="532" y="997" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="1020" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tool.ts</text>
+<rect x="532" y="1087" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="1110" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">discoveries.ts</text>
+<rect x="732" y="1087" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="1110" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">logins.ts</text>
+<rect x="332" y="1087" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="1110" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ports.ts</text>
+<rect x="132" y="1087" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="1110" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">runs.ts</text>
+<rect x="332" y="1177" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="1200" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">request-queue.ts</text>
+<rect x="532" y="1177" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="1200" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">result.ts</text>
+<path d="M30 1246H1010" stroke="#cfdfd5"/>
+<text x="30" y="1286" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/kernel</text>
+<text x="1010" y="1286" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">24 modules</text>
+<path d="M320,1884 C320,1911 620,1911 620,1938" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ai-session.ts imports limiter.ts</title></path>
+<path d="M520,1884 C520,1911 420,1911 420,1938" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>compare.ts imports number-visible.ts</title></path>
+<path d="M420,1344 C420,1371 520,1371 520,1398" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports finding-state.ts</title></path>
+<path d="M420,1344 C420,1371 320,1371 320,1398" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports estimate.ts</title></path>
+<path d="M420,1344 C420,1371 720,1371 720,1398" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports history.ts</title></path>
+<path d="M520,1704 C520,1731 820,1731 820,1758" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>load-report.ts imports report.ts</title></path>
+<path d="M520,1524 C520,1551 820,1551 820,1578" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>login.ts imports run.ts</title></path>
+<path d="M820,1794 C820,1821 520,1821 520,1848" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>report.ts imports compare.ts</title></path>
+<path d="M820,1794 C820,1821 720,1821 720,1848" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>report.ts imports report-groups.ts</title></path>
+<path d="M720,1524 C720,1551 820,1551 820,1578" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>retry.ts imports run.ts</title></path>
+<path d="M820,1614 C820,1641 320,1641 320,1668" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>run.ts imports scheduler.ts</title></path>
+<path d="M820,1614 C820,1641 720,1641 720,1668" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>run.ts imports event-channel.ts</title></path>
+<path d="M820,1614 C820,1641 520,1641 520,1668" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>run.ts imports load-report.ts</title></path>
+<path d="M320,1704 C320,1731 420,1731 420,1758" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>scheduler.ts imports task.ts</title></path>
+<path d="M320,1704 C320,1731 620,1731 620,1758" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>scheduler.ts imports pool.ts</title></path>
+<path d="M320,1704 C320,1731 220,1731 220,1758" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>scheduler.ts imports errors.ts</title></path>
+<path d="M320,1524 C320,1551 420,1551 420,1578" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>steps.ts imports dedupe.ts</title></path>
+<path d="M320,1524 C320,1551 620,1551 620,1578" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>steps.ts imports names.ts</title></path>
+<path d="M320,1524 C320,1551 220,1551 220,1578" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>steps.ts imports ai-analysis.ts</title></path>
+<path d="M420,1794 C420,1821 320,1821 320,1848" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>task.ts imports ai-session.ts</title></path>
+<path d="M220,1614 C220,1638 217,1618 217,1642 V1729 C217,1753 220,1733 220,1758" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ai-analysis.ts imports errors.ts</title></path>
+<path d="M520,1434 C520,1458 617,1438 617,1462 V1549 C617,1573 820,1553 820,1578" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding-state.ts imports run.ts</title></path>
+<path d="M420,1344 C420,1368 417,1348 417,1372 V1459 C417,1483 320,1463 320,1488" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports steps.ts</title></path>
+<path d="M420,1344 C420,1378 420,1358 420,1382 V1449 C420,1473 720,1453 720,1488" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports retry.ts</title></path>
+<path d="M420,1344 C420,1368 423,1348 423,1372 V1459 C423,1483 520,1463 520,1488" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports login.ts</title></path>
+<path d="M720,1434 C720,1458 817,1438 817,1462 V1549 C817,1573 820,1553 820,1578" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>history.ts imports run.ts</title></path>
+<path d="M620,1794 C620,1828 620,1808 620,1832 V1899 C620,1923 620,1903 620,1938" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pool.ts imports limiter.ts</title></path>
+<path d="M220,1614 C220,1638 117,1618 117,1642 V1819 C117,1843 320,1823 320,1848" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ai-analysis.ts imports ai-session.ts</title></path>
+<path d="M320,1524 C320,1558 120,1538 120,1562 V1719 C120,1743 420,1723 420,1758" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>steps.ts imports task.ts</title></path>
+<path d="M320,1434 C320,1458 123,1438 123,1462 V1819 C123,1843 320,1823 320,1848" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>estimate.ts imports ai-session.ts</title></path>
+<path d="M320,1524 C320,1548 15,1528 15,1552 V1909 C15,1933 420,1913 420,1938" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>steps.ts imports number-visible.ts</title></path>
+<rect x="332" y="1308" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="420" y="1331" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">flawdot.ts</text>
+<rect x="532" y="1308" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="1331" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">no-ai-fulfiller.ts</text>
+<rect x="232" y="1398" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="1421" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">estimate.ts</text>
+<rect x="432" y="1398" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="1421" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">finding-state.ts</text>
+<rect x="632" y="1398" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="1421" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">history.ts</text>
+<rect x="432" y="1488" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="1511" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">login.ts</text>
+<rect x="632" y="1488" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="1511" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">retry.ts</text>
+<rect x="232" y="1488" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="1511" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">steps.ts</text>
+<rect x="132" y="1578" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="1601" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ai-analysis.ts</text>
+<rect x="332" y="1578" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="1601" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">dedupe.ts</text>
+<rect x="532" y="1578" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="1601" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">names.ts</text>
+<rect x="732" y="1578" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="1601" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">run.ts</text>
+<rect x="632" y="1668" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="1691" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">event-channel.ts</text>
+<rect x="432" y="1668" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="1691" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">load-report.ts</text>
+<rect x="232" y="1668" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="1691" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">scheduler.ts</text>
+<rect x="132" y="1758" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="1781" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">errors.ts</text>
+<rect x="532" y="1758" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="1781" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pool.ts</text>
+<rect x="732" y="1758" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="1781" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">report.ts</text>
+<rect x="332" y="1758" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="1781" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">task.ts</text>
+<rect x="232" y="1848" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="1871" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ai-session.ts</text>
+<rect x="432" y="1848" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="1871" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">compare.ts</text>
+<rect x="632" y="1848" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="1871" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">report-groups.ts</text>
+<rect x="532" y="1938" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="1961" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">limiter.ts</text>
+<rect x="332" y="1938" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="1961" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">number-visible.ts</text>
+<path d="M30 2007H1010" stroke="#cfdfd5"/>
+<text x="30" y="2047" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/analyzer-ai</text>
+<text x="1010" y="2047" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">7 modules</text>
+<path d="M420,2105 C420,2132 620,2132 620,2159" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analyzers.ts imports create-ai-analyzer.ts</title></path>
+<path d="M420,2105 C420,2132 420,2132 420,2159" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analyzers.ts imports pack.generated.ts</title></path>
+<path d="M420,2285 C420,2312 520,2312 520,2339" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>build-requests.ts imports pack.ts</title></path>
+<path d="M620,2195 C620,2222 620,2222 620,2249" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>create-ai-analyzer.ts imports merge-tiles.ts</title></path>
+<path d="M620,2195 C620,2222 420,2222 420,2249" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>create-ai-analyzer.ts imports build-requests.ts</title></path>
+<path d="M420,2195 C420,2219 517,2199 517,2223 V2310 C517,2334 520,2314 520,2339" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pack.generated.ts imports pack.ts</title></path>
+<path d="M620,2105 C620,2139 520,2119 520,2143 V2300 C520,2324 520,2304 520,2339" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>parse-pack.ts imports pack.ts</title></path>
+<rect x="332" y="2069" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="420" y="2092" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">analyzers.ts</text>
+<rect x="532" y="2069" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="620" y="2092" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">parse-pack.ts</text>
+<rect x="532" y="2159" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="2182" text-anchor="middle" font-size="12.9" font-weight="400" fill="#182e24">create-ai-analyzer.ts</text>
+<rect x="332" y="2159" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="2182" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pack.generated.ts</text>
+<rect x="332" y="2249" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="2272" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">build-requests.ts</text>
+<rect x="532" y="2249" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="2272" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">merge-tiles.ts</text>
+<rect x="432" y="2339" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="2362" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pack.ts</text>
+<path d="M30 2408H1010" stroke="#cfdfd5"/>
+<text x="30" y="2448" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/analyzer-rules</text>
+<text x="1010" y="2448" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">12 modules</text>
+<path d="M320,2596 C320,2623 720,2623 720,2650" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>adapter.ts imports principle.ts</title></path>
+<path d="M320,2596 C320,2623 520,2623 520,2650" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>adapter.ts imports evidence.ts</title></path>
+<path d="M320,2596 C320,2623 320,2623 320,2650" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>adapter.ts imports catalog.ts</title></path>
+<path d="M620,2506 C620,2533 520,2533 520,2560" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analyzer.ts imports axe-runner.ts</title></path>
+<path d="M620,2506 C620,2533 320,2533 320,2560" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analyzer.ts imports adapter.ts</title></path>
+<path d="M620,2506 C620,2533 720,2533 720,2560" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analyzer.ts imports deadline.ts</title></path>
+<path d="M520,2866 C520,2893 520,2893 520,2920" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>axe-results.ts imports text.ts</title></path>
+<path d="M720,2686 C720,2713 620,2713 620,2740" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>principle.ts imports wcag-criteria.ts</title></path>
+<path d="M720,2686 C720,2713 420,2713 420,2740" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>principle.ts imports severity.ts</title></path>
+<path d="M420,2776 C420,2803 520,2803 520,2830" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>severity.ts imports axe-results.ts</title></path>
+<path d="M420,2506 C420,2530 417,2510 417,2534 V2621 C417,2645 320,2625 320,2650" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>default-catalog.ts imports catalog.ts</title></path>
+<path d="M520,2686 C520,2710 517,2690 517,2714 V2801 C517,2825 520,2805 520,2830" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>evidence.ts imports axe-results.ts</title></path>
+<rect x="532" y="2470" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="620" y="2493" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">analyzer.ts</text>
+<rect x="332" y="2470" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="420" y="2493" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">default-catalog.ts</text>
+<rect x="232" y="2560" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="2583" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">adapter.ts</text>
+<rect x="432" y="2560" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="2583" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">axe-runner.ts</text>
+<rect x="632" y="2560" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="2583" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">deadline.ts</text>
+<rect x="232" y="2650" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="2673" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">catalog.ts</text>
+<rect x="432" y="2650" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="2673" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">evidence.ts</text>
+<rect x="632" y="2650" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="2673" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">principle.ts</text>
+<rect x="332" y="2740" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="2763" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">severity.ts</text>
+<rect x="532" y="2740" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="2763" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">wcag-criteria.ts</text>
+<rect x="432" y="2830" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="2853" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">axe-results.ts</text>
+<rect x="432" y="2920" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="2943" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">text.ts</text>
+<path d="M30 2989H1010" stroke="#cfdfd5"/>
+<text x="30" y="3029" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/ai-provider</text>
+<text x="1010" y="3029" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">7 modules</text>
+<path d="M620,3087 C620,3114 420,3114 420,3141" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>fake-provider.ts imports abort.ts</title></path>
+<path d="M620,3087 C620,3114 620,3114 620,3141" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>fake-provider.ts imports fixture-file.ts</title></path>
+<path d="M620,3177 C620,3204 520,3204 520,3231" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>fixture-file.ts imports fixture-key.ts</title></path>
+<path d="M220,3087 C220,3114 420,3114 420,3141" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>mcp-fulfiller.ts imports abort.ts</title></path>
+<path d="M420,3087 C420,3114 420,3114 420,3141" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>provider-fulfiller.ts imports abort.ts</title></path>
+<path d="M820,3087 C820,3114 420,3114 420,3141" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>record.ts imports abort.ts</title></path>
+<path d="M820,3087 C820,3114 620,3114 620,3141" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>record.ts imports fixture-file.ts</title></path>
+<rect x="532" y="3051" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="620" y="3074" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">fake-provider.ts</text>
+<rect x="132" y="3051" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="220" y="3074" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">mcp-fulfiller.ts</text>
+<rect x="332" y="3051" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="420" y="3074" text-anchor="middle" font-size="12.9" font-weight="400" fill="#182e24">provider-fulfiller.ts</text>
+<rect x="732" y="3051" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="820" y="3074" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">record.ts</text>
+<rect x="332" y="3141" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="3164" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">abort.ts</text>
+<rect x="532" y="3141" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="3164" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">fixture-file.ts</text>
+<rect x="432" y="3231" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="3254" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">fixture-key.ts</text>
+<path d="M30 3300H1010" stroke="#cfdfd5"/>
+<text x="30" y="3340" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/annotation</text>
+<text x="1010" y="3340" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">8 modules</text>
+<path d="M420,3398 C420,3425 520,3425 520,3452" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>annotator.ts imports svg.ts</title></path>
+<path d="M520,3578 C520,3605 520,3605 520,3632" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>layout.ts imports legend.ts</title></path>
+<path d="M520,3668 C520,3695 720,3695 720,3722" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>legend.ts imports theme.ts</title></path>
+<path d="M520,3668 C520,3695 320,3695 320,3722" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>legend.ts imports geometry.ts</title></path>
+<path d="M520,3668 C520,3695 520,3695 520,3722" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>legend.ts imports glyphs.ts</title></path>
+<path d="M520,3488 C520,3515 520,3515 520,3542" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>svg.ts imports layout.ts</title></path>
+<rect x="332" y="3362" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="420" y="3385" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">annotator.ts</text>
+<rect x="532" y="3362" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="3385" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">shrink.ts</text>
+<rect x="432" y="3452" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="3475" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">svg.ts</text>
+<rect x="432" y="3542" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="3565" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">layout.ts</text>
+<rect x="432" y="3632" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="3655" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">legend.ts</text>
+<rect x="232" y="3722" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="3745" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">geometry.ts</text>
+<rect x="432" y="3722" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="3745" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">glyphs.ts</text>
+<rect x="632" y="3722" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="3745" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">theme.ts</text>
+<path d="M30 3791H1010" stroke="#cfdfd5"/>
+<text x="30" y="3831" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/storage</text>
+<text x="1010" y="3831" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">26 modules</text>
+<path d="M320,3889 C320,3916 320,3916 320,3943" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/storage.ts imports memory/runs.ts</title></path>
+<path d="M320,3889 C320,3916 120,3916 120,3943" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/storage.ts imports memory/findings.ts</title></path>
+<path d="M320,3889 C320,3916 520,3916 520,3943" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/storage.ts imports memory/projects.ts</title></path>
+<path d="M320,3889 C320,3916 720,3916 720,3943" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/storage.ts imports memory/settings.ts</title></path>
+<path d="M520,3889 C520,3916 920,3916 920,3943" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/create.ts imports secrets/file.ts</title></path>
+<path d="M120,4069 C120,4096 720,4096 720,4123" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/keyring.ts imports secrets/api-key.ts</title></path>
+<path d="M320,4249 C320,4276 420,4276 420,4303" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/private-file.ts imports secrets/restrict.ts</title></path>
+<path d="M420,4339 C420,4366 420,4366 420,4393" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/restrict.ts imports secrets/errors.ts</title></path>
+<path d="M520,4249 C520,4276 420,4276 420,4303" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/db.ts imports secrets/restrict.ts</title></path>
+<path d="M520,4249 C520,4276 620,4276 620,4303" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/db.ts imports sqlite/migrations.ts</title></path>
+<path d="M620,4339 C620,4366 620,4366 620,4393" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/migrations.ts imports sqlite/tx.ts</title></path>
+<path d="M320,4069 C320,4096 520,4096 520,4123" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/projects.ts imports project-id.ts</title></path>
+<path d="M620,4429 C620,4456 520,4456 520,4483" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/tx.ts imports sqlite/errors.ts</title></path>
+<path d="M120,3979 C120,4003 217,3983 217,4007 V4094 C217,4118 320,4098 320,4123" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/findings.ts imports compare.ts</title></path>
+<path d="M520,3979 C520,4003 417,3983 417,4007 V4094 C417,4118 320,4098 320,4123" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/projects.ts imports compare.ts</title></path>
+<path d="M520,3979 C520,4003 617,3983 617,4007 V4094 C617,4118 520,4098 520,4123" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/projects.ts imports project-id.ts</title></path>
+<path d="M320,3979 C320,4013 220,3993 220,4017 V4084 C220,4108 320,4088 320,4123" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/runs.ts imports compare.ts</title></path>
+<path d="M520,3889 C520,3923 420,3903 420,3927 V3994 C420,4018 120,3998 120,4033" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/create.ts imports secrets/keyring.ts</title></path>
+<path d="M920,3979 C920,4003 817,3983 817,4007 V4094 C817,4118 720,4098 720,4123" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/file.ts imports secrets/api-key.ts</title></path>
+<path d="M520,4069 C520,4103 620,4083 620,4107 V4174 C620,4198 520,4178 520,4213" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/findings.ts imports sqlite/db.ts</title></path>
+<path d="M320,4069 C320,4093 423,4073 423,4097 V4184 C423,4208 520,4188 520,4213" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/projects.ts imports sqlite/db.ts</title></path>
+<path d="M720,4069 C720,4093 623,4073 623,4097 V4184 C623,4208 520,4188 520,4213" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/runs.ts imports sqlite/db.ts</title></path>
+<path d="M920,4069 C920,4093 917,4073 917,4097 V4184 C917,4208 720,4188 720,4213" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/settings.ts imports settings-merge.ts</title></path>
+<path d="M920,4069 C920,4103 820,4083 820,4107 V4174 C820,4198 520,4178 520,4213" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/settings.ts imports sqlite/db.ts</title></path>
+<path d="M720,3889 C720,3913 823,3893 823,3917 V4004 C823,4028 720,4008 720,4033" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/storage.ts imports sqlite/runs.ts</title></path>
+<path d="M720,3889 C720,3913 626,3893 626,3917 V4004 C626,4028 520,4008 520,4033" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/storage.ts imports sqlite/findings.ts</title></path>
+<path d="M720,3889 C720,3913 426,3893 426,3917 V4004 C426,4028 320,4008 320,4033" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/storage.ts imports sqlite/projects.ts</title></path>
+<path d="M720,3889 C720,3913 1019,3893 1019,3917 V4004 C1019,4028 920,4008 920,4033" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/storage.ts imports sqlite/settings.ts</title></path>
+<path d="M920,3889 C920,3913 826,3893 826,3917 V4094 C826,4118 720,4098 720,4123" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/secret-store.ts imports secrets/api-key.ts</title></path>
+<path d="M720,3979 C720,4003 614,3983 614,4007 V4184 C614,4208 720,4188 720,4213" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/settings.ts imports settings-merge.ts</title></path>
+<path d="M920,3979 C920,4013 1022,3993 1022,4017 V4174 C1022,4198 320,4178 320,4213" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/file.ts imports secrets/private-file.ts</title></path>
+<path d="M120,3889 C120,3913 223,3893 223,3917 V4184 C223,4208 320,4188 320,4213" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>artifact-store.ts imports secrets/private-file.ts</title></path>
+<path d="M120,4069 C120,4093 117,4073 117,4097 V4364 C117,4388 420,4368 420,4393" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/keyring.ts imports secrets/errors.ts</title></path>
+<rect x="32" y="3853" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="120" y="3876" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">artifact-store.ts</text>
+<rect x="832" y="3853" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="920" y="3876" text-anchor="middle" font-size="12.3" font-weight="400" fill="#182e24">memory/secret-store.ts</text>
+<rect x="232" y="3853" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="320" y="3876" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/storage.ts</text>
+<rect x="432" y="3853" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="520" y="3876" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/create.ts</text>
+<rect x="632" y="3853" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="720" y="3876" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/storage.ts</text>
+<rect x="32" y="3943" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="120" y="3966" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/findings.ts</text>
+<rect x="432" y="3943" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="3966" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/projects.ts</text>
+<rect x="232" y="3943" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="3966" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/runs.ts</text>
+<rect x="632" y="3943" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="3966" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/settings.ts</text>
+<rect x="832" y="3943" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="920" y="3966" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/file.ts</text>
+<rect x="32" y="4033" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="120" y="4056" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/keyring.ts</text>
+<rect x="432" y="4033" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="4056" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/findings.ts</text>
+<rect x="232" y="4033" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="4056" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/projects.ts</text>
+<rect x="632" y="4033" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="4056" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/runs.ts</text>
+<rect x="832" y="4033" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="920" y="4056" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/settings.ts</text>
+<rect x="232" y="4123" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="4146" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">compare.ts</text>
+<rect x="432" y="4123" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="4146" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">project-id.ts</text>
+<rect x="632" y="4123" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="4146" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/api-key.ts</text>
+<rect x="232" y="4213" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="4236" text-anchor="middle" font-size="11.7" font-weight="400" fill="#182e24">secrets/private-file.ts</text>
+<rect x="632" y="4213" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="4236" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">settings-merge.ts</text>
+<rect x="432" y="4213" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="4236" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/db.ts</text>
+<rect x="332" y="4303" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="4326" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/restrict.ts</text>
+<rect x="532" y="4303" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="4326" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/migrations.ts</text>
+<rect x="332" y="4393" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="4416" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/errors.ts</text>
+<rect x="532" y="4393" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="4416" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/tx.ts</text>
+<rect x="432" y="4483" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="4506" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/errors.ts</text>
+<path d="M30 4552H1010" stroke="#cfdfd5"/>
+<text x="30" y="4592" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/discovery</text>
+<text x="1010" y="4592" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">19 modules</text>
+<path d="M320,5010 C320,5037 520,5037 520,5064" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>crawl.ts imports pool.ts</title></path>
+<path d="M320,5010 C320,5037 720,5037 720,5064" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>crawl.ts imports skeleton.ts</title></path>
+<path d="M320,5010 C320,5037 320,5037 320,5064" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>crawl.ts imports rendered.ts</title></path>
+<path d="M620,4650 C620,4677 520,4677 520,4704" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>discover.ts imports inspect.ts</title></path>
+<path d="M520,4920 C520,4947 320,4947 320,4974" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>find-pages.ts imports crawl.ts</title></path>
+<path d="M520,4920 C520,4947 720,4947 720,4974" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>find-pages.ts imports sample.ts</title></path>
+<path d="M520,4920 C520,4947 520,4947 520,4974" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>find-pages.ts imports pattern.ts</title></path>
+<path d="M520,4740 C520,4767 520,4767 520,4794" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>inspect.ts imports templates.ts</title></path>
+<path d="M320,5100 C320,5127 520,5127 520,5154" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered.ts imports sources.ts</title></path>
+<path d="M720,5010 C720,5037 520,5037 520,5064" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sample.ts imports pool.ts</title></path>
+<path d="M720,5010 C720,5037 720,5037 720,5064" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sample.ts imports skeleton.ts</title></path>
+<path d="M720,5370 C720,5397 520,5397 520,5424" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sitemap.ts imports markup.ts</title></path>
+<path d="M520,5190 C520,5217 720,5217 720,5244" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports languages.ts</title></path>
+<path d="M520,5190 C520,5217 320,5217 320,5244" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports http.ts</title></path>
+<path d="M520,5190 C520,5217 520,5217 520,5244" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports links.ts</title></path>
+<path d="M520,4830 C520,4857 520,4857 520,4884" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>templates.ts imports find-pages.ts</title></path>
+<path d="M720,5280 C720,5304 617,5284 617,5308 V5395 C617,5419 520,5399 520,5424" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>languages.ts imports markup.ts</title></path>
+<path d="M520,5280 C520,5304 417,5284 417,5308 V5395 C417,5419 520,5399 520,5424" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>links.ts imports markup.ts</title></path>
+<path d="M520,5100 C520,5124 317,5104 317,5128 V5215 C317,5239 320,5219 320,5244" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pool.ts imports http.ts</title></path>
+<path d="M720,5010 C720,5044 620,5024 620,5048 V5115 C620,5139 520,5119 520,5154" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sample.ts imports sources.ts</title></path>
+<path d="M720,5100 C720,5124 717,5104 717,5128 V5215 C717,5239 720,5219 720,5244" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>skeleton.ts imports languages.ts</title></path>
+<path d="M520,5190 C520,5224 420,5204 420,5228 V5295 C420,5319 320,5299 320,5334" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports normalize.ts</title></path>
+<path d="M520,5190 C520,5214 423,5194 423,5218 V5305 C423,5329 520,5309 520,5334" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports robots.ts</title></path>
+<path d="M520,5190 C520,5214 623,5194 623,5218 V5305 C623,5329 720,5309 720,5334" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports sitemap.ts</title></path>
+<path d="M420,4650 C420,4674 217,4654 217,4678 V5215 C217,5239 320,5219 320,5244" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>fetch-http.ts imports http.ts</title></path>
+<rect x="532" y="4614" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="620" y="4637" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">discover.ts</text>
+<rect x="332" y="4614" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="420" y="4637" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">fetch-http.ts</text>
+<rect x="432" y="4704" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="4727" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">inspect.ts</text>
+<rect x="432" y="4794" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="4817" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">templates.ts</text>
+<rect x="432" y="4884" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="4907" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">find-pages.ts</text>
+<rect x="232" y="4974" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="4997" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">crawl.ts</text>
+<rect x="432" y="4974" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="4997" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pattern.ts</text>
+<rect x="632" y="4974" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="4997" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sample.ts</text>
+<rect x="432" y="5064" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="5087" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pool.ts</text>
+<rect x="232" y="5064" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="5087" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">rendered.ts</text>
+<rect x="632" y="5064" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="5087" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">skeleton.ts</text>
+<rect x="432" y="5154" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="5177" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sources.ts</text>
+<rect x="232" y="5244" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="5267" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">http.ts</text>
+<rect x="632" y="5244" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="5267" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">languages.ts</text>
+<rect x="432" y="5244" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="5267" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">links.ts</text>
+<rect x="232" y="5334" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="5357" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">normalize.ts</text>
+<rect x="432" y="5334" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="5357" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">robots.ts</text>
+<rect x="632" y="5334" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="5357" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sitemap.ts</text>
+<rect x="432" y="5424" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="5447" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">markup.ts</text>
+<path d="M30 5493H1010" stroke="#cfdfd5"/>
+<text x="30" y="5533" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/capture</text>
+<text x="1010" y="5533" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">31 modules</text>
+<path d="M320,5591 C320,5618 220,5618 220,5645" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports aria.ts</title></path>
+<path d="M320,5591 C320,5618 420,5618 420,5645" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports browser-provider.ts</title></path>
+<path d="M320,5591 C320,5618 620,5618 620,5645" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports context.ts</title></path>
+<path d="M520,5591 C520,5618 420,5618 420,5645" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>login.ts imports browser-provider.ts</title></path>
+<path d="M520,5591 C520,5618 820,5618 820,5645" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>login.ts imports deadline.ts</title></path>
+<path d="M320,5861 C320,5888 220,5888 220,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>navigation.ts imports guard.ts</title></path>
+<path d="M220,6131 C220,6158 620,6158 620,6185" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>raw.ts imports set-of-marks.ts</title></path>
+<path d="M720,5591 C720,5618 820,5618 820,5645" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports deadline.ts</title></path>
+<path d="M720,5591 C720,5618 420,5618 420,5645" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports browser-provider.ts</title></path>
+<path d="M720,5591 C720,5618 620,5618 620,5645" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports context.ts</title></path>
+<path d="M720,5861 C720,5888 620,5888 620,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>stabilize.ts imports in-page/apply-style.ts</title></path>
+<path d="M720,5861 C720,5888 220,5888 220,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>stabilize.ts imports guard.ts</title></path>
+<path d="M720,5861 C720,5888 820,5888 820,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>stabilize.ts imports in-page/banners.ts</title></path>
+<path d="M720,5861 C720,5888 420,5888 420,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>stabilize.ts imports banner-rules.ts</title></path>
+<path d="M320,5591 C320,5615 317,5595 317,5619 V5706 C317,5730 320,5710 320,5735" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports measure-path.ts</title></path>
+<path d="M320,5591 C320,5615 517,5595 517,5619 V5706 C517,5730 720,5710 720,5735" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports in-page/collect.ts</title></path>
+<path d="M320,5591 C320,5625 320,5605 320,5629 V5696 C320,5720 520,5700 520,5735" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports marked.ts</title></path>
+<path d="M320,5591 C320,5615 117,5595 117,5619 V5706 C117,5730 120,5710 120,5735" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports in-page/measure.ts</title></path>
+<path d="M520,5771 C520,5795 217,5775 217,5799 V5886 C217,5910 220,5890 220,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marked.ts imports guard.ts</title></path>
+<path d="M320,5771 C320,5805 220,5785 220,5809 V5876 C220,5900 220,5880 220,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>measure-path.ts imports guard.ts</title></path>
+<path d="M320,5861 C320,5885 323,5865 323,5889 V5976 C323,6000 220,5980 220,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>navigation.ts imports in-page/login-form.ts</title></path>
+<path d="M720,5591 C720,5615 717,5595 717,5619 V5706 C717,5730 920,5710 920,5735" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports in-page/rendered-links.ts</title></path>
+<path d="M720,5861 C720,5895 720,5875 720,5899 V5966 C720,5990 820,5970 820,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>stabilize.ts imports in-page/settle.ts</title></path>
+<path d="M320,5591 C320,5615 15,5595 15,5619 V5796 C15,5820 320,5800 320,5825" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports navigation.ts</title></path>
+<path d="M320,5591 C320,5615 1019,5595 1019,5619 V5796 C1019,5820 720,5800 720,5825" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports stabilize.ts</title></path>
+<path d="M320,5591 C320,5625 18,5605 18,5629 V5786 C18,5810 120,5790 120,5825" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports session-use.ts</title></path>
+<path d="M220,5951 C220,5975 326,5955 326,5979 V6156 C326,6180 420,6160 420,6185" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>guard.ts imports navigation-errors.ts</title></path>
+<path d="M520,5771 C520,5805 1022,5785 1022,5809 V5966 C1022,5990 620,5970 620,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marked.ts imports in-page/overlay.ts</title></path>
+<path d="M320,5771 C320,5795 21,5775 21,5799 V5976 C21,6000 420,5980 420,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>measure-path.ts imports in-page/measure-path.ts</title></path>
+<path d="M720,5591 C720,5615 1025,5595 1025,5619 V5796 C1025,5820 320,5800 320,5825" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports navigation.ts</title></path>
+<path d="M720,5591 C720,5615 1028,5595 1028,5619 V5796 C1028,5820 920,5800 920,5825" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports same-origin-route.ts</title></path>
+<path d="M720,5591 C720,5615 1016,5595 1016,5619 V5796 C1016,5820 720,5800 720,5825" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports stabilize.ts</title></path>
+<path d="M720,5591 C720,5615 1019,5595 1019,5619 V5796 C1019,5820 520,5800 520,5825" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports rendered-raw.ts</title></path>
+<path d="M520,5861 C520,5895 520,5875 520,5899 V6056 C520,6080 220,6060 220,6095" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-raw.ts imports raw.ts</title></path>
+<path d="M520,5771 C520,5795 24,5775 24,5799 V6066 C24,6090 420,6070 420,6095" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marked.ts imports png.ts</title></path>
+<path d="M520,5771 C520,5810 1022,5790 1022,5814 V6051 C1022,6075 620,6055 620,6095" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marked.ts imports tiles.ts</title></path>
+<path d="M620,5681 C620,5705 1025,5685 1025,5709 V6066 C1025,6090 820,6070 820,6095" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>context.ts imports viewports.ts</title></path>
+<path d="M720,5771 C720,5795 1028,5775 1028,5799 V6156 C1028,6180 620,6160 620,6185" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>in-page/collect.ts imports set-of-marks.ts</title></path>
+<path d="M320,5591 C320,5615 12,5595 12,5619 V6066 C12,6090 220,6070 220,6095" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports raw.ts</title></path>
+<rect x="232" y="5555" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="320" y="5578" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">capture.ts</text>
+<rect x="432" y="5555" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="520" y="5578" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">login.ts</text>
+<rect x="632" y="5555" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="720" y="5578" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">rendered-links.ts</text>
+<rect x="132" y="5645" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="5668" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">aria.ts</text>
+<rect x="332" y="5645" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="5668" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">browser-provider.ts</text>
+<rect x="532" y="5645" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="5668" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">context.ts</text>
+<rect x="732" y="5645" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="5668" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">deadline.ts</text>
+<rect x="632" y="5735" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="5758" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/collect.ts</text>
+<rect x="32" y="5735" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="120" y="5758" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/measure.ts</text>
+<rect x="832" y="5735" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="920" y="5758" text-anchor="middle" font-size="10.8" font-weight="400" fill="#182e24">in-page/rendered-links.ts</text>
+<rect x="432" y="5735" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="5758" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">marked.ts</text>
+<rect x="232" y="5735" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="5758" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">measure-path.ts</text>
+<rect x="232" y="5825" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="5848" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">navigation.ts</text>
+<rect x="432" y="5825" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="5848" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">rendered-raw.ts</text>
+<rect x="832" y="5825" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="920" y="5848" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">same-origin-route.ts</text>
+<rect x="32" y="5825" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="120" y="5848" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">session-use.ts</text>
+<rect x="632" y="5825" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="5848" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">stabilize.ts</text>
+<rect x="332" y="5915" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="5938" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">banner-rules.ts</text>
+<rect x="132" y="5915" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="5938" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">guard.ts</text>
+<rect x="532" y="5915" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="5938" text-anchor="middle" font-size="12.3" font-weight="400" fill="#182e24">in-page/apply-style.ts</text>
+<rect x="732" y="5915" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="5938" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/banners.ts</text>
+<rect x="132" y="6005" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="6028" text-anchor="middle" font-size="12.9" font-weight="400" fill="#182e24">in-page/login-form.ts</text>
+<rect x="332" y="6005" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="6028" text-anchor="middle" font-size="11.7" font-weight="400" fill="#182e24">in-page/measure-path.ts</text>
+<rect x="532" y="6005" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="6028" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/overlay.ts</text>
+<rect x="732" y="6005" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="6028" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/settle.ts</text>
+<rect x="332" y="6095" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="6118" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">png.ts</text>
+<rect x="132" y="6095" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="6118" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">raw.ts</text>
+<rect x="532" y="6095" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="6118" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tiles.ts</text>
+<rect x="732" y="6095" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="6118" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">viewports.ts</text>
+<rect x="332" y="6185" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="6208" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">navigation-errors.ts</text>
+<rect x="532" y="6185" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="6208" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">set-of-marks.ts</text>
+<path d="M30 6254H1010" stroke="#cfdfd5"/>
+<text x="30" y="6294" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/core-model</text>
+<text x="1010" y="6294" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">21 modules</text>
+<path d="M520,6622 C520,6649 420,6649 420,6676" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ai-request.ts imports schemas.ts</title></path>
+<path d="M320,6892 C320,6919 420,6919 420,6946" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>domain.ts imports ids.ts</title></path>
+<path d="M320,6892 C320,6919 620,6919 620,6946" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>domain.ts imports errors.ts</title></path>
+<path d="M520,6802 C520,6829 320,6829 320,6856" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding.ts imports domain.ts</title></path>
+<path d="M520,6802 C520,6829 520,6829 520,6856" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding.ts imports sha256.ts</title></path>
+<path d="M520,6802 C520,6829 720,6829 720,6856" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding.ts imports parse.ts</title></path>
+<path d="M720,6892 C720,6919 620,6919 620,6946" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>parse.ts imports errors.ts</title></path>
+<path d="M720,6442 C720,6469 520,6469 520,6496" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>plugins.ts imports ports.ts</title></path>
+<path d="M520,6532 C520,6559 520,6559 520,6586" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ports.ts imports ai-request.ts</title></path>
+<path d="M520,6532 C520,6559 320,6559 320,6586" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ports.ts imports session.ts</title></path>
+<path d="M520,6532 C520,6559 720,6559 720,6586" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ports.ts imports settings.ts</title></path>
+<path d="M420,6712 C420,6739 520,6739 520,6766" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>schemas.ts imports finding.ts</title></path>
+<path d="M620,6712 C620,6739 520,6739 520,6766" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>scoring.ts imports finding.ts</title></path>
+<path d="M720,6622 C720,6649 620,6649 620,6676" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>settings.ts imports scoring.ts</title></path>
+<path d="M920,6442 C920,6466 617,6446 617,6470 V6647 C617,6671 620,6651 620,6676" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>report.ts imports scoring.ts</title></path>
+<path d="M320,6622 C320,6646 317,6626 317,6650 V6827 C317,6851 320,6831 320,6856" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>session.ts imports domain.ts</title></path>
+<path d="M820,6352 C820,6376 817,6356 817,6380 V6647 C817,6671 620,6651 620,6676" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analysis.ts imports scoring.ts</title></path>
+<path d="M520,6442 C520,6466 217,6446 217,6470 V6737 C217,6761 520,6741 520,6766" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>numbering.ts imports finding.ts</title></path>
+<path d="M120,6442 C120,6466 117,6446 117,6470 V6827 C117,6851 320,6831 320,6856" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marks.ts imports domain.ts</title></path>
+<path d="M320,6442 C320,6476 220,6456 220,6480 V6817 C220,6841 320,6821 320,6856" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tiles.ts imports domain.ts</title></path>
+<path d="M420,6352 C420,6376 223,6356 223,6380 V6827 C223,6851 320,6831 320,6856" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>estimate.ts imports domain.ts</title></path>
+<path d="M620,6352 C620,6376 226,6356 226,6380 V6827 C226,6851 320,6831 320,6856" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>events.ts imports domain.ts</title></path>
+<rect x="132" y="6316" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="6339" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ai-axe.ts</text>
+<rect x="732" y="6316" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="820" y="6339" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">analysis.ts</text>
+<rect x="332" y="6316" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="420" y="6339" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">estimate.ts</text>
+<rect x="532" y="6316" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="620" y="6339" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">events.ts</text>
+<rect x="32" y="6406" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="120" y="6429" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">marks.ts</text>
+<rect x="432" y="6406" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="520" y="6429" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">numbering.ts</text>
+<rect x="632" y="6406" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="720" y="6429" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">plugins.ts</text>
+<rect x="832" y="6406" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="920" y="6429" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">report.ts</text>
+<rect x="232" y="6406" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="320" y="6429" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tiles.ts</text>
+<rect x="432" y="6496" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="6519" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ports.ts</text>
+<rect x="432" y="6586" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="6609" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ai-request.ts</text>
+<rect x="232" y="6586" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="6609" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">session.ts</text>
+<rect x="632" y="6586" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="6609" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">settings.ts</text>
+<rect x="332" y="6676" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="6699" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">schemas.ts</text>
+<rect x="532" y="6676" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="6699" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">scoring.ts</text>
+<rect x="432" y="6766" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="6789" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">finding.ts</text>
+<rect x="232" y="6856" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="6879" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">domain.ts</text>
+<rect x="632" y="6856" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="6879" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">parse.ts</text>
+<rect x="432" y="6856" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="6879" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sha256.ts</text>
+<rect x="532" y="6946" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="6969" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">errors.ts</text>
+<rect x="332" y="6946" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="6969" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ids.ts</text>
+<path d="M30 7015H1010" stroke="#cfdfd5"/>
+<text x="30" y="7055" text-anchor="start" font-size="13" font-weight="400" fill="#1f4d3a">Arrows point to imported modules. Redundant paths and package entry barrels are omitted.</text>
+<text x="30" y="7077" text-anchor="start" font-size="13" font-weight="400" fill="#1f4d3a">The kernel diagram omits the reverse type-only import of RunRepositories from run.ts.</text></svg>
