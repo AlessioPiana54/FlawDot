@@ -27,6 +27,7 @@ describe("public API", () => {
         "sessionStateSchema",
         "pathOf",
         "singlePagePlan",
+        "pagesPlan",
         "ESTIMATE",
         "estimateRun",
         "tileSchema",

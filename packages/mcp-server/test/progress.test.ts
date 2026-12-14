@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { defaultSettings, singlePagePlan, type ProgressEvent } from "@flawdot/core-model";
+import { createDiscoveryMemory } from "../src/discoveries.js";
+import { createLoginRegistry } from "../src/logins.js";
 import { createRequestQueue } from "../src/request-queue.js";
 import { createRunRegistry, type Progress } from "../src/runs.js";
 import { createNextTool } from "../src/tools/next.js";
 import { R1, connect, type Connected } from "./support/connect.js";
 import { fakeHandle } from "./support/fake-handle.js";
 import { makeReport } from "./support/report.js";
+import { stubKernel } from "./support/stub-kernel.js";
 
 const URL = "http://localhost:3000/";
 const plan = singlePagePlan(URL, {
@@ -78,13 +81,19 @@ describe("flawdot_next, with someone who wants to know how far it is", () => {
     const handle = fakeHandle(R1);
     runs.start(plan, () => handle);
     const tool = createNextTool({
-      flawdot: { analyze: () => handle, report: () => Promise.resolve(makeReport()) },
+      flawdot: {
+        ...stubKernel(),
+        analyze: () => handle,
+        report: () => Promise.resolve(makeReport()),
+      },
       settings: { get: () => Promise.resolve(defaultSettings()) },
       images: () => Promise.reject(new Error("not needed")),
       ai: { kind: "none" },
       inbox: createRequestQueue(),
       log: () => undefined,
       runs,
+      discoveries: createDiscoveryMemory(),
+      logins: createLoginRegistry(),
       waitMs: 60,
     });
     return { tool, handle };

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultSettings, singlePagePlan } from "@flawdot/core-model";
+import { createDiscoveryMemory } from "../src/discoveries.js";
+import { createLoginRegistry } from "../src/logins.js";
 import { createRequestQueue } from "../src/request-queue.js";
 import { createRunRegistry } from "../src/runs.js";
 import { textOf } from "./support/connect.js";
@@ -7,6 +9,7 @@ import { fakeHandle } from "./support/fake-handle.js";
 import { R1 } from "./support/connect.js";
 import { createNextTool } from "../src/tools/next.js";
 import { makeReport } from "./support/report.js";
+import { stubKernel } from "./support/stub-kernel.js";
 
 // The tool called without the protocol around it: a call that the client cancels never shows its answer to the client,
 // so the way it ends can only be seen here.
@@ -24,6 +27,7 @@ function setup() {
   let reports = 0;
   const tool = createNextTool({
     flawdot: {
+      ...stubKernel(),
       analyze: () => handle,
       report: () => {
         reports += 1;
@@ -36,6 +40,8 @@ function setup() {
     inbox: createRequestQueue(),
     log: () => undefined,
     runs,
+    discoveries: createDiscoveryMemory(),
+    logins: createLoginRegistry(),
     waitMs: 60_000,
   });
   return { tool, handle, reports: () => reports };

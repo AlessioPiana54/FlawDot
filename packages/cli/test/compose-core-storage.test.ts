@@ -1,0 +1,140 @@
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { BrowserProvider } from "@flawdot/capture";
+import { FlawDotError, singlePagePlan } from "@flawdot/core-model";
+import { composeCore, type CoreGraph, type CoreOptions } from "../src/compose-core.js";
+
+let home: string;
+const opened: CoreGraph[] = [];
+beforeEach(() => {
+  home = mkdtempSync(join(tmpdir(), "flawdot-core-db-"));
+});
+afterEach(async () => {
+  // A database that is open keeps its folder on Windows: close what the test opened before the folder goes.
+  for (const core of opened.splice(0)) await core.close().catch(() => undefined);
+  rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+});
+
+const compose = (options: CoreOptions): CoreGraph => {
+  const core = composeCore(options);
+  opened.push(core);
+  return core;
+};
+
+/** A browser that cannot start: a capture fails, and that is a result that is saved. */
+const brokenBrowser = (closeFails = false): BrowserProvider => ({
+  get: () => Promise.reject(new FlawDotError("INTERNAL", "Could not start Chromium.")),
+  close: () => (closeFails ? Promise.reject(new Error("could not close")) : Promise.resolve()),
+});
+
+const plan = singlePagePlan("http://127.0.0.1:9/", {
+  viewports: ["desktop"],
+  language: "en",
+  ai: { kind: "none" },
+});
+
+describe("composeCore keeps what it analyzes in the database of the home folder", () => {
+  it("makes the database in the home folder", async () => {
+    const core = compose({ home, browser: brokenBrowser() });
+    await core.createKernel("mcp").analyze(plan).done;
+
+    expect(existsSync(join(home, "flawdot.db"))).toBe(true);
+  });
+
+  it("lets a second start of FlawDot see the run, the site and the report of the first", async () => {
+    const first = compose({ home, browser: brokenBrowser() });
+    const kernel = first.createKernel("mcp");
+    const handle = kernel.analyze(plan);
+    await handle.done;
+    await first.close();
+
+    const second = compose({ home, browser: brokenBrowser() }).createKernel("mcp");
+
+    const projects = await second.projects();
+    expect(projects.map((project) => project.origin)).toEqual(["http://127.0.0.1:9"]);
+    const runs = await second.history(projects[0]?.id as NonNullable<(typeof projects)[0]>["id"]);
+    expect(runs.map((run) => run.runId)).toEqual([handle.runId]);
+    expect((await second.report(handle.runId)).run.id).toBe(handle.runId);
+  });
+
+  it("keeps the settings that the user changed", async () => {
+    const first = compose({ home, browser: brokenBrowser() });
+    await first.createKernel("mcp").settings.update({ defaultLanguage: "it" });
+    await first.close();
+
+    const settings = await compose({ home, browser: brokenBrowser() }).settings.get();
+
+    expect(settings.defaultLanguage).toBe("it");
+  });
+});
+
+describe("looking at a site does not save it", () => {
+  it("does not make a project when discovery reads a page that a script builds, because nothing was analyzed", async () => {
+    // A page with no link and no sitemap: discovery turns to the browser, which asks for the login of the site first.
+    const server = createServer((_request, response) => {
+      response.writeHead(200, { "content-type": "text/html" });
+      response.end("<!doctype html><title>shell</title><div id=app></div>");
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    try {
+      const { port } = server.address() as AddressInfo;
+      const kernel = compose({ home, browser: brokenBrowser() }).createKernel("mcp");
+
+      await kernel
+        .discover(
+          `http://127.0.0.1:${String(port)}/`,
+          { coverage: "site", viewports: ["desktop"], ai: { kind: "none" }, limit: 20 },
+          new AbortController().signal,
+        )
+        .catch(() => undefined); // the browser cannot start here: what counts is what was saved
+
+      expect(await kernel.projects()).toEqual([]);
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  });
+});
+
+describe("closing what composeCore built", () => {
+  it("closes the database too, so that nothing can be saved after it", async () => {
+    const core = compose({ home, browser: brokenBrowser() });
+    const kernel = core.createKernel("mcp");
+
+    await core.close();
+
+    await expect(kernel.projects()).rejects.toMatchObject({ code: "INTERNAL" });
+  });
+
+  it("closes the database even when the browser fails to close, and still says that it failed", async () => {
+    const core = compose({ home, browser: brokenBrowser(true) });
+    const kernel = core.createKernel("mcp");
+
+    await expect(core.close()).rejects.toThrow("could not close");
+
+    await expect(kernel.projects()).rejects.toMatchObject({ code: "INTERNAL" });
+  });
+
+  it("can be closed twice", async () => {
+    const core = compose({ home, browser: brokenBrowser() });
+
+    await core.close();
+
+    await expect(core.close()).resolves.toBeUndefined();
+  });
+});
+
+describe("a home folder that cannot hold the database", () => {
+  it("is an INTERNAL error that says so, as soon as FlawDot is composed", () => {
+    // The home is a file: the folder of the database cannot be made in it.
+    const file = join(home, "not-a-folder");
+    writeFileSync(file, "x");
+
+    expect(() => composeCore({ home: file, browser: brokenBrowser() })).toThrowError(
+      expect.objectContaining({ code: "INTERNAL" }) as Error,
+    );
+  });
+});

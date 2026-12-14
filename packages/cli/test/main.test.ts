@@ -91,12 +91,25 @@ describe("main: flawdot mcp, over real pipes", () => {
     expect(code).toBe(0);
     const result = initialized["result"] as { serverInfo: { name: string; version: string } };
     expect(result.serverInfo).toMatchObject({ name: "flawdot", version: "1.2.3" });
-    const offered = (listed["result"] as { tools: { name: string }[] }).tools.map((t) => t.name);
+    const everything = (listed["result"] as { tools: { name: string }[] }).tools.map((t) => t.name);
     // The tools that start and follow an analysis, and the one that the AI answers with (it is there when Claude Code
     // is the one that answers the AI, which is the case of this server).
+    const firstTools = ["flawdot_analyze", "flawdot_next", "flawdot_record_findings"];
+    const offered = everything.filter((name) => firstTools.includes(name));
     const tools = offered.filter((name) => name !== "flawdot_record_findings");
     expect(tools.sort()).toEqual(["flawdot_analyze", "flawdot_next"]);
     expect(offered.sort()).toEqual(["flawdot_analyze", "flawdot_next", "flawdot_record_findings"]);
+    // The ones that came later: look at the site, the past analyses, ignore a problem, stop a run, log in.
+    expect(everything.sort()).toEqual([
+      "flawdot_analyze",
+      "flawdot_cancel",
+      "flawdot_discover",
+      "flawdot_history",
+      "flawdot_login",
+      "flawdot_next",
+      "flawdot_record_findings",
+      "flawdot_set_finding_state",
+    ]);
   });
 
   it("writes only protocol messages to stdout, and nothing to stderr, in a whole session", async () => {

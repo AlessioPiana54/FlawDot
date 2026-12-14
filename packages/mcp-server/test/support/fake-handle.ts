@@ -30,7 +30,14 @@ export const summaryOf = (runId: RunId, override: Record<string, unknown> = {}):
     ...override,
   });
 
-export function fakeHandle(runId: RunId): FakeHandle {
+export interface FakeHandleOptions {
+  /** What `done` says when the run is cancelled. Default: a cancelled run of one capture, done. */
+  readonly cancelSummary?: RunSummary;
+  /** Runs when the run is cancelled, as the kernel aborts what the run waits for (a task of the AI in the queue). */
+  readonly onCancel?: () => void;
+}
+
+export function fakeHandle(runId: RunId, options: FakeHandleOptions = {}): FakeHandle {
   const events: ProgressEvent[] = [];
   const wakeups: (() => void)[] = [];
   let closed = false;
@@ -80,8 +87,9 @@ export function fakeHandle(runId: RunId): FakeHandle {
     cancel() {
       cancelCalls += 1;
       closed = true;
+      options.onCancel?.();
       wake();
-      resolveDone(summaryOf(runId, { status: "cancelled" }));
+      resolveDone(options.cancelSummary ?? summaryOf(runId, { status: "cancelled" }));
       return done.then(
         () => undefined,
         () => undefined,

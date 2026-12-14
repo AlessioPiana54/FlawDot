@@ -1,6 +1,11 @@
 import type { ToolDefinition, ToolDeps } from "../tool.js";
 import { createAnalyzeTool } from "./analyze.js";
+import { createCancelTool } from "./cancel.js";
+import { createDiscoverTool } from "./discover.js";
+import { createHistoryTool } from "./history.js";
+import { createLoginTool } from "./login.js";
 import { createNextTool } from "./next.js";
+import { createSetFindingStateTool } from "./set-finding-state.js";
 import { createRecordFindingsTool } from "./record-findings.js";
 
 /**
@@ -12,4 +17,9 @@ export const createTools = (deps: ToolDeps): ToolDefinition[] => [
   createAnalyzeTool(deps),
   createNextTool(deps),
   ...(deps.ai.kind === "subscription" ? [createRecordFindingsTool(deps)] : []),
+  createDiscoverTool(deps),
+  createHistoryTool(deps),
+  createSetFindingStateTool(deps),
+  createCancelTool(deps),
+  createLoginTool(deps),
 ];

@@ -7,6 +7,7 @@ import { createMcpServer, type McpServerDeps } from "../../src/index.js";
 import { createRequestQueue, type RequestQueue } from "../../src/request-queue.js";
 import { fakeHandle, type FakeHandle } from "./fake-handle.js";
 import { makeReport } from "./report.js";
+import { stubKernel } from "./stub-kernel.js";
 
 // A 1x1 picture. The server does not look into it: it goes through as the reader gave it.
 export const PNG_BASE64 =
@@ -28,8 +29,31 @@ export interface Connected {
   close(): Promise<void>;
 }
 
+/** What the user does with a question that the server asks through the client. */
+export type ElicitAnswer =
+  | { readonly action: "accept"; readonly content?: Record<string, string | number | boolean> }
+  | { readonly action: "decline" | "cancel" };
+
+export interface ConnectOptions {
+  /** Kernel functions to script, over the ones that `connect` gives (`analyze` and `report`) and those that fail. */
+  readonly kernel?: Partial<McpServerDeps["flawdot"]>;
+  /**
+   * Makes the client one that can be asked a question (it declares `elicitation`), and answers with `respond`. Without
+   * it the client says nothing of the kind, as a client that cannot show a form. `respond` that throws makes the
+   * question fail, as a client that says it can and then cannot.
+   */
+  readonly elicitation?: {
+    /** What the client says it can show. Default: nothing more than that it can elicit, which means forms. */
+    readonly capability?: { form?: Record<string, never>; url?: Record<string, never> };
+    readonly respond: (request: { message: string }) => ElicitAnswer | Promise<ElicitAnswer>;
+  };
+}
+
 /** A server wired to a client through memory, with a scripted kernel: no browser, no disk, no network. */
-export async function connect(override: Partial<McpServerDeps> = {}): Promise<Connected> {
+export async function connect(
+  override: Partial<McpServerDeps> = {},
+  options: ConnectOptions = {},
+): Promise<Connected> {
   const ids = [R1, R2];
   const handles: FakeHandle[] = [];
   const analyze = vi.fn((_plan: AnalysisPlan): FakeHandle => {
@@ -42,7 +66,7 @@ export async function connect(override: Partial<McpServerDeps> = {}): Promise<Co
   const queue = createRequestQueue();
 
   const server = createMcpServer({
-    flawdot: { analyze, report: (id) => report(id) },
+    flawdot: { ...stubKernel(), analyze, report: (id) => report(id), ...options.kernel },
     settings: { get: () => Promise.resolve(defaultSettings()) },
     images: () => Promise.resolve({ data: PNG_BASE64, mimeType: "image/png" }),
     ai: { kind: "none" },
@@ -54,7 +78,18 @@ export async function connect(override: Partial<McpServerDeps> = {}): Promise<Co
   });
   const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
   await server.start(serverSide);
-  const client = new Client({ name: "test", version: "0" });
+  const { elicitation } = options;
+  const client = new Client(
+    { name: "test", version: "0" },
+    elicitation === undefined
+      ? undefined
+      : { capabilities: { elicitation: elicitation.capability ?? {} } },
+  );
+  if (elicitation !== undefined) {
+    client.setRequestHandler("elicitation/create", async (request) =>
+      elicitation.respond({ message: request.params.message }),
+    );
+  }
   await client.connect(clientSide);
 
   return {

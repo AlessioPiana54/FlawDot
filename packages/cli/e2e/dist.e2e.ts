@@ -77,8 +77,13 @@ describe("the built flawdot", () => {
       const { tools } = await client.listTools();
       expect(tools.map((tool) => tool.name).sort()).toEqual([
         "flawdot_analyze",
+        "flawdot_cancel",
+        "flawdot_discover",
+        "flawdot_history",
+        "flawdot_login",
         "flawdot_next",
         "flawdot_record_findings",
+        "flawdot_set_finding_state",
       ]);
 
       const started = await client.callTool({

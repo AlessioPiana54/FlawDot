@@ -7,10 +7,11 @@ import {
   runStatusSchema,
   viewportNameSchema,
   type AiMode,
+  type PageTarget,
   type ReportLanguage,
   type ViewportName,
 } from "./domain.js";
-import { canonicalAddress, originOf, pathOf } from "./errors.js";
+import { FlawDotError, canonicalAddress, originOf, pathOf } from "./errors.js";
 import { findingStateChangeSchema, fingerprintSchema } from "./finding.js";
 import { projectIdSchema, runIdSchema } from "./ids.js";
 import { parseOrThrow } from "./parse.js";
@@ -82,6 +83,42 @@ export function singlePagePlan(
     {
       projectOrigin: originOf(address),
       pages: [{ url: address, templateKey: pathOf(address), templateSize: 1 }],
+      viewports: [...options.viewports],
+      language: options.language,
+      ai: options.ai,
+    },
+    { what: "analysis plan" },
+  );
+}
+
+/**
+ * The plan of the pages that were chosen, each with its template as discovery gave it (the template is part of the
+ * identity of a problem, so it must not be guessed from the path). The origin of the first page is the project. Every
+ * address is written one way, with no fragment. Throws INVALID_INPUT for no page, an address that is not http or https
+ * or carries a password, a page twice, pages of two sites, and a viewport that is missing or twice. The message names
+ * where the problem is, never what was typed.
+ */
+export function pagesPlan(
+  pages: readonly PageTarget[],
+  options: {
+    readonly viewports: readonly ViewportName[];
+    readonly language: ReportLanguage;
+    readonly ai: AiMode;
+  },
+): AnalysisPlan {
+  const targets = pages.map((page) => ({
+    ...page,
+    url: canonicalAddress(parseOrThrow(httpUrlSchema, page.url, { what: "page address" })),
+  }));
+  const [first] = targets;
+  if (first === undefined) {
+    throw new FlawDotError("INVALID_INPUT", "An analysis needs at least one page.");
+  }
+  return parseOrThrow(
+    analysisPlanSchema,
+    {
+      projectOrigin: originOf(first.url),
+      pages: targets,
       viewports: [...options.viewports],
       language: options.language,
       ai: options.ai,

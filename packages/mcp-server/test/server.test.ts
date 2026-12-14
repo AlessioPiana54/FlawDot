@@ -11,6 +11,7 @@ import {
   type Connected,
 } from "./support/connect.js";
 import { donePage, failedPage, makeReport } from "./support/report.js";
+import { stubKernel } from "./support/stub-kernel.js";
 
 let current: Connected | undefined;
 const start = async (...args: Parameters<typeof connect>): Promise<Connected> => {
@@ -34,7 +35,9 @@ describe("what the server tells a client", () => {
 
     const { tools } = await client.listTools();
 
-    const byName = Object.fromEntries(tools.map((tool) => [tool.name, tool]));
+    // The tools of the first version. The ones that came later are listed in tools.test.ts.
+    const first = tools.filter((tool) => ["flawdot_analyze", "flawdot_next"].includes(tool.name));
+    const byName = Object.fromEntries(first.map((tool) => [tool.name, tool]));
     expect(Object.keys(byName).sort()).toEqual(["flawdot_analyze", "flawdot_next"]);
     expect(byName["flawdot_analyze"]?.title).toBe("Analyze a web page");
     expect(byName["flawdot_analyze"]?.annotations).toEqual({
@@ -55,7 +58,7 @@ describe("what the server tells a client", () => {
     }
   });
 
-  it("asks for the address, and offers the screen sizes and the language as options", async () => {
+  it("asks for the address, and offers the pages, the confirmation, the screen sizes and the language as options", async () => {
     const { client } = await start();
 
     const { tools } = await client.listTools();
@@ -63,7 +66,9 @@ describe("what the server tells a client", () => {
     const analyze = tools.find((tool) => tool.name === "flawdot_analyze");
     expect(analyze?.inputSchema.required).toEqual(["url"]);
     expect(Object.keys(analyze?.inputSchema.properties ?? {}).sort()).toEqual([
+      "confirmed",
       "language",
+      "pages",
       "url",
       "viewports",
     ]);
@@ -145,7 +150,8 @@ describe("flawdot_analyze", () => {
 
   it.each([
     ["an address of 10000 characters", { url: `http://a.example/${"x".repeat(10_000)}` }],
-    ["a key that is not an option", { url: "http://a.example/", confirmed: true }],
+    ["`confirmed` without `pages`", { url: "http://a.example/", confirmed: true }],
+    ["a key that is not an option", { url: "http://a.example/", colour: "red" }],
     ["no viewport", { url: "http://a.example/", viewports: [] }],
     ["a viewport that does not exist", { url: "http://a.example/", viewports: ["watch"] }],
     ["a language that is not offered", { url: "http://a.example/", language: "fr" }],
@@ -199,6 +205,7 @@ describe("flawdot_analyze", () => {
   it("tells the error of the kernel with a hint, and not the cause of it", async () => {
     const { client } = await start({
       flawdot: {
+        ...stubKernel(),
         analyze: () => {
           throw new FlawDotError("INVALID_INPUT", "The plan is not good.", {
             cause: new Error("C:\\Users\\me\\secret"),
@@ -218,6 +225,7 @@ describe("flawdot_analyze", () => {
   it("gives a fixed sentence for any other error, and keeps the detail in the log", async () => {
     const { client, logs } = await start({
       flawdot: {
+        ...stubKernel(),
         analyze: () => {
           throw new Error("ENOENT C:\\Users\\me\\secret\\file");
         },

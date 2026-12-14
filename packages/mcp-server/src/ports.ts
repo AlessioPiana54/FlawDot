@@ -16,8 +16,18 @@ export interface ToolImage {
 export type ImageReader = (path: string) => Promise<ToolImage>;
 
 export interface McpServerDeps {
-  /** Only what the tools use of the kernel, so a test gives two functions and no more. */
-  readonly flawdot: Pick<FlawDot, "analyze" | "report">;
+  /** Only what the tools use of the kernel, so a test gives the functions that the tool under test calls. */
+  readonly flawdot: Pick<
+    FlawDot,
+    | "analyze"
+    | "report"
+    | "estimate"
+    | "discover"
+    | "login"
+    | "history"
+    | "projects"
+    | "setFindingState"
+  >;
   /** Where the viewports and the language come from when a call does not say. */
   readonly settings: Pick<SettingsRepository, "get">;
   readonly images: ImageReader;
