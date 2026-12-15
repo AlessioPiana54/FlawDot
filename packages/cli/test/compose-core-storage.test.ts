@@ -3,10 +3,15 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrowserProvider } from "@flawdot/capture";
 import { FlawDotError, singlePagePlan } from "@flawdot/core-model";
 import { composeCore, type CoreGraph, type CoreOptions } from "../src/compose-core.js";
+import { listenOnSafePort } from "@flawdot/test-support";
+
+// Opening the database of the home folder makes its files private with the tools of the system, and starting a tool took
+// 6-7 s when every core was busy with the browser tests of a full `check:task`: the default limit of 5 s was not enough.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 let home: string;
 const opened: CoreGraph[] = [];
@@ -79,7 +84,7 @@ describe("looking at a site does not save it", () => {
       response.writeHead(200, { "content-type": "text/html" });
       response.end("<!doctype html><title>shell</title><div id=app></div>");
     });
-    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    await listenOnSafePort(server);
     try {
       const { port } = server.address() as AddressInfo;
       const kernel = compose({ home, browser: brokenBrowser() }).createKernel("mcp");

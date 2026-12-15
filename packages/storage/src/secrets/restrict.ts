@@ -27,7 +27,9 @@ export interface RestrictEnvironment {
 }
 
 const SID = /"(S-1-\d+(?:-\d+)+)"/;
-const EXEC_OPTIONS = { windowsHide: true, encoding: "utf8", timeout: 5000 } as const;
+// Starting `whoami` or `icacls` took 6-7 s when every core of the machine was busy (measured in a full `check:task`), and
+// at 5 s the database or the key failed to open for a reason that was only the load. A tool that hangs still fails.
+const EXEC_OPTIONS = { windowsHide: true, encoding: "utf8", timeout: 30_000 } as const;
 
 /**
  * POSIX: mode 0600 for a file, 0700 for a folder. Windows has no modes, and a folder outside the profile (`FLAWDOT_HOME`

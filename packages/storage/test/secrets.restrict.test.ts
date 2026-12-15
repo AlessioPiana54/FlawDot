@@ -1,10 +1,15 @@
 import { execFileSync } from "node:child_process";
 import { chmodSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createFileSecretStore } from "../src/secrets/file.js";
 import { createRestrict } from "../src/secrets/restrict.js";
 import { CANARY, shown, useFolders } from "./secrets.support.js";
+
+// These tests start child processes (`node`, `git`, `icacls`), and starting one takes seconds when every core is busy
+// with the browser tests of a full `check:task`. Measured in such a run: the real `icacls` case timed out at 5 s once in a loaded run (6.6 s), the default limit is 5 s.
+// 30 s is more than twice the worst case seen, so a slow machine does not fail a test that only waits for a process.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 const newFolder = useFolders();
 const SID = "S-1-5-21-111-222-333-1001";
@@ -57,7 +62,7 @@ describe("making a file private on Windows", () => {
       ],
     });
     for (const call of calls) {
-      expect(call.options).toEqual({ windowsHide: true, encoding: "utf8", timeout: 5000 }); // no `shell`
+      expect(call.options).toEqual({ windowsHide: true, encoding: "utf8", timeout: 30_000 }); // no `shell`
     }
   });
 

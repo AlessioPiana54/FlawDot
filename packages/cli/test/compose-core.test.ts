@@ -1,10 +1,15 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrowserProvider } from "@flawdot/capture";
 import { FlawDotError, singlePagePlan } from "@flawdot/core-model";
 import { composeCore as build, type CoreGraph, type CoreOptions } from "../src/compose-core.js";
+
+// These tests start child processes (`node`, `git`, `icacls`), and starting one takes seconds when every core is busy
+// with the browser tests of a full `check:task`. Measured in such a run: the slowest case took 10 s in a loaded run (one analysis, from the capture to the report), the default limit
+// is 5 s. 30 s is twice the worst case seen, so a slow machine does not fail a test that only waits for a process.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 let home: string;
 const opened: CoreGraph[] = [];

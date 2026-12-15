@@ -1,9 +1,14 @@
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { defaultSettings } from "@flawdot/core-model";
 import { openDatabase } from "../src/sqlite/db.js";
 import { MIGRATIONS, readVersion } from "../src/sqlite/migrations.js";
 import { holdLock, useSqliteHomes } from "./sqlite.support.js";
+
+// These tests start child processes (`node`, `git`, `icacls`), and starting one takes seconds when every core is busy
+// with the browser tests of a full `check:task`. Measured in such a run: the slowest case took 1.4 s alone, and 16 s in an earlier loaded run, the default limit
+// is 5 s. 30 s is twice the worst case seen, so a slow machine does not fail a test that only waits for a process.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 // Two processes, as the web app and the MCP server are. The driver is synchronous, so a lock that another
 // connection of this process held could never make a call wait: here the lock is held by a process of its own.

@@ -169,7 +169,21 @@ describe("when the page does not answer, or is not a page", () => {
     const asked = (): number => harness.server.requests.filter((r) => r.url === HANG_PATH).length;
     const before = asked();
     const pending = reader().get(at(HANG_PATH), controller.signal);
-    // The abort comes from an event (the server saw the request) and not from a timer.
+    // The abort comes from an event (the server saw the request) and not from a timer. The wait of `vi.waitFor` is
+    // 1 s unless said, and a Chromium that starts while every core is busy took longer than that to ask for the page
+    // (measured in a full `check:task`): the first wait has 20 s, only as the limit of a request that never comes.
+    // If it fails the read is aborted anyway, so that no browser context stays open for the cases that follow.
+    await vi
+      .waitFor(
+        () => {
+          if (asked() <= before) throw new Error("the server has not seen the request yet");
+        },
+        { timeout: 20_000 },
+      )
+      .catch((error: unknown) => {
+        controller.abort();
+        throw error;
+      });
     await vi.waitFor(() => expect(asked()).toBeGreaterThan(before));
     controller.abort();
     await expect(pending).rejects.toMatchObject({ code: "CANCELLED" });

@@ -1,11 +1,16 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { projectId } from "@flawdot/test-support";
 import { createDirectoryArtifactStore } from "../src/index.js";
 import type { Restrict } from "../src/secrets/restrict.js";
 import { CANARY, shown, useFolders } from "./secrets.support.js";
+
+// These tests start child processes (`node`, `git`, `icacls`), and starting one takes seconds when every core is busy
+// with the browser tests of a full `check:task`. Measured in such a run: the slowest case took 16 s in a loaded run (the real `icacls` of Windows), the default limit
+// is 5 s. 30 s is twice the worst case seen, so a slow machine does not fail a test that only waits for a process.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 // The session of a login holds cookies: the folder that it is written in is private to the user. On Windows a file takes the
 // access list of its folder, so the folder is restricted before the file exists, and the file is private from its first byte.

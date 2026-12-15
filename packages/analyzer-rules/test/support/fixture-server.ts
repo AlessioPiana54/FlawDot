@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { listenOnSafePort } from "./listen.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../fixtures/site");
 
@@ -26,7 +27,7 @@ export async function startFixtureServer(): Promise<FixtureServer> {
       () => response.writeHead(404).end(),
     );
   });
-  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  await listenOnSafePort(server);
   const address = server.address();
   if (address === null || typeof address === "string") throw new Error("The server has no port");
   return {

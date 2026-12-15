@@ -120,22 +120,44 @@ const scan = (baseRef) => {
   }
 
   for (const f of deleted) if (isTest(f)) flag("test-deleted", f, "file deleted");
-  // Assertions that were removed with the user's ok (docs/CONSTRAINTS.md section 7, E4): the exact file and the exact
-  // line. Anything else that is removed is still a violation. The entry goes when the branch is merged.
+  // Assertions that were removed with the user's ok (docs/CONSTRAINTS.md section 7): the exact file and the exact
+  // line. Anything else that is removed is still a violation. An entry goes when its branch is merged.
   const APPROVED_REMOVED_ASSERTIONS = [
     {
-      file: "packages/discovery/test/find-pages.test.ts",
-      text: 'expect(fake.paths()).not.toContain("/s.xml.gz");', // E4: a compressed sitemap is read now
+      file: "packages/storage/test/secrets.restrict.test.ts",
+      // E6: the limit of whoami and icacls goes from 5 s to 30 s (the same line, with the new number)
+      text: 'expect(call.options).toEqual({ windowsHide: true, encoding: "utf8", timeout: 5000 }); // no `shell`',
     },
   ];
   const isApprovedRemoval = (f, text) =>
     APPROVED_REMOVED_ASSERTIONS.some((a) => a.file === f && a.text === text.trim());
+  // A line that moved to ANOTHER test file in the same diff (a test file split in two) is not a lowered bar: each
+  // removed assertion uses up one identical added line of a different test file, so a copy that is missing still shows.
+  // An `import { expect } from "vitest"` names the word but asserts nothing.
+  const isAssertionLine = (text) =>
+    /\b(expect|assert)\b/.test(text) && !/^\s*import[\s{]/.test(text);
+  // The new home may be a test file or a helper under test/support (an `expectBox` helper moved out of a test).
+  const isTestHome = (f) => isTest(f) || /(^|\/)test\/support\/[^/]+\.[cm]?[jt]sx?$/.test(f);
+  const movedIn = new Map();
+  for (const { file: f, text } of added) {
+    if (!isTestHome(f) || !isAssertionLine(text)) continue;
+    const key = text.trim();
+    movedIn.set(key, [...(movedIn.get(key) ?? []), f]);
+  }
+  const isMoved = (f, text) => {
+    const homes = movedIn.get(text.trim()) ?? [];
+    const at = homes.findIndex((home) => home !== f);
+    if (at === -1) return false;
+    homes.splice(at, 1);
+    return true;
+  };
   for (const { file: f, text } of removed) {
     if (
       isTest(f) &&
       !deleted.includes(f) &&
-      /\b(expect|assert)\b/.test(text) &&
-      !isApprovedRemoval(f, text)
+      isAssertionLine(text) &&
+      !isApprovedRemoval(f, text) &&
+      !isMoved(f, text)
     ) {
       flag("assertion-removed", f, text);
     }
@@ -237,7 +259,7 @@ const scan = (baseRef) => {
       tokens: ["- name:", "gitleaks", "osv-scanner", "semgrep", "pnpm bench"],
     },
     {
-      test: /^scripts\/(quality-gate|diff-coverage|bench-gate|check-task)\.mjs$/,
+      test: /^scripts\/(quality-gate|diff-coverage|bench-gate|check-task|check-fast)\.mjs$/,
       tokens: ["process.exit", "exitCode"],
     },
     {
