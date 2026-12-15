@@ -4,15 +4,24 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { BrowserProvider } from "@flawdot/capture";
 import { FlawDotError, singlePagePlan } from "@flawdot/core-model";
-import { composeCore } from "../src/compose-core.js";
+import { composeCore as build, type CoreGraph, type CoreOptions } from "../src/compose-core.js";
 
 let home: string;
+const opened: CoreGraph[] = [];
 beforeEach(() => {
   home = mkdtempSync(join(tmpdir(), "flawdot-core-"));
 });
-afterEach(() => {
-  rmSync(home, { recursive: true, force: true });
+afterEach(async () => {
+  // The database of the home folder is open until the core is closed, and on Windows an open file keeps its folder.
+  for (const core of opened.splice(0)) await core.close();
+  rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
+
+const composeCore = (options: CoreOptions): CoreGraph => {
+  const core = build(options);
+  opened.push(core);
+  return core;
+};
 
 /** A browser that cannot start, and counts how many times it is closed. */
 function brokenBrowser() {

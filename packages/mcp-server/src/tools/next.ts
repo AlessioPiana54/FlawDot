@@ -1,7 +1,8 @@
 import * as z from "zod";
-import { FlawDotError, type AiAnalysisRequest } from "@flawdot/core-model";
+import { FlawDotError, type AiAnalysisRequest, type ReportData } from "@flawdot/core-model";
 import { allCapturesFailed, describeProgress, describeReport, plain } from "../format.js";
 import { describeTask } from "../format-task.js";
+import { savedReport } from "../past-runs.js";
 import { UNEXPECTED, logError, textResult, type ToolContent, type ToolResult } from "../result.js";
 import { defineTool, type ToolDeps } from "../tool.js";
 import { waitUntilSettled } from "../wait.js";
@@ -34,6 +35,19 @@ export function createNextTool(deps: ToolDeps) {
     return { content };
   }
 
+  /** The result of a run as text and pictures. `saved`: it is read from the database, not followed in this session. */
+  async function reportResult(report: ReportData, saved: boolean): Promise<ToolResult> {
+    const { text, pictures } = describeReport(report, { unfinished: saved });
+    const read = await Promise.all(pictures.map((path, index) => readPicture(path, index + 1)));
+    const notes = read.flatMap((entry) => ("missing" in entry ? [entry.missing] : []));
+    const images = read.flatMap((entry) => ("image" in entry ? [entry.image] : []));
+
+    const content: ToolContent[] = [{ type: "text", text: [text, ...notes].join("\n") }, ...images];
+    // A run saved as running has captured what it has so far: nothing analyzed yet is not a failure.
+    const failed = allCapturesFailed(report) && report.run.status !== "running";
+    return failed ? { content, isError: true } : { content };
+  }
+
   return defineTool({
     name: "flawdot_next",
     title: "Get the state or the result of an analysis",
@@ -55,7 +69,9 @@ export function createNextTool(deps: ToolDeps) {
       openWorldHint: false,
     },
     async execute(args, context): Promise<ToolResult> {
-      const run = deps.runs.get(args.runId);
+      const run = deps.runs.find(args.runId);
+      // Not a run of this session: it is read from the database as it was saved (a run of an earlier session).
+      if (run === undefined) return reportResult(await savedReport(deps, args.runId), true);
 
       // A task that waits comes first: while the AI waits for Claude Code the run is not over, and a task that Claude
       // did not answer is handed out again, the same one, until it is.
@@ -95,17 +111,7 @@ export function createNextTool(deps: ToolDeps) {
 
       // A run that could not be saved rejects here, and the error goes out through the one translator.
       await run.handle.done;
-      const report = await deps.flawdot.report(run.runId);
-      const { text, pictures } = describeReport(report);
-      const read = await Promise.all(pictures.map((path, index) => readPicture(path, index + 1)));
-      const notes = read.flatMap((entry) => ("missing" in entry ? [entry.missing] : []));
-      const images = read.flatMap((entry) => ("image" in entry ? [entry.image] : []));
-
-      const content: ToolContent[] = [
-        { type: "text", text: [text, ...notes].join("\n") },
-        ...images,
-      ];
-      return allCapturesFailed(report) ? { content, isError: true } : { content };
+      return reportResult(await deps.flawdot.report(run.runId), false);
     },
   });
 }

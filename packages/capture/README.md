@@ -36,6 +36,31 @@ selector that is not valid, a closed shadow root, a step that is not an iframe).
 include the `<iframe>` of a page, as it does an image, so that a finding about what is inside has a circle to sit on;
 what is inside a shadow root is not numbered.
 
+## Pages for discovery
+
+`createRenderedLinks({ browser })` is the `RenderedLinks` port of core-model: it reads one page the way a visitor sees it, for
+a search that cannot find the links of a single-page app in its text. It uses the same shared browser as the captures (the
+provider belongs to whoever made it, who closes it), one context for each page that is closed before the call returns and when
+it is aborted, and the same settling as a capture (no click, no form, no banner answered). It gives the `href` of every `<a>`
+and `<area>` as the browser resolves them (the `<base>` counts, and so does an address that a script moved the page to), the
+light DOM first and then the open shadow roots, not filtered; where the page ended; and the page as HTML if it is not larger
+than 1 000 000 characters. Discovery judges the links and where the page ended.
+
+It never leaves the origin of the address. A context route (`same-origin-route.ts`) asks for every page, in the main frame or in an
+iframe, without following redirects, and shows the browser exactly what it was told: a page that is not on the origin is stopped
+before a request is sent to the other site, and a redirect is never shown to the browser (Chromium would follow the chain by itself,
+where no handler sees the next hop). The navigation is aborted and the reader asks for the place it went to, one hop at a time (at
+most 5), so every request is looked at once and is the one that is made. A redirect of a frame is aborted and not followed.
+Only GET navigations are made: a page that submits a form by itself is not sent anywhere. A navigation that a script of the
+page starts towards another origin (or with another method) is ignored, and the page is read where it is; one that the reader
+asked for is an error. A page that replaces itself by another while it is read (a redirect to the page of the visitor's
+language, for one) is read again from the new document, at most 3 times; the answer of that document is checked like the
+first one (a login, an error status).
+What a page fetches as a part of itself (scripts, images, fonts, calls of the page, a form it posts) is not a page and goes
+through, as in a capture: it is what lets a single-page app work. A read has 10 seconds in all (`RENDERED_PAGE_TIMEOUT_MS`):
+TIMEOUT when they run out, CANCELLED when the caller aborts, LOGIN_REQUIRED for a 401, a 403 or a login, INVALID_INPUT for an error
+status or a file that is not a page, UNREACHABLE when the navigation was stopped.
+
 ## Errors
 
 Every failure is a `FlawDotError` with a code and a `retryable` flag.
@@ -55,7 +80,19 @@ page to analyze. A path that only adds a language (`/` → `/en/`) is not a redi
 Known limits: a login that appears after stabilization without the address changing is not seen; a full navigation in
 the middle of stabilization gives an `INTERNAL` error; a page reached by a redirect with one visible password field
 (for example a landing page with an inline login) is read as a login; a two-letter path such as `/ai` is read as a
-language. Keeping a login session is a later task.
+language.
+
+## Login by hand
+
+`createLoginSession` opens a window on a site and the user logs in as usual; when the window is closed, what the
+browser kept for that site (cookies and local storage, no password) is saved through the artifact store, private to the
+user. A cancel saves nothing; after 10 minutes what there is is saved. The saved login is used by every later capture of
+the site and by the reader of links of discovery, and only for its own site (`www.` and the bare name count as one). If
+the site still asks for a login the message says that the saved one no longer works; it is not deleted. Limits: the
+storage state of Playwright holds no `sessionStorage` and no IndexedDB, so a site that keeps its token there is not
+supported yet (both are a planned task); the file is protected by permissions and is not encrypted yet (planned); two ports of
+`localhost` share their cookies, because a cookie has no port. The window is read every 3 seconds and when a page moves or closes,
+so only a browser that crashes loses what the site set in the last seconds.
 
 ## Boxes
 

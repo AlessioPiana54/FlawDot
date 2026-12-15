@@ -25,7 +25,8 @@ const HINT: Record<FlawDotErrorCode, string> = {
   INVALID_INPUT: "Check the arguments and call the tool again.",
   UNREACHABLE: "Check that the site is running and the address is right, then try again.",
   TIMEOUT: "The page took too long. Try again, or analyze a lighter page.",
-  LOGIN_REQUIRED: "The page needs a login, which this version cannot do. Try a public page.",
+  LOGIN_REQUIRED:
+    "The page needs a login. Call flawdot_login with the address of the site: a window opens, the user logs in by hand and closes it, then try again.",
   AI_AUTH: "The key of the AI service was rejected.",
   AI_RATE_LIMIT: "The AI service is busy. Try again in a moment.",
   AI_BAD_RESPONSE: "The AI answer could not be used. Try again.",

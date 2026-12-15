@@ -1,8 +1,8 @@
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, relative } from "node:path";
-import type { RunId } from "@flawdot/core-model";
+import { SESSION_LIMITS, type RunId, type SessionState } from "@flawdot/core-model";
 import { describe, expect, it } from "vitest";
-import { throwOf } from "../errors.js";
+import { rejectionOf, throwOf } from "../errors.js";
 import { projectId, runId } from "../fixtures.js";
 import { useFixture, withSecondInstance, type ArtifactStoreFactory } from "../harness.js";
 
@@ -208,6 +208,120 @@ export function runArtifactStoreContract(factory: ArtifactStoreFactory): void {
       await withSecondInstance(factory, current().clock, async (second) => {
         expect(second.root).not.toBe(root());
       });
+    });
+  });
+
+  describe("ArtifactStore contract: the saved login", () => {
+    const current = useFixture(factory);
+    const store = () => current().fixture.subject;
+    const SENTINEL = "FLAWDOT-COOKIE-SENTINEL-7f3a";
+    const site = projectId("example.com");
+    const login = (value = SENTINEL, domain = "example.com"): SessionState => ({
+      cookies: [
+        {
+          name: "sid",
+          value,
+          domain,
+          path: "/",
+          expires: -1,
+          httpOnly: true,
+          secure: true,
+          sameSite: "Lax",
+        },
+      ],
+      origins: [{ origin: "https://example.com", localStorage: [{ name: "k", value: "v" }] }],
+    });
+
+    it("gives back what was saved", async () => {
+      await store().saveSession(site, login());
+
+      expect(await store().loadSession(site)).toEqual(login());
+    });
+
+    it("has no login for a project that never saved one", async () => {
+      expect(await store().loadSession(site)).toBeNull();
+    });
+
+    it("replaces the login that was there", async () => {
+      await store().saveSession(site, login("first"));
+      await store().saveSession(site, login("second"));
+
+      expect(await store().loadSession(site)).toEqual(login("second"));
+    });
+
+    it("keeps the login of each project to itself", async () => {
+      await store().saveSession(site, login());
+
+      expect(await store().loadSession(projectId("other.example"))).toBeNull();
+    });
+
+    it("has no login after clearSession", async () => {
+      await store().saveSession(site, login());
+      await store().clearSession(site);
+
+      expect(await store().loadSession(site)).toBeNull();
+    });
+
+    it("refuses a login that is not valid, says nothing of it, and keeps the one that was saved", async () => {
+      await store().saveSession(site, login("kept"));
+
+      const error = await rejectionOf(() =>
+        store().saveSession(site, { cookies: [{ name: SENTINEL }], origins: [] } as never),
+      );
+
+      expect(error.code).toBe("INVALID_INPUT");
+      expect(JSON.stringify(error.toShape())).not.toContain(SENTINEL);
+      expect(await store().loadSession(site)).toEqual(login("kept"));
+    });
+
+    it("refuses a login that is over the size limit", async () => {
+      const big = login();
+      big.origins = Array.from({ length: SESSION_LIMITS.origins }, (_, n) => ({
+        origin: `https://site${String(n)}.example`,
+        localStorage: Array.from({ length: SESSION_LIMITS.localStorageItems }, (_, m) => ({
+          name: `k${String(m)}`,
+          value: "x".repeat(SESSION_LIMITS.valueChars),
+        })),
+      }));
+
+      expect((await rejectionOf(() => store().saveSession(site, big))).code).toBe("INVALID_INPUT");
+    });
+
+    it.each([
+      ["text that is not JSON", `{ "cookies": [ ${SENTINEL}`],
+      [
+        "a shape that is not a login",
+        JSON.stringify({ cookies: [{ name: SENTINEL }], origins: [] }),
+      ],
+      ["a key that is not known", JSON.stringify({ ...login(), spare: SENTINEL })],
+    ])(
+      "says to log in again for %s, with nothing of the file in the message",
+      async (_name, text) => {
+        writeFileSync(store().sessionPath(site), text);
+
+        const error = await rejectionOf(() => store().loadSession(site));
+
+        expect(error.code).toBe("INVALID_INPUT");
+        expect(error.message).toBe("The saved login of this site cannot be read: log in again.");
+        expect(JSON.stringify(error.toShape())).not.toContain(SENTINEL);
+      },
+    );
+
+    it("lets a new login replace a file that cannot be read", async () => {
+      writeFileSync(store().sessionPath(site), "not a login");
+
+      await store().saveSession(site, login());
+
+      expect(await store().loadSession(site)).toEqual(login());
+    });
+
+    it("rejects a project id that is not what it says, for both calls", async () => {
+      const hostile = "../outside" as ReturnType<typeof projectId>;
+
+      expect((await rejectionOf(() => store().saveSession(hostile, login()))).code).toBe(
+        "INVALID_INPUT",
+      );
+      expect((await rejectionOf(() => store().loadSession(hostile))).code).toBe("INVALID_INPUT");
     });
   });
 }

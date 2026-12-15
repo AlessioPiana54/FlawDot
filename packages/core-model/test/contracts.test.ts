@@ -215,6 +215,7 @@ describe("the ports towards the infrastructure", () => {
     const findings = {
       saveAll: async () => undefined,
       byRun: async () => [],
+      deleteByCapture: async () => undefined,
       setState: async () => undefined,
       states: async () => new Map(),
     } satisfies FindingRepository;
@@ -243,6 +244,8 @@ describe("the ports towards the infrastructure", () => {
       pathFor: () => "shots/a.png",
       sessionPath: () => "sessions/x.json",
       clearSession: async () => undefined,
+      saveSession: async () => undefined,
+      loadSession: async () => null,
     } satisfies ArtifactStore;
 
     expect(await secrets.getApiKey()).toBeNull();

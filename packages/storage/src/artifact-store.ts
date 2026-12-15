@@ -3,12 +3,17 @@ import { rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import {
   FlawDotError,
+  SESSION_LIMITS,
   parseOrThrow,
+  parseSessionText,
   projectIdSchema,
   runIdSchema,
+  sessionStateSchema,
   type ArtifactStore,
   type ProjectId,
 } from "@flawdot/core-model";
+import { readPrivateFile, writePrivateFileAtomic } from "./secrets/private-file.js";
+import { platformRestrict, type Restrict } from "./secrets/restrict.js";
 
 type Kind = Parameters<ArtifactStore["pathFor"]>[1];
 
@@ -20,6 +25,7 @@ const EXTENSION: Readonly<Record<Exclude<Kind, "export">, string>> = {
 };
 
 const NAME_MAX = 150;
+const SESSION_FILE = "storage-state.json";
 // Letters, digits, "_", "-", "@" and dots in the middle: the names that capture makes ("a1b2c3d4e5f6__mobile@1.5x",
 // "...__t3") and an export ("report.pdf"). No separator, no ":" (a stream on Windows), no space, no non-ASCII letter.
 const SAFE_NAME = /^[A-Za-z0-9@_-][A-Za-z0-9._@-]*$/;
@@ -47,6 +53,11 @@ function checkName(kind: Kind, name: string): void {
   }
 }
 
+export interface ArtifactStoreOptions {
+  /** Makes the folder of a login session private where the system has no modes. Default: `icacls` on Windows, nothing elsewhere. */
+  readonly restrict?: Restrict | undefined;
+}
+
 /**
  * Hands out paths under `root`, on the disk: `<root>/runs/<runId>/<name><extension>` (an export goes to
  * `<root>/runs/<runId>/exports/<name>` and its name carries the extension, because only the exporter knows the
@@ -54,8 +65,14 @@ function checkName(kind: Kind, name: string): void {
  * path is handed out, so whoever writes the file does not have to. The ids and the name are checked, and a name
  * can hold nothing that moves a path out of the root.
  */
-export function createDirectoryArtifactStore(root: string): ArtifactStore {
+export function createDirectoryArtifactStore(
+  root: string,
+  options: ArtifactStoreOptions = {},
+): ArtifactStore {
   const base = resolve(root);
+  const restrict =
+    options.restrict ?? (process.platform === "win32" ? platformRestrict : undefined);
+  const restricted = new Set<string>();
   const sessionFolder = (projectId: ProjectId): string => {
     const id = parseOrThrow(projectIdSchema, projectId, { what: "project id" });
     // Windows drops a dot at the end of a folder name, so "example." and "example" would be one folder.
@@ -66,7 +83,7 @@ export function createDirectoryArtifactStore(root: string): ArtifactStore {
     return join(base, "sessions", `project-${id}`);
   };
 
-  return {
+  const self: ArtifactStore = {
     pathFor(runId, kind, name) {
       const run = parseOrThrow(runIdSchema, runId, { what: "run id" });
       checkName(kind, name);
@@ -77,10 +94,50 @@ export function createDirectoryArtifactStore(root: string): ArtifactStore {
     sessionPath(projectId) {
       const folder = sessionFolder(projectId);
       mkdirSync(folder, { recursive: true, mode: 0o700 }); // the session holds cookies: the owner only (POSIX)
-      return join(folder, "storage-state.json");
+      // Windows has no modes, and a file takes the access list of its folder, so the folder is restricted and the file that
+      // is written in it later is private from its first byte. Once per folder (it also covers a folder that an earlier
+      // version made), and if it cannot be done the path is not handed out.
+      if (restrict !== undefined && !restricted.has(folder)) {
+        try {
+          restrict.folder(folder);
+        } catch {
+          throw new FlawDotError("INTERNAL", "The session folder could not be made private");
+        }
+        restricted.add(folder);
+      }
+      return join(folder, SESSION_FILE);
     },
     clearSession: async (projectId) => {
-      await rm(join(sessionFolder(projectId), "storage-state.json"), { force: true });
+      await rm(join(sessionFolder(projectId), SESSION_FILE), { force: true });
+    },
+    saveSession: async (projectId, state) => {
+      // The messages are fixed: the one of a schema repeats the names of what it read, and this is a login.
+      const checked = sessionStateSchema.safeParse(state);
+      if (!checked.success) {
+        throw new FlawDotError("INVALID_INPUT", "The login to save is not valid.");
+      }
+      const text = JSON.stringify(checked.data);
+      if (text.length > SESSION_LIMITS.totalChars) {
+        throw new FlawDotError("INVALID_INPUT", "The login to save is too big.");
+      }
+      const path = self.sessionPath(projectId);
+      try {
+        // On POSIX the file is 0600 whatever the options: a login is as private as the key.
+        writePrivateFileAtomic(path, text, restrict ?? platformRestrict);
+      } catch {
+        throw new FlawDotError("INTERNAL", "The login could not be saved.");
+      }
+    },
+    loadSession: async (projectId) => {
+      const path = self.sessionPath(projectId);
+      let text: string | null;
+      try {
+        text = readPrivateFile(path);
+      } catch {
+        throw new FlawDotError("INTERNAL", "The saved login could not be read.");
+      }
+      return text === null ? null : parseSessionText(text);
     },
   };
+  return self;
 }

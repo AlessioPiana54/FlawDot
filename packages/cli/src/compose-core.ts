@@ -2,10 +2,26 @@ import { join } from "node:path";
 import { aiAnalyzers } from "@flawdot/analyzer-ai";
 import { createAxeAnalyzer, defaultCatalog, WCAG_CRITERIA } from "@flawdot/analyzer-rules";
 import { createSharpAnnotator } from "@flawdot/annotation";
-import { createChromiumProvider, createUrlCapture, type BrowserProvider } from "@flawdot/capture";
-import type { AiFulfiller, AiMode, Clock, SettingsRepository } from "@flawdot/core-model";
+import {
+  createChromiumProvider,
+  createLoginSession,
+  createRenderedLinks,
+  createUrlCapture,
+  launchVisibleChromium,
+  loginForSite,
+  type BrowserProvider,
+  type LoginSessionDeps,
+} from "@flawdot/capture";
+import {
+  originOf,
+  type AiFulfiller,
+  type AiMode,
+  type Clock,
+  type SettingsRepository,
+} from "@flawdot/core-model";
+import { createFetchHttpClient, createUrlDiscovery } from "@flawdot/discovery";
 import { createFlawDot, createNoAiFulfiller, type FlawDot } from "@flawdot/kernel";
-import { createDirectoryArtifactStore, createInMemoryStorage } from "@flawdot/storage";
+import { createDirectoryArtifactStore, createSqliteStorage } from "@flawdot/storage";
 import { createIdGenerator, systemClock } from "./system.js";
 
 export interface KernelOptions {
@@ -13,11 +29,13 @@ export interface KernelOptions {
 }
 
 export interface CoreOptions {
-  /** Where the screenshots are written, under `artifacts/`. */
+  /** Where FlawDot keeps its data: the database `flawdot.db`, and the screenshots and logins under `artifacts/`. */
   readonly home: string;
   /** For a test: the browser to use instead of Chromium. Whoever gives it still gets it closed by `close()`. */
   readonly browser?: BrowserProvider;
   readonly clock?: Clock;
+  /** For a test: how the browser of the login starts, instead of a Chromium with a window. */
+  readonly loginLaunch?: LoginSessionDeps["launch"];
 }
 
 /**
@@ -31,18 +49,39 @@ export interface CoreGraph {
    * run: the AI analyzers are in the kernel all the time, and a plan without AI never asks them.
    */
   createKernel(entry: "web" | "mcp", options?: KernelOptions): FlawDot;
-  /** Closes the browser. What was captured stays on disk. */
+  /** Closes the browser and the database. What was captured and saved stays on disk. Safe to call twice. */
   close(): Promise<void>;
 }
 
 export function composeCore(options: CoreOptions): CoreGraph {
   const clock = options.clock ?? systemClock;
   const ids = createIdGenerator(clock);
-  // The runs live in memory until the database comes (Task 23): the pictures stay on disk, the numbers are lost at exit.
-  const storage = createInMemoryStorage({ clock });
+  // The runs, the sites and the settings are in the database of the home folder: they outlive the process, and the web
+  // app and the MCP server share them. It is opened here, so a folder that cannot hold it stops FlawDot at the start.
+  const storage = createSqliteStorage({ home: options.home, clock });
   const artifacts = createDirectoryArtifactStore(join(options.home, "artifacts"));
   const browser = options.browser ?? createChromiumProvider();
   const input = { id: "url" as const, ...createUrlCapture({ browser, artifacts, clock }) };
+  // The discovery reads the pages that a script builds in the same browser as the captures: one Chromium, which `close()` closes.
+  const discovery = createUrlDiscovery({
+    http: createFetchHttpClient(),
+    rendered: createRenderedLinks({
+      browser,
+      // The pages of a site that needs a login are read as the user who logged in sees them.
+      // Looking at a site does not save it: a site that was never analyzed or logged in to has no project, so no login.
+      loginFor: async (origin) => {
+        const project = (await storage.projects.list()).find(
+          (candidate) => originOf(candidate.origin) === originOf(origin),
+        );
+        return project === undefined ? undefined : loginForSite(artifacts, project.id, origin);
+      },
+    }),
+  });
+  // The window of the login is a browser of its own: the shared one has no window, and closes when FlawDot does.
+  const login = createLoginSession({
+    launch: options.loginLaunch ?? launchVisibleChromium,
+    artifacts,
+  });
   const analyzer = createAxeAnalyzer({ catalog: defaultCatalog, wcag: WCAG_CRITERIA });
   const annotator = createSharpAnnotator({ artifacts });
 
@@ -52,6 +91,8 @@ export function composeCore(options: CoreOptions): CoreGraph {
       createFlawDot({
         entry,
         inputs: [input],
+        discovery,
+        login,
         analyzers: [analyzer, ...aiAnalyzers],
         repos: storage,
         annotator,
@@ -60,6 +101,13 @@ export function composeCore(options: CoreOptions): CoreGraph {
         // The key of the web app (Task 35) is connected here; Claude Code is connected by `composeMcp`.
         ai: kernelOptions?.ai ?? (() => createNoAiFulfiller()),
       }),
-    close: () => browser.close(),
+    async close() {
+      // The database is closed whatever the browser does; a browser that fails to close is still told to the caller.
+      try {
+        await browser.close();
+      } finally {
+        storage.close();
+      }
+    },
   };
 }

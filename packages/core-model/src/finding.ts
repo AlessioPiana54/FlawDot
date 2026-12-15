@@ -77,6 +77,9 @@ export const findingDraftSchema = z.object({
 });
 export type FindingDraft = z.infer<typeof findingDraftSchema>;
 
+/** What identifies a problem across runs (see `fingerprint`): a sha256 in hex. */
+export const fingerprintSchema = z.string().regex(/^[0-9a-f]{64}$/);
+
 export const findingSchema = findingDraftSchema
   .extend({
     id: findingIdSchema,
@@ -87,7 +90,7 @@ export const findingSchema = findingDraftSchema
     // The circle number. `toFinding` leaves it null: numbering needs every finding of the page and viewport.
     // It stays null for a problem of the whole page, which has no circle.
     number: z.int().positive().nullable(),
-    fingerprint: z.string().regex(/^[0-9a-f]{64}$/),
+    fingerprint: fingerprintSchema,
     language: reportLanguageSchema,
   })
   .refine((finding) => finding.location.kind === "element" || finding.number === null, {
@@ -106,6 +109,19 @@ export const findingStateSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 export type FindingState = z.infer<typeof findingStateSchema>;
+
+/**
+ * What the user asks for when they ignore a problem or bring it back. It has no time: the kernel puts `at` on it from
+ * its clock, so a caller cannot say when it happened.
+ */
+export const findingStateChangeSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("open") }),
+  z.strictObject({
+    kind: z.literal("ignored"),
+    reason: z.enum(["not_a_problem", "false_positive"]),
+  }),
+]);
+export type FindingStateChange = z.infer<typeof findingStateChangeSchema>;
 
 /** Against the previous completed run of the same project. */
 export const COMPARISONS = ["new", "still_open", "fixed"] as const;

@@ -134,6 +134,92 @@ export function runFindingRepositoryContract(
       expect(await findings().byRun(runId(1))).toHaveLength(1);
     });
 
+    describe("deleteByCapture", () => {
+      const A = "https://example.com/a";
+      const B = "https://example.com/b";
+      const at = (n: number, pageUrl: string, viewport: "desktop" | "mobile", run = 1): Finding =>
+        finding(n, { pageUrl, viewport, runId: runId(run) });
+
+      it("removes the findings of one page at one viewport of a run, and only those", async () => {
+        await createRuns();
+        await findings().saveAll([
+          at(1, A, "desktop"),
+          at(2, A, "desktop"),
+          at(3, A, "mobile"),
+          at(4, B, "desktop"),
+        ]);
+
+        await findings().deleteByCapture(runId(1), A, "desktop");
+
+        expect((await findings().byRun(runId(1))).map((f) => f.id)).toEqual([
+          findingId(3),
+          findingId(4),
+        ]);
+      });
+
+      it("leaves the same page and viewport of another run alone", async () => {
+        await createRuns();
+        await findings().saveAll([at(1, A, "desktop", 1), at(2, A, "desktop", 2)]);
+
+        await findings().deleteByCapture(runId(1), A, "desktop");
+
+        expect(await findings().byRun(runId(1))).toEqual([]);
+        expect((await findings().byRun(runId(2))).map((f) => f.id)).toEqual([findingId(2)]);
+      });
+
+      it("is not an error when there is nothing to remove, or the run does not exist", async () => {
+        await createRuns();
+        await findings().saveAll([at(1, A, "desktop")]);
+
+        await findings().deleteByCapture(runId(1), B, "desktop");
+        await findings().deleteByCapture(runId(1), A, "desktop");
+        await findings().deleteByCapture(runId(1), A, "desktop");
+        await findings().deleteByCapture(runId(99), A, "desktop");
+
+        expect(await findings().byRun(runId(1))).toEqual([]);
+      });
+
+      it("does not touch what is ignored: the states belong to the project", async () => {
+        await createRuns();
+        const shown = at(1, A, "desktop");
+        await findings().saveAll([shown]);
+        await findings().setState(example, shown.fingerprint, IGNORED);
+
+        await findings().deleteByCapture(runId(1), A, "desktop");
+
+        expect((await findings().states(example)).get(shown.fingerprint)).toEqual(IGNORED);
+      });
+
+      it("lets the same findings be saved again after the removal", async () => {
+        await createRuns();
+        await findings().saveAll([at(1, A, "desktop")]);
+        await findings().deleteByCapture(runId(1), A, "desktop");
+
+        await findings().saveAll([at(1, A, "desktop")]);
+
+        expect((await findings().byRun(runId(1))).map((f) => f.id)).toEqual([findingId(1)]);
+      });
+
+      it("saves the findings of two pages at the same time, as two captures that end together do", async () => {
+        await createRuns();
+
+        await Promise.all([
+          findings().saveAll([at(1, A, "desktop"), at(2, A, "desktop")]),
+          findings().saveAll([at(3, B, "desktop"), at(4, B, "desktop")]),
+        ]);
+        await Promise.all([
+          findings().deleteByCapture(runId(1), A, "desktop"),
+          findings().saveAll([at(5, B, "mobile")]),
+        ]);
+
+        expect((await findings().byRun(runId(1))).map((f) => f.id)).toEqual([
+          findingId(3),
+          findingId(4),
+          findingId(5),
+        ]);
+      });
+    });
+
     it("hands out copies: neither the saved finding nor the one that was read is shared with the store", async () => {
       await createRuns();
       const saved = finding(1);

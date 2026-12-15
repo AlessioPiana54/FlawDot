@@ -128,3 +128,44 @@ describe("flawdot mcp with a real browser", () => {
     }
   });
 });
+
+// The discovery of the kernel is joined to the same browser as the captures: a page whose links are built by a script has
+// none in its text, and the kernel still finds them.
+describe("discover, with the browser of the composition", () => {
+  const SPA = `<!doctype html><html lang="en"><head><title>App</title></head><body><div id="app"></div>
+<script>
+  const nav = document.createElement("nav");
+  for (const name of ["one", "two", "three"]) {
+    const a = document.createElement("a");
+    a.href = "/" + name;
+    a.textContent = name;
+    nav.append(a);
+  }
+  document.getElementById("app").append(nav);
+</script></body></html>`;
+
+  it("finds the pages that a script builds, through the kernel", async () => {
+    const app = createServer((request, response) => {
+      response.setHeader("content-type", "text/html");
+      response.end(request.url === "/" ? SPA : "<!doctype html><title>Page</title><p>Hello</p>");
+    });
+    await new Promise<void>((resolve) => app.listen(0, "127.0.0.1", resolve));
+    const address = app.address();
+    const origin = `http://127.0.0.1:${String(typeof address === "object" && address !== null ? address.port : 0)}`;
+    const core = composeCore({ home });
+    try {
+      const result = await core.createKernel("web").discover(`${origin}/`, {
+        coverage: "site",
+        viewports: ["desktop"],
+        ai: { kind: "none" },
+        limit: 20,
+      });
+
+      expect(result.totalFound).toBeGreaterThanOrEqual(4);
+      expect(result.notes?.map((note) => note.code)).toContain("rendered_links");
+    } finally {
+      await core.close();
+      await new Promise<void>((resolve) => app.close(() => resolve()));
+    }
+  });
+});

@@ -19,6 +19,10 @@ import type { Progress } from "./runs.js";
 
 /** The most problems listed for one picture: the rest are in the legend of the picture, which has all of them. */
 export const MAX_PROBLEMS_LISTED = 10;
+/** The most ignored problems listed for one picture: more than the problems, because only the list gives their refs. */
+const MAX_IGNORED_LISTED = 25;
+/** The most pictures named in a message that says where a problem is. */
+export const PLACES_LISTED = 6;
 /** The most pictures that go with a result. A page has three viewports at most, so this is for a run of more pages. */
 export const MAX_PICTURES = 6;
 export const MAX_TEXT = 20_000;
@@ -68,7 +72,7 @@ export const quote = (text: string, max: number): string => JSON.stringify(clean
 /** The same cleaning and cutting, with no quotes: for a piece of a page inside a sentence of ours. */
 export const plain = (text: string, max: number): string => clean(text, max);
 
-const plural = (count: number, one: string, many: string): string =>
+export const plural = (count: number, one: string, many: string): string =>
   `${String(count)} ${count === 1 ? one : many}`;
 
 /** Circle numbers as a person writes them: "3-8, 10". A run of three or more is a range, a shorter one is listed. */
@@ -145,6 +149,10 @@ const STATUS_TEXT = {
   partial: "finished, some captures failed or were not reached",
   cancelled: "cancelled",
 } as const;
+
+// A run that is saved as running but is not going in this server: the one that started it stopped, or another process has it.
+const UNFINISHED_TEXT =
+  "not finished here (saved as running: the server that started it stopped, or another FlawDot process is working on it; what is below was captured so far)";
 
 export interface DescribedReport {
   readonly text: string;
@@ -230,6 +238,72 @@ function describeScores(page: ReportPage): string {
   return `${total} · ${scores}`;
 }
 
+/** The date and time of an ISO instant, in UTC, to the minute: "2026-03-04 09:15". */
+export const when = (iso: string): string => `${iso.slice(0, 10)} ${iso.slice(11, 16)}`;
+
+/**
+ * How the problems of a picture stand against the last completed run: how many are new, still open and fixed, and the
+ * ones that are fixed (they are not in the picture any more). Nothing when there was nothing to compare with. The titles
+ * of the fixed ones are quoted: some come from the AI.
+ */
+function describeComparison(page: ReportPage): string[] {
+  const visible = page.findings.filter((entry) => !entry.ignored);
+  const added = visible.filter((entry) => entry.comparison === "new").length;
+  const open = visible.filter((entry) => entry.comparison === "still_open").length;
+  const fixed = page.fixed ?? [];
+  if (added + open + fixed.length === 0) return [];
+
+  const lines = [
+    `Since the last analysis: ${String(added)} new, ${String(open)} still open, ${String(fixed.length)} fixed.`,
+    ...fixed
+      .slice(0, MAX_PROBLEMS_LISTED)
+      .map(
+        (finding) =>
+          ` - fixed: ${quote(finding.title, TITLE_MAX)} · rule ${plain(finding.ruleKey, NAME_MAX)} · ${finding.number === null ? "was a problem of the whole page" : `was circle ${String(finding.number)}`}`,
+      ),
+  ];
+  const hidden = fixed.length - MAX_PROBLEMS_LISTED;
+  if (hidden > 0) lines.push(` + ${String(hidden)} more fixed, not listed here.`);
+  return lines;
+}
+
+/** How many characters of a fingerprint make the ref of a problem: short enough to type, long enough to be one problem. */
+const REF_LENGTH = 12;
+
+/** The short name of a problem across runs, which `flawdot_set_finding_state` takes to bring an ignored one back. */
+export const refOf = (fingerprint: string): string => fingerprint.slice(0, REF_LENGTH);
+
+/**
+ * The problems of a page that the user ignored, each once, with the ref to bring it back. An ignored problem has no
+ * circle number any more, so the ref is the only way to name it. The title of an ignored problem stays out of the text,
+ * as an ignored problem is left out of the result: the rule of the problem says which one it is.
+ */
+function describeIgnored(page: ReportPage): string[] {
+  const byFingerprint = new Map<string, ReportFinding>();
+  for (const entry of page.findings) {
+    if (entry.ignored && !byFingerprint.has(entry.finding.fingerprint)) {
+      byFingerprint.set(entry.finding.fingerprint, entry);
+    }
+  }
+  if (byFingerprint.size === 0) return [];
+
+  // More than the problems listed: an ignored one has no circle, so a ref that is not here cannot be named. The place of
+  // the element tells apart the problems of one rule.
+  const all = [...byFingerprint.values()];
+  const lines = [
+    `Ignored by the user, not counted (to bring one back: flawdot_set_finding_state with action "reopen" and its ref):`,
+    ...all
+      .slice(0, MAX_IGNORED_LISTED)
+      .map(
+        (entry) =>
+          ` - ref ${refOf(entry.finding.fingerprint)} · rule ${plain(entry.finding.ruleKey, NAME_MAX)} · ${entry.finding.severity} · ${whereOf(entry)}`,
+      ),
+  ];
+  const hidden = all.length - MAX_IGNORED_LISTED;
+  if (hidden > 0) lines.push(` + ${String(hidden)} more ignored, not listed here.`);
+  return lines;
+}
+
 function describePage(
   page: ReportPage,
   picture: { index: number; total: number } | null,
@@ -257,8 +331,9 @@ function describePage(
     );
   }
 
+  const ignored = [...describeComparison(page), ...describeIgnored(page)];
   const problems = page.findings.filter(isVisible);
-  if (problems.length === 0) return [...lines, "No problems found."];
+  if (problems.length === 0) return [...lines, "No problems found.", ...ignored];
 
   const bySeverity = SEVERITIES.flatMap((severity) => {
     const count = problems.filter((entry) => entry.finding.severity === severity).length;
@@ -276,7 +351,7 @@ function describePage(
         ` + ${plural(hidden, "more problem", "more problems")}: ${hidden === 1 ? "it is" : "they are"} in the legend of the picture and in the saved run, not listed here.`,
       );
     }
-    return lines;
+    return [...lines, ...ignored];
   }
 
   // One entry for each rule, not for each circle: 33 images without a text alternative are one line.
@@ -296,18 +371,21 @@ function describePage(
       ` + ${plural(folded, "more suggestion", "more suggestions")} of the AI ${folded === 1 ? "is" : "are"} folded in the report ("Show ${String(folded)} more"); ${folded === 1 ? "it counts" : "they count"} in the scores.`,
     );
   }
-  return lines;
+  return [...lines, ...ignored];
 }
 
 /** The result of a run as text, and the pictures that go with it. */
-export function describeReport(report: ReportData): DescribedReport {
+export function describeReport(
+  report: ReportData,
+  options: { readonly unfinished?: boolean } = {},
+): DescribedReport {
   const { run, site, appendix } = report;
   const siteScore =
     site.score === null || site.band === null
       ? "Site score: — (nothing was analyzed)"
       : `Site score: ${String(site.score)}/100 (${BAND_LABEL[site.band]})`;
   const head = [
-    `FlawDot analysis ${STATUS_TEXT[run.status]} · run ${run.id}`,
+    `FlawDot analysis ${options.unfinished === true && run.status === "running" ? UNFINISHED_TEXT : STATUS_TEXT[run.status]} · run ${run.id}`,
     `${siteScore} · ${String(site.pagesAnalyzed)} of ${String(site.pagesTotal)} captures analyzed`,
   ];
   // A category that does not apply on any page that was captured is not a gap: each page says "n/a" for it.
@@ -326,6 +404,12 @@ export function describeReport(report: ReportData): DescribedReport {
       run.ai.kind === "none"
         ? `Rules only (axe-core, no AI): ${names} not analyzed, shown as —.`
         : `Not analyzed, shown as —: ${names}.`,
+    );
+  }
+  if (report.comparedWith !== undefined) {
+    const { previousRunId, previousStartedAt } = report.comparedWith;
+    head.push(
+      `Compared with the last completed run (${previousRunId}, ${when(previousStartedAt)}): ${String(report.comparedWith.new)} new, ${String(report.comparedWith.stillOpen)} still open, ${String(report.comparedWith.fixed)} fixed.`,
     );
   }
   if (appendix.models.length > 0) {

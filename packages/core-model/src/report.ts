@@ -29,6 +29,16 @@ export const reportFindingSchema = z.object({
   finding: findingSchema,
   ignored: z.boolean(),
   name: z.string().max(ELEMENT_NAME_MAX).optional(),
+  /**
+   * How it stands against the last completed run of the project. Absent when there is nothing to compare with: no
+   * earlier run, a run that is not over, an ignored problem, or a page that the earlier run did not analyze.
+   */
+  comparison: z.enum(["new", "still_open"]).optional(),
+  /**
+   * How many findings of this page and viewport have the same fingerprint (two elements whose selectors are alike).
+   * Ignoring one hides all of them, so the screen says how many. Written only when there is more than one.
+   */
+  occurrences: z.int().min(2).optional(),
 });
 export type ReportFinding = z.infer<typeof reportFindingSchema>;
 
@@ -91,6 +101,11 @@ export const reportPageSchema = z.object({
   groups: z.array(ruleGroupSchema).optional(),
   /** The suggestions of the AI by category, with the ones behind "Show N more", for a page that is done. */
   suggestions: z.array(suggestionListSchema).optional(),
+  /**
+   * The problems of the last completed run that are not here any more, in the order of their old circle numbers: the
+   * screen shows them struck through. They are on the first page of the same template and viewport. Absent when none.
+   */
+  fixed: z.array(findingSchema).optional(),
 });
 export type ReportPage = z.infer<typeof reportPageSchema>;
 
@@ -110,6 +125,16 @@ export const reportDataSchema = z.object({
   site: z.object({ score, band: bandSchema.nullable(), pagesAnalyzed: count, pagesTotal: count }),
   /** The pages of the run, then its viewports, in the order of the plan. */
   pages: z.array(reportPageSchema),
+  /** The run it was compared with and how many problems are new, still open or fixed; absent when there was none. */
+  comparedWith: z
+    .object({
+      previousRunId: runIdSchema,
+      previousStartedAt: z.iso.datetime(),
+      new: count,
+      stillOpen: count,
+      fixed: count,
+    })
+    .optional(),
   appendix: z.object({
     analyzedCategories: z.array(categorySchema),
     needsReview: count,

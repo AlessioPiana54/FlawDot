@@ -38,6 +38,16 @@ export interface RunRegistry {
   start(plan: AnalysisPlan, begin: () => RunHandle): TrackedRun;
   /** A run of this session, going or over. An id that is not one of them is INVALID_INPUT. */
   get(runId: string): TrackedRun;
+  /** A run of this session, or `undefined`: a run of an earlier session is only in the database. */
+  find(runId: string): TrackedRun | undefined;
+  /** The run that is going, if there is one. */
+  current(): TrackedRun | undefined;
+  /**
+   * Stops a run and waits for its end: the one named, or the one that is going when no id is given. What it captured
+   * stays saved. A run that is already over is left as it is and `wasGoing` says so, so asking twice is not an error. With
+   * no id and nothing going, or an id that is not of this session, it is INVALID_INPUT.
+   */
+  cancel(runId?: string): Promise<{ readonly run: TrackedRun; readonly wasGoing: boolean }>;
   /** Cancels the run that is going, if any, and waits for it to end. What was captured stays saved. Never throws. */
   shutdown(): Promise<void>;
 }
@@ -111,10 +121,26 @@ export function createRunRegistry(): RunRegistry {
       if (run === undefined) {
         throw new FlawDotError(
           "INVALID_INPUT",
-          "Unknown run id. A run id comes from flawdot_analyze, and lasts as long as this server runs.",
+          "Unknown run id. A run id comes from flawdot_analyze or flawdot_history.",
         );
       }
       return run;
+    },
+
+    current: active,
+
+    find: (runId) => runs.get(runId),
+
+    async cancel(runId) {
+      const run = runId === undefined ? active() : this.get(runId);
+      if (run === undefined) {
+        throw new FlawDotError("INVALID_INPUT", "No analysis is going: there is nothing to stop.");
+      }
+      if (run.isOver()) return { run, wasGoing: false };
+      // The kernel keeps the captures that are done and settles `over` when the run is saved.
+      await run.handle.cancel().catch(nothing);
+      await run.over;
+      return { run, wasGoing: true };
     },
 
     async shutdown() {

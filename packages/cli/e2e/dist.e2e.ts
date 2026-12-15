@@ -33,7 +33,9 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await new Promise<void>((resolve) => web.close(() => resolve()));
-  rmSync(folder, { recursive: true, force: true });
+  // The process that was started here has this folder as its working folder, and on Windows it can still hold it for a
+  // moment after its pipes are closed: the removal is tried again instead of failing with EPERM.
+  rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 const env = (): Record<string, string> => ({
@@ -75,8 +77,13 @@ describe("the built flawdot", () => {
       const { tools } = await client.listTools();
       expect(tools.map((tool) => tool.name).sort()).toEqual([
         "flawdot_analyze",
+        "flawdot_cancel",
+        "flawdot_discover",
+        "flawdot_history",
+        "flawdot_login",
         "flawdot_next",
         "flawdot_record_findings",
+        "flawdot_set_finding_state",
       ]);
 
       const started = await client.callTool({

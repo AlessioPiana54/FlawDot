@@ -2,10 +2,11 @@
 // them. They stay whole: each module that uses one narrows it with `Pick<>` to what it needs. The contract tests
 // that every adapter of a port must pass are in `@flawdot/test-support`; each adapter runs them in its own tests.
 import type { AiAnalysisRequest } from "./ai-request.js";
-import type { Capture, Project, Run } from "./domain.js";
+import type { Capture, Project, Run, ViewportName } from "./domain.js";
 import type { Finding, FindingState } from "./finding.js";
 import type { FindingId, ProjectId, RunId } from "./ids.js";
 import type { AiAnalysisResponse } from "./schemas.js";
+import type { SessionState } from "./session.js";
 import type { Settings } from "./settings.js";
 
 /**
@@ -17,6 +18,33 @@ export interface AbortSignalLike {
   readonly aborted: boolean;
   addEventListener(type: "abort", listener: () => void, options?: { once?: boolean }): void;
   removeEventListener(type: "abort", listener: () => void): void;
+}
+
+/**
+ * A page as a browser drew it, after its scripts ran: what discovery reads when the links of a site are built with
+ * JavaScript and the text of the page has none.
+ */
+export interface RenderedPage {
+  /**
+   * The `href` of every `<a>` and `<area>` of the drawn page, in the order of the document (the open shadow roots too), as the
+   * browser resolves them (a `<base>` counts, and so does where a script moved the address). They are NOT filtered:
+   * `javascript:`, `mailto:`, other origins and addresses with a password are for the reader to judge.
+   */
+  readonly links: readonly string[];
+  /** Where the page ended, after redirects and after the scripts moved it. It is not checked to be on the origin. */
+  readonly finalUrl: string;
+  /** The drawn page as HTML, left out when it is larger than 1 000 000 characters. */
+  readonly html?: string;
+}
+
+/**
+ * Reads a page the way a visitor sees it, in a browser. One call is one page: a GET navigation that never leaves the
+ * origin of `url` (a redirect or a script that goes elsewhere is stopped), that takes at most 10 s and that stops when
+ * `signal` aborts. It does not click, fill a form or answer a banner. Rejects with a `FlawDotError`: CANCELLED, TIMEOUT,
+ * UNREACHABLE, INVALID_INPUT (not a page, or an error status), LOGIN_REQUIRED, INTERNAL (no browser).
+ */
+export interface RenderedLinks {
+  get(url: string, signal: AbortSignalLike): Promise<RenderedPage>;
 }
 
 /** Time comes in through this port so tests can freeze it. */
@@ -51,6 +79,11 @@ export interface FindingRepository {
   /** Saves findings; one that is already saved (same id) is replaced, which is how new circle numbers are stored. */
   saveAll(findings: readonly Finding[]): Promise<void>;
   byRun(id: RunId): Promise<Finding[]>;
+  /**
+   * Removes the findings of one page at one viewport of a run: what a capture that is made again replaces. Nothing is an
+   * error (no findings, a run that is not there), and the states of the project are not touched.
+   */
+  deleteByCapture(runId: RunId, pageUrl: string, viewport: ViewportName): Promise<void>;
   /** "Ignore" is tied to the project and the fingerprint, not to one finding, so it holds in later runs too. */
   setState(projectId: ProjectId, fingerprint: string, state: FindingState): Promise<void>;
   /** Keyed by fingerprint. */
@@ -70,9 +103,15 @@ export interface SecretStore {
   clearApiKey(): Promise<void>;
 }
 
-/** Draws the numbered circles on the screenshot. Findings that are ignored or have no element get no circle. */
+/**
+ * What the annotator reads of a capture: where the picture is and which page and viewport it shows. A whole `Capture`
+ * fits, and so does one built from a saved run, which is how a picture is drawn again after a problem is ignored.
+ */
+export type AnnotatorCapture = Pick<Capture, "runId" | "page" | "viewport" | "screenshot">;
+
+/** Draws the numbered circles on the screenshot. Findings that are ignored or have no number get no circle. */
 export interface Annotator {
-  annotate(capture: Capture, findings: readonly Finding[]): Promise<{ path: string }>;
+  annotate(capture: AnnotatorCapture, findings: readonly Finding[]): Promise<{ path: string }>;
 }
 
 /**
@@ -97,6 +136,33 @@ export interface ArtifactStore {
   /** Where the saved login session of a project lives. */
   sessionPath(projectId: ProjectId): string;
   clearSession(projectId: ProjectId): Promise<void>;
+  /**
+   * Saves the login of a project, replacing the one that was there. The file is private to the user and is never written
+   * half: a reader sees the old login or the new one. A state that is not valid is refused and nothing is written. Every
+   * error has a fixed message that names no path and no value.
+   */
+  saveSession(projectId: ProjectId, state: SessionState): Promise<void>;
+  /**
+   * The saved login of a project, or `null` when there is none. A file that cannot be read as a login says so with
+   * `INVALID_INPUT` and a fixed message ("log in again"); a login that is saved over it replaces it.
+   */
+  loadSession(projectId: ProjectId): Promise<SessionState | null>;
+}
+
+/**
+ * A browser that the user drives to log in to a site by hand: nothing is typed by FlawDot and no password passes through
+ * it, only what the browser keeps (cookies and local storage) is saved, for the site of `url` alone.
+ */
+export interface LoginSession {
+  /**
+   * Opens a visible browser on `url` and resolves when the user closes the window, saving what the site kept. `saved` is
+   * false when there was nothing to save (the file that was there stays). A cancel rejects with CANCELLED and saves
+   * nothing; the end of the time limit saves what there is.
+   */
+  login(
+    target: { readonly url: string; readonly projectId: ProjectId },
+    signal: AbortSignalLike,
+  ): Promise<{ readonly saved: boolean }>;
 }
 
 /**

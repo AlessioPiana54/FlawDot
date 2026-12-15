@@ -1,5 +1,7 @@
 import type { ToolAnnotations } from "@modelcontextprotocol/server";
 import type * as z from "zod";
+import type { DiscoveryMemory } from "./discoveries.js";
+import type { LoginRegistry } from "./logins.js";
 import type { McpServerDeps } from "./ports.js";
 import type { RunRegistry } from "./runs.js";
 import type { ToolResult } from "./result.js";
@@ -7,6 +9,10 @@ import type { ToolResult } from "./result.js";
 /** What every tool gets: the server's dependencies, the registry of runs, and the time to wait. */
 export interface ToolDeps extends Omit<McpServerDeps, "version" | "nextWaitMs"> {
   readonly runs: RunRegistry;
+  /** What the last discovery of each site found: the pages that `flawdot_analyze` is asked to analyze come from here. */
+  readonly discoveries: DiscoveryMemory;
+  /** The login windows that are open: a login waits for a person, longer than a call does. */
+  readonly logins: LoginRegistry;
   readonly waitMs: number;
 }
 
@@ -19,6 +25,13 @@ export interface ToolContext {
    * and never throws.
    */
   readonly progress?: (update: { progress: number; total: number; message: string }) => void;
+  /**
+   * Asks the user a yes or no through the client. It is there only when the client can ask (it said so when it
+   * connected), so a tool does not know the protocol: it calls this when it is set. `true` is a yes, `false` a no or a
+   * dismissed question, and `undefined` means that the question could not be asked (the client failed to show it): the
+   * tool then falls back on what it does without one. It throws only when the call is cancelled.
+   */
+  readonly confirm?: (message: string) => Promise<boolean | undefined>;
 }
 
 export interface ToolSpec<Schema extends z.ZodObject> {

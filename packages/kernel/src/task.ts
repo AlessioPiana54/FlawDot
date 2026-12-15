@@ -25,6 +25,11 @@ export interface RunContext {
   readonly limits: CaptureLimits;
   /** The "ignore" states of the project, by fingerprint, as they were when the run started. */
   readonly states: ReadonlyMap<string, FindingState>;
+  /**
+   * Reads the states again: an ignore that the user made while the run was going counts for the pages that come after it.
+   * Without it a task uses `states`.
+   */
+  readonly refreshStates?: () => Promise<ReadonlyMap<string, FindingState>>;
   readonly signal: AbortSignalLike;
   /** The AI of this run: its fulfiller, its limit on the requests and what is known of the key. */
   readonly ai: AiSession;
@@ -35,6 +40,8 @@ export interface RunContext {
 export interface AnalysisProblem {
   readonly analyzer: string;
   readonly error: FlawDotErrorShape;
+  /** A key: the problem is told once for the run under it, by the first page that gets to say it. */
+  readonly once?: string;
 }
 
 /** What one page at one viewport gathers on its way through the steps. It belongs to that one task. */
@@ -58,6 +65,8 @@ export interface TaskState {
   /** The visible name of the element of each finding, by mark as text: set when the findings are numbered. */
   names: Record<string, string>;
   annotatedPath: string | null;
+  /** This capture is made again: the findings of the first attempt are removed when the new ones are saved. */
+  readonly replacing?: true;
 }
 
 /** Where an event of a task happens: the run, the page and the viewport. */
@@ -72,9 +81,14 @@ export function capturedOf(task: TaskState): Capture {
   return task.capture;
 }
 
-export const newTask = (target: PageTarget, viewport: Viewport): TaskState => ({
+export const newTask = (
+  target: PageTarget,
+  viewport: Viewport,
+  options: { readonly replacing?: boolean } = {},
+): TaskState => ({
   target,
   viewport,
+  ...(options.replacing === true ? { replacing: true as const } : {}),
   findings: [],
   visible: [],
   analyzed: [],

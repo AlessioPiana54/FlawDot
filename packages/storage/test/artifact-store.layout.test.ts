@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { projectId, runId } from "@flawdot/test-support";
 import { createDirectoryArtifactStore } from "../src/index.js";
+import { noRestrict } from "./secrets.support.js";
 
 // What the contract leaves to each store: where exactly the files go. SQLite (Task 23) and the stores of Task 24
 // keep this layout, so that the history of the app and the one of the MCP server are the same folder.
@@ -40,7 +41,7 @@ describe("directory artifact store layout", () => {
   });
 
   it("puts the session of a project in sessions/project-<id>, a name no Windows device can have", () => {
-    const store = createDirectoryArtifactStore(root);
+    const store = createDirectoryArtifactStore(root, { restrict: noRestrict });
 
     expect(store.sessionPath(projectId("localhost-3000"))).toBe(
       join(root, "sessions", "project-localhost-3000", "storage-state.json"),

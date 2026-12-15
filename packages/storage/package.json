@@ -10,7 +10,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@flawdot/core-model": "workspace:*"
+    "@flawdot/core-model": "workspace:*",
+    "@napi-rs/keyring": "2.1.2"
   },
   "devDependencies": {
     "@flawdot/test-support": "workspace:*",

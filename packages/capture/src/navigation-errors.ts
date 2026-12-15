@@ -39,6 +39,17 @@ export function loginRequired(url: string, status?: number): FlawDotError {
 }
 
 /**
+ * The site asks for a login although one was saved for it: it has ended, or the site no longer takes it. The login is not
+ * deleted (a 401 can also be a short block, or a page for another role): the message says to log in again.
+ */
+export function savedLoginFailed(url: string): FlawDotError {
+  return new FlawDotError(
+    "LOGIN_REQUIRED",
+    `${originOf(url)} asks for a login, and the login that was saved for it no longer works. Log in to the site again, then analyze it again.`,
+  );
+}
+
+/**
  * The address answered with a file or data (a PDF, JSON, a download), not with a page that can be looked at. The
  * words stay neutral: `net::ERR_ABORTED` also comes with an answer that has no content, not only with a download.
  */

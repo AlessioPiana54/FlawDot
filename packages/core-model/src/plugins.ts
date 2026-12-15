@@ -58,12 +58,52 @@ export interface DiscoverOptions {
   ai: AiMode;
   /** How many pages at most (default 20). */
   limit: number;
+  /**
+   * Whether to leave out the pages that the `robots.txt` of the site disallows. Off by default: FlawDot looks at the site of
+   * whoever runs it, and a development site often disallows everything. When it is off and the file disallows some of
+   * the pages found, the result says how many (`robots_disallow`), so the screen can ask and look again with it on.
+   */
+  respectRobots?: boolean;
+  /**
+   * When the sitemaps already give `limit` pages, only the entry counts for the links to a page, so the page that stands
+   * for a template is chosen by little. With this, the first 20 pages that the entry leads to are downloaded to count
+   * who links to whom. Off by default: it costs up to 20 requests.
+   */
+  countInLinks?: boolean;
+}
+
+/**
+ * Something about what discovery found that the user should know. The message is English and never carries a path or a
+ * query of the site; `count` is the number of pages it is about, when it is about some.
+ */
+export interface DiscoveryNote {
+  code:
+    | "no_sitemap"
+    | "single_page"
+    | "sitemap_capped"
+    | "sitemap_other_origin"
+    | "crawl_capped"
+    | "pages_unreadable"
+    | "entry_error_status"
+    | "body_truncated"
+    | "robots_disallow"
+    | "robots_applied"
+    /** Some templates were not checked by their structure (the search reads a limited number of pages for it). */
+    | "templates_unverified"
+    /** There are more templates than the limit of pages: the recommended option has the most linked ones only. */
+    | "templates_capped"
+    /** The links of the site are built with JavaScript: this many pages were read in a browser to find them. */
+    | "rendered_links";
+  message: string;
+  count?: number;
 }
 
 /** What discovery found, and the options (with time and cost) the user can choose from, the recommended one first. */
 export interface DiscoveryResult {
   origin: string;
   totalFound: number;
+  /** Things to tell the user about the search (no sitemap, a single-page app, a robots.txt that disallows pages). */
+  notes?: DiscoveryNote[];
   groups: Array<{ templateKey: string; size: number; representative: string; samples: string[] }>;
   options: Array<{
     id: "recommended" | "all" | "single";

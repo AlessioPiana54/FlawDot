@@ -7,10 +7,12 @@ import {
   runStatusSchema,
   viewportNameSchema,
   type AiMode,
+  type PageTarget,
   type ReportLanguage,
   type ViewportName,
 } from "./domain.js";
-import { canonicalAddress, originOf, pathOf } from "./errors.js";
+import { FlawDotError, canonicalAddress, originOf, pathOf } from "./errors.js";
+import { findingStateChangeSchema, fingerprintSchema } from "./finding.js";
 import { projectIdSchema, runIdSchema } from "./ids.js";
 import { parseOrThrow } from "./parse.js";
 import { bandSchema } from "./scoring.js";
@@ -49,6 +51,19 @@ export const analysisPlanSchema = z
 export type AnalysisPlan = z.infer<typeof analysisPlanSchema>;
 
 /**
+ * Ignoring a problem, or bringing it back. It is tied to the fingerprint and holds for the whole project; `scope` says
+ * which saved runs get their circle numbers and pictures made again now: only the named run (the default) or every run
+ * of the project that has the problem. The report of any run is right either way, because the ignore is read when it is built.
+ */
+export const setFindingStateInputSchema = z.strictObject({
+  runId: runIdSchema,
+  fingerprint: fingerprintSchema,
+  change: findingStateChangeSchema,
+  scope: z.enum(["run", "all"]).default("run"),
+});
+export type SetFindingStateInput = z.input<typeof setFindingStateInputSchema>;
+
+/**
  * The plan of one page, from the address the user typed. The origin is the project, the template is the path (a page
  * alone is its own template), and the address is written one way, with no fragment. Throws INVALID_INPUT for an address
  * that is not http or https or carries a password, and for a viewport that is missing or twice. The message names
@@ -68,6 +83,42 @@ export function singlePagePlan(
     {
       projectOrigin: originOf(address),
       pages: [{ url: address, templateKey: pathOf(address), templateSize: 1 }],
+      viewports: [...options.viewports],
+      language: options.language,
+      ai: options.ai,
+    },
+    { what: "analysis plan" },
+  );
+}
+
+/**
+ * The plan of the pages that were chosen, each with its template as discovery gave it (the template is part of the
+ * identity of a problem, so it must not be guessed from the path). The origin of the first page is the project. Every
+ * address is written one way, with no fragment. Throws INVALID_INPUT for no page, an address that is not http or https
+ * or carries a password, a page twice, pages of two sites, and a viewport that is missing or twice. The message names
+ * where the problem is, never what was typed.
+ */
+export function pagesPlan(
+  pages: readonly PageTarget[],
+  options: {
+    readonly viewports: readonly ViewportName[];
+    readonly language: ReportLanguage;
+    readonly ai: AiMode;
+  },
+): AnalysisPlan {
+  const targets = pages.map((page) => ({
+    ...page,
+    url: canonicalAddress(parseOrThrow(httpUrlSchema, page.url, { what: "page address" })),
+  }));
+  const [first] = targets;
+  if (first === undefined) {
+    throw new FlawDotError("INVALID_INPUT", "An analysis needs at least one page.");
+  }
+  return parseOrThrow(
+    analysisPlanSchema,
+    {
+      projectOrigin: originOf(first.url),
+      pages: targets,
       viewports: [...options.viewports],
       language: options.language,
       ai: options.ai,

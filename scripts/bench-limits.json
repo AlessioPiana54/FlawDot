@@ -1,4 +1,12 @@
 {
+  "B1": {
+    "warnMs": 1000,
+    "failMs": 2000
+  },
+  "B2": {
+    "warnMs": 10000,
+    "failMs": 20000
+  },
   "B3": {
     "warnMs": 5000,
     "failMs": 10000

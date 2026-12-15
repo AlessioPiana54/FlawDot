@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A single-page app</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      // A router with no dependency, as a single-page app has: the server answers every path under /spa-js/ with this
+      // page, and the links are built here, a moment after the page loads. The text of the page has no link.
+      (function () {
+        var app = document.getElementById("app");
+        var query = new URLSearchParams(location.search);
+
+        function link(parent, href, text) {
+          var a = document.createElement("a");
+          a.setAttribute("href", href);
+          a.textContent = text || href;
+          parent.appendChild(a);
+          parent.appendChild(document.createTextNode(" "));
+          return a;
+        }
+
+        var routes = {
+          "/spa-js/": function () {
+            link(app, "/spa-js/products", "Products");
+            link(app, "/spa-js/about", "About");
+            link(app, "docs", "Docs, a relative link");
+          },
+          "/spa-js/products": function () {
+            link(app, "/spa-js/products/1", "Product 1");
+            link(app, "/spa-js/products/2", "Product 2");
+          },
+          "/spa-js/products/1": function () {
+            link(app, "/spa-js/products/1/specs", "Specs");
+          },
+          "/spa-js/hostile": function () {
+            link(app, "/spa-js/ok", "a page of this site");
+            link(app, "//evil.example/x", "another site, no scheme");
+            link(app, "javascript:void(0)", "a script");
+            link(app, "mailto:a@b.test", "an email");
+            link(app, "http://user:pw@127.0.0.1:1/x", "an address with a password");
+            link(app, "https://other.test/p", "another site");
+            link(app, "#frag", "a place in the page");
+            link(app, "", "an empty link");
+            var download = link(app, "/spa-js/dl", "a download");
+            download.setAttribute("download", "");
+
+            var area = document.createElement("area");
+            area.setAttribute("href", "/spa-js/area");
+            area.setAttribute("shape", "rect");
+            area.setAttribute("coords", "0,0,1,1");
+            app.appendChild(area);
+
+            var open = document.createElement("div");
+            app.appendChild(open);
+            link(open.attachShadow({ mode: "open" }), "/spa-js/in-open", "in an open shadow root");
+
+            var closed = document.createElement("div");
+            app.appendChild(closed);
+            link(
+              closed.attachShadow({ mode: "closed" }),
+              "/spa-js/in-closed",
+              "in a closed shadow root",
+            );
+
+            var template = document.createElement("template");
+            link(template.content, "/spa-js/in-template", "in a template");
+            app.appendChild(template);
+
+            var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            var svgLink = document.createElementNS("http://www.w3.org/2000/svg", "a");
+            svgLink.setAttribute("href", "/spa-js/in-svg");
+            svg.appendChild(svgLink);
+            app.appendChild(svg);
+          },
+          "/spa-js/moves": function () {
+            history.pushState({}, "", "/spa-js/moved-here");
+            link(app, "/spa-js/after-the-move", "after the move");
+          },
+          "/spa-js/leave": function () {
+            // A script that sends the visitor to another site.
+            location.replace(query.get("to"));
+          },
+          "/spa-js/frame": function () {
+            var frame = document.createElement("iframe");
+            frame.setAttribute("src", query.get("to"));
+            app.appendChild(frame);
+            link(app, "/spa-js/with-a-frame", "next to a frame");
+          },
+          "/spa-js/locale": function () {
+            // A page that sends the visitor to the page of their language, as a script does.
+            location.replace("/spa-js/products");
+          },
+          "/spa-js/locale-redirect": function () {
+            // The same, to an address that itself redirects.
+            location.replace("/__redirect?to=" + encodeURIComponent("/spa-js/products"));
+          },
+          "/spa-js/locale-login": function () {
+            // The same, to an address that redirects to a page that asks for a login.
+            location.replace("/__redirect?to=" + encodeURIComponent("/__status/401"));
+          },
+          "/spa-js/restless": function () {
+            // A page that replaces itself by another, for ever.
+            location.replace("/spa-js/restless?n=" + (Number(query.get("n") || 0) + 1));
+          },
+          "/spa-js/post": function () {
+            // A page that submits a form by itself.
+            var form = document.createElement("form");
+            form.setAttribute("method", "post");
+            form.setAttribute("action", "/spa-js/products");
+            app.appendChild(form);
+            link(app, "/spa-js/after-post", "after the form");
+            HTMLFormElement.prototype.submit.call(form);
+          },
+          "/spa-js/big": function () {
+            // A page that is larger than what is reported as HTML.
+            app.textContent = "x".repeat(1100000);
+            link(app, "/spa-js/small-link", "still a link");
+          },
+        };
+
+        window.addEventListener("DOMContentLoaded", function () {
+          setTimeout(function () {
+            var route = routes[location.pathname] || function () {};
+            route();
+          }, 80);
+        });
+      })();
+    </script>
+  </body>
+</html>
