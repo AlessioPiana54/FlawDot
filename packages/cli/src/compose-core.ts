@@ -17,11 +17,16 @@ import {
   type AiFulfiller,
   type AiMode,
   type Clock,
+  type KeyVault,
   type SettingsRepository,
 } from "@flawdot/core-model";
 import { createFetchHttpClient, createUrlDiscovery } from "@flawdot/discovery";
 import { createFlawDot, createNoAiFulfiller, type FlawDot } from "@flawdot/kernel";
-import { createDirectoryArtifactStore, createSqliteStorage } from "@flawdot/storage";
+import {
+  createDirectoryArtifactStore,
+  createKeyVault,
+  createSqliteStorage,
+} from "@flawdot/storage";
 import { createIdGenerator, systemClock } from "./system.js";
 
 export interface KernelOptions {
@@ -36,6 +41,8 @@ export interface CoreOptions {
   readonly clock?: Clock;
   /** For a test: how the browser of the login starts, instead of a Chromium with a window. */
   readonly loginLaunch?: LoginSessionDeps["launch"];
+  /** For a test: the key that seals the saved logins, instead of the one in the keyring or the file of the home folder. */
+  readonly keyVault?: KeyVault;
 }
 
 /**
@@ -59,7 +66,11 @@ export function composeCore(options: CoreOptions): CoreGraph {
   // The runs, the sites and the settings are in the database of the home folder: they outlive the process, and the web
   // app and the MCP server share them. It is opened here, so a folder that cannot hold it stops FlawDot at the start.
   const storage = createSqliteStorage({ home: options.home, clock });
-  const artifacts = createDirectoryArtifactStore(join(options.home, "artifacts"));
+  // The logins are sealed with a key of the keyring (or a file of the home folder). The key is not asked here: it is asked
+  // the first time a login is saved or read, so a start that never uses a login never wakes a locked keychain.
+  const artifacts = createDirectoryArtifactStore(join(options.home, "artifacts"), {
+    keys: options.keyVault ?? createKeyVault({ home: options.home }),
+  });
   const browser = options.browser ?? createChromiumProvider();
   const input = { id: "url" as const, ...createUrlCapture({ browser, artifacts, clock }) };
   // The discovery reads the pages that a script builds in the same browser as the captures: one Chromium, which `close()` closes.

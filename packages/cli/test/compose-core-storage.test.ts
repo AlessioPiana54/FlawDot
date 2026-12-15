@@ -1,11 +1,11 @@
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrowserProvider } from "@flawdot/capture";
-import { FlawDotError, singlePagePlan } from "@flawdot/core-model";
+import { FlawDotError, singlePagePlan, type KeyVault } from "@flawdot/core-model";
 import { composeCore, type CoreGraph, type CoreOptions } from "../src/compose-core.js";
 import { listenOnSafePort } from "@flawdot/test-support";
 
@@ -141,5 +141,71 @@ describe("a home folder that cannot hold the database", () => {
     expect(() => composeCore({ home: file, browser: brokenBrowser() })).toThrowError(
       expect.objectContaining({ code: "INTERNAL" }) as Error,
     );
+  });
+});
+
+// The logins are sealed with a key. The composition gives the store a key store that is asked only when a login is there.
+describe("composeCore seals the saved logins", () => {
+  const spy = () => {
+    const calls = { get: 0, getOrCreate: 0 };
+    const key = new Uint8Array(32).fill(5);
+    const keyVault: KeyVault = {
+      get: () => {
+        calls.get += 1;
+        return Promise.resolve(key);
+      },
+      getOrCreate: () => {
+        calls.getOrCreate += 1;
+        return Promise.resolve(key);
+      },
+      clear: () => Promise.resolve(),
+    };
+    return { keyVault, calls };
+  };
+
+  it("does not ask for the key, nor make a file for it, when no login was ever saved", async () => {
+    const { keyVault, calls } = spy();
+    await compose({ home, browser: brokenBrowser(), keyVault }).createKernel("mcp").analyze(plan)
+      .done;
+    expect(calls).toEqual({ get: 0, getOrCreate: 0 });
+
+    // The key that the composition makes by itself is lazy too: it leaves nothing in the home folder until a login is used.
+    const plain = compose({ home: join(home, "second"), browser: brokenBrowser() });
+    await plain.createKernel("mcp").analyze(plan).done;
+    expect(existsSync(join(home, "second", "session-key"))).toBe(false);
+    expect(existsSync(join(home, "second", "session-key.lock"))).toBe(false);
+  });
+
+  it("uses the key that it was given to seal a login that an earlier version saved in the clear", async () => {
+    const { keyVault, calls } = spy();
+    const folder = join(home, "artifacts", "sessions", "project-127.0.0.1-9");
+    mkdirSync(folder, { recursive: true });
+    const file = join(folder, "storage-state.json");
+    writeFileSync(
+      file,
+      JSON.stringify({
+        cookies: [
+          {
+            name: "sid",
+            value: "CLEAR-VALUE-123",
+            domain: "127.0.0.1",
+            path: "/",
+            expires: -1,
+            httpOnly: true,
+            secure: false,
+            sameSite: "Lax",
+          },
+        ],
+        origins: [],
+      }),
+    );
+
+    await compose({ home, browser: brokenBrowser(), keyVault }).createKernel("mcp").analyze(plan)
+      .done;
+
+    expect(calls.getOrCreate).toBeGreaterThan(0);
+    const after = readFileSync(file, "utf8");
+    expect(after.startsWith("FDSESS1.")).toBe(true);
+    expect(after).not.toContain("CLEAR-VALUE-123");
   });
 });

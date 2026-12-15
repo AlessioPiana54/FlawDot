@@ -3,6 +3,7 @@ import {
   chmodSync,
   closeSync,
   fsyncSync,
+  linkSync,
   mkdirSync,
   openSync,
   readFileSync,
@@ -26,9 +27,15 @@ const TEMPORARY_FOLDER = ".writing";
  * restricted too (explicit, no inherited entries), the secret goes into it, and it is renamed over the target (atomic: the
  * old content is there until the new one is complete). On any failure the temporary file is removed and the error goes
  * on to the caller, who rewraps it. The folder of the target is made 0700 if it is created here; one that exists is not
- * touched, and the folder of the temporary files is ours and always restricted.
+ * touched, and the folder of the temporary files is ours and always restricted. With `exclusive` the file is made only if there
+ * is none (`EEXIST` otherwise): the way to make a secret that two processes might both try to make.
  */
-export function writePrivateFileAtomic(path: string, content: string, restrict: Restrict): void {
+export function writePrivateFileAtomic(
+  path: string,
+  content: string,
+  restrict: Restrict,
+  options: { readonly exclusive?: boolean } = {},
+): void {
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   const folder = join(dirname(path), TEMPORARY_FOLDER);
   mkdirSync(folder, { recursive: true, mode: 0o700 });
@@ -45,7 +52,11 @@ export function writePrivateFileAtomic(path: string, content: string, restrict: 
     fsyncSync(descriptor);
     closeSync(descriptor);
     descriptor = undefined;
-    renameSync(temporary, path);
+    if (options.exclusive === true) {
+      publishExclusively(temporary, path);
+    } else {
+      renameSync(temporary, path);
+    }
   } catch (error) {
     if (descriptor !== undefined) {
       try {
@@ -64,11 +75,34 @@ export function writePrivateFileAtomic(path: string, content: string, restrict: 
 }
 
 /**
- * `null` when there is no file. On POSIX a file that is readable by others is made 0600 again (refusing would lock the
+ * Gives the finished temporary file the name `path` only if no file has it: of several processes that write at the same time,
+ * the first wins and the others get `EEXIST`. A file system that cannot link (`EPERM`, `ENOTSUP`) falls back to the rename,
+ * which is what a write that is not exclusive does anyway. The temporary name is removed once the link is made.
+ */
+function publishExclusively(temporary: string, path: string): void {
+  try {
+    linkSync(temporary, path);
+  } catch (error) {
+    const code = (error as { code?: unknown }).code;
+    if (code === "EEXIST") {
+      throw error;
+    }
+    renameSync(temporary, path);
+    return;
+  }
+  unlinkSync(temporary);
+}
+
+/**
+ * `null` when there is no file (a file larger than `maxBytes` is a `RangeError`). On POSIX a file that is readable by others is made 0600 again (refusing would lock the
  * user out of their own key, and leaving it would keep a secret open to others).
  */
-export function readPrivateFile(path: string): string | null {
+export function readPrivateFile(path: string, maxBytes = Number.POSITIVE_INFINITY): string | null {
   try {
+    // A file larger than `maxBytes` is not what the caller keeps there: it is not read into memory, and a `RangeError` says so.
+    if (statSync(path).size > maxBytes) {
+      throw new RangeError("The file is larger than what is kept in it");
+    }
     const content = readFileSync(path, "utf8");
     if (process.platform !== "win32" && (statSync(path).mode & 0o077) !== 0) {
       chmodSync(path, 0o600);

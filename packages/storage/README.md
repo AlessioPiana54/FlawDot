@@ -17,7 +17,9 @@ pass the same contract suites, so what is written here is what they all have to 
 | `createSqliteStorage({ home, clock, busyTimeoutMs? })` | The same four repositories on `<home>/flawdot.db`, plus `close()`. Opens and migrates at once; see "SQLite".                                      |
 | `createInMemorySecretStore()`                          | The API key in a variable of a closure: nothing a log, a dump or `JSON.stringify` could print.                                                    |
 | `createSecretStore({ home })`                          | `{ store, backend }`: the API key in the keyring of the system, or in `<home>/secret` when none answers. `backend` says which. See "The API key". |
-| `createDirectoryArtifactStore(root)`                   | The paths of the files of a run and of a login session, on the disk (it makes the folders).                                                       |
+| `createDirectoryArtifactStore(root, { keys })`         | The paths of the files of a run, and the saved logins of the sites, sealed with `keys` (it makes the folders). See "The saved logins".            |
+| `createKeyVault({ home })`                             | The 32-byte key that seals the saved logins: in the keyring of the system, or in `<home>/session-key`. Lazy. See "The saved logins".              |
+| `createMemoryKeyVault()`                               | The same key in a variable, for tests.                                                                                                            |
 | `projectFromOrigin(origin)`                            | The canonical origin and the id of a project, shared with the SQLite adapter.                                                                     |
 
 ## The rules that every adapter follows
@@ -87,7 +89,7 @@ Settings page can tell the user where their key is.
 <root>/runs/<runId>/<name>.annotated.png       with the circles
 <root>/runs/<runId>/<name>.tile.png            a tile of a long page ("<name>__t3")
 <root>/runs/<runId>/exports/<name>             an export; its name carries the extension ("report.pdf")
-<root>/sessions/project-<projectId>/storage-state.json   the login session (cookies: folder 0700 where the system has modes)
+<root>/sessions/project-<projectId>/storage-state.json   the saved login of a site, sealed (folder 0700 where the system has modes)
 ```
 
 `pathFor` makes the folder, so whoever writes the file does not have to. `sessionPath` also makes the folder of the session
@@ -98,6 +100,33 @@ dot at the end, no name that Windows reads as a device (`NUL`, `CON.txt`), and n
 `.tile` (it would be the file of another kind). The error says the rule and never repeats the name. The `project-` prefix keeps
 a site such as `con` or `aux.com` from being a device. The layout is not the one of the first spec (`projects/<id>/runs/...`),
 because `pathFor` is given a run id and does not know the project.
+
+## The saved logins
+
+`saveSession` and `loadSession` keep the cookies and the local storage of a site that the user logged in to by hand. The file
+is **sealed**: AES-256-GCM, a new nonce for every save, and the project bound to the text, so a file copied to the folder of
+another site does not open there. The file is one token, `FDSESS1.` and then base64url, so no cookie, name or origin can be
+read in it. The key is made the first time a login is saved, 32 random bytes, by `createKeyVault`: an entry of its own in the
+keyring of the system (beside the one of the API key) or, when there is no keyring, `<home>/session-key` with the same
+permissions as the key file. It is lazy: a start that never saves or reads a login never asks the keyring, so a locked
+keychain never asks for a password for nothing.
+
+- **A login that cannot be opened says to log in again** (`INVALID_INPUT`, one fixed sentence): a changed byte, another key, a
+  key that was removed, a file of another site, a file longer than any login. A key store that does not answer is another
+  thing, `INTERNAL`, and a capture stops there instead of going on as a visitor who is not logged in.
+- **A login saved by an earlier version, in the clear, is read once and written again sealed.** The rewrite is best effort
+  (a failure does not fail the read) and goes under the lock of the folder, so it never replaces a login that another process
+  saved in the meantime.
+- **Two processes** (the web app and Claude Code) that save their first login together get one key: the key is made under a
+  lock file (a token inside it, so nobody removes the lock of another; an old lock is taken over), the file of the key is
+  published exclusively (the first to make it wins), and the keyring is read back after it is written. A save takes a lock on
+  the folder of the login too.
+- **A key made in the file while the keyring did not answer is moved into the keyring** the first time the keyring answers
+  (written, read back, and only then the file is removed), so a passing outage of the keyring does not leave the key in a
+  file for good. If the move fails the file stays, and it is still the key.
+- **The key is not protected from whoever can read both files** when there is no keyring: the key file and the sealed logins
+  are both under `~/.flawdot`. The seal keeps the cookies out of backups, shares and tools that read the folder, and out of a
+  file copied to another site; the keyring is the stronger place for the key.
 
 ## Working on it
 

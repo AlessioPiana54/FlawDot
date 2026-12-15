@@ -38,7 +38,10 @@ interface Options {
   env?: Record<string, string>;
 }
 
-function check({ phases, limits = { warnSeconds: 5, failSeconds: 10 }, timings, env }: Options) {
+// The limits that a test does not give are far off: a case about something else (the order of the phases, a summary) must not
+// fail because starting its few processes took long when every core was busy (a full run of this file took 12 s once).
+// The cases about time give their own limits.
+function check({ phases, limits = { warnSeconds: 600, failSeconds: 900 }, timings, env }: Options) {
   const args = [SCRIPT];
   const write = (name: string, value: unknown): string => {
     const file = join(folder, name);

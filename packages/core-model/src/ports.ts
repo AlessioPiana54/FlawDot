@@ -104,6 +104,20 @@ export interface SecretStore {
 }
 
 /**
+ * The 32-byte key that seals the saved logins of the user, one per FlawDot home, made the first time a login is saved.
+ * It is not the API key: another entry, another format. Every failure of the store that holds it is a `FlawDotError`
+ * with the code `INTERNAL` and a fixed message (no path, no value, no text of the system).
+ */
+export interface KeyVault {
+  /** The key, or `null` when there is none (or what is stored is not a key). Rejects when the store cannot answer. */
+  get(): Promise<Uint8Array | null>;
+  /** The key, made and kept if there was none. Two callers, in one process or in two, get the same key. */
+  getOrCreate(): Promise<Uint8Array>;
+  /** Removes the key. A login that was sealed with it can no longer be read: the user logs in again. */
+  clear(): Promise<void>;
+}
+
+/**
  * What the annotator reads of a capture: where the picture is and which page and viewport it shows. A whole `Capture`
  * fits, and so does one built from a saved run, which is how a picture is drawn again after a problem is ignored.
  */
@@ -137,8 +151,9 @@ export interface ArtifactStore {
   sessionPath(projectId: ProjectId): string;
   clearSession(projectId: ProjectId): Promise<void>;
   /**
-   * Saves the login of a project, replacing the one that was there. The file is private to the user and is never written
-   * half: a reader sees the old login or the new one. A state that is not valid is refused and nothing is written. Every
+   * Saves the login of a project, replacing the one that was there. The file is private to the user, is sealed with the
+   * key of a `KeyVault` (what is in it is not readable without that key), and is never written half: a reader sees the
+   * old login or the new one. A state that is not valid is refused and nothing is written. Every
    * error has a fixed message that names no path and no value.
    */
   saveSession(projectId: ProjectId, state: SessionState): Promise<void>;

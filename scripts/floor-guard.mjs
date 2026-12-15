@@ -128,6 +128,11 @@ const scan = (baseRef) => {
       // E6: the limit of whoami and icacls goes from 5 s to 30 s (the same line, with the new number)
       text: 'expect(call.options).toEqual({ windowsHide: true, encoding: "utf8", timeout: 5000 }); // no `shell`',
     },
+    {
+      file: "packages/storage/test/secrets.boundary.test.ts",
+      // E7: the cli, which is published, declares the native keyring too (the list of the packages that name it grows by one)
+      text: 'expect(owners).toEqual(["packages/storage/package.json"]);',
+    },
   ];
   const isApprovedRemoval = (f, text) =>
     APPROVED_REMOVED_ASSERTIONS.some((a) => a.file === f && a.text === text.trim());

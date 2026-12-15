@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { SessionState } from "@flawdot/core-model";
 import { projectId, rejectionOf } from "@flawdot/test-support";
-import { createDirectoryArtifactStore } from "../src/index.js";
+import { createDirectoryArtifactStore, createMemoryKeyVault } from "../src/index.js";
 import type { Restrict } from "../src/secrets/restrict.js";
 import { CANARY, noRestrict, shown, useFolders } from "./secrets.support.js";
 
@@ -37,7 +37,7 @@ describe("saving a login", () => {
     const root = join(newFolder(), "store");
     const seen: string[] = [];
     const restrict: Restrict = { file: (path) => void seen.push(path), folder: () => undefined };
-    const store = createDirectoryArtifactStore(root, { restrict });
+    const store = createDirectoryArtifactStore(root, { restrict, keys: createMemoryKeyVault() });
 
     await store.saveSession(site, login());
 
@@ -54,7 +54,7 @@ describe("saving a login", () => {
       },
       folder: () => undefined,
     };
-    const store = createDirectoryArtifactStore(root, { restrict });
+    const store = createDirectoryArtifactStore(root, { restrict, keys: createMemoryKeyVault() });
     await store.saveSession(site, login("kept"));
 
     fail = true;
@@ -69,7 +69,9 @@ describe("saving a login", () => {
   });
 
   it.runIf(process.platform !== "win32")("makes the file readable by the user alone", async () => {
-    const store = createDirectoryArtifactStore(join(newFolder(), "store"));
+    const store = createDirectoryArtifactStore(join(newFolder(), "store"), {
+      keys: createMemoryKeyVault(),
+    });
 
     await store.saveSession(site, login());
 
@@ -78,7 +80,10 @@ describe("saving a login", () => {
 
   it("writes nothing for a login that is not valid, and for one that is over the size limit", async () => {
     const root = join(newFolder(), "store");
-    const store = createDirectoryArtifactStore(root, { restrict: noRestrict });
+    const store = createDirectoryArtifactStore(root, {
+      restrict: noRestrict,
+      keys: createMemoryKeyVault(),
+    });
 
     const invalid = await rejectionOf(() =>
       store.saveSession(site, { cookies: [{ name: CANARY }], origins: [] } as never),
@@ -93,7 +98,10 @@ describe("saving a login", () => {
 describe("reading a login", () => {
   it("says to log in again for a file that is not a login, and shows nothing of it", async () => {
     const root = join(newFolder(), "store");
-    const store = createDirectoryArtifactStore(root, { restrict: noRestrict });
+    const store = createDirectoryArtifactStore(root, {
+      restrict: noRestrict,
+      keys: createMemoryKeyVault(),
+    });
     writeFileSync(store.sessionPath(site), `{"cookies": ${CANARY}`);
 
     const error = await rejectionOf(() => store.loadSession(site));
@@ -108,7 +116,10 @@ describe("reading a login", () => {
 
   it("does not mistake a failure of the disk for a login that is not there", async () => {
     const root = join(newFolder(), "store");
-    const store = createDirectoryArtifactStore(root, { restrict: noRestrict });
+    const store = createDirectoryArtifactStore(root, {
+      restrict: noRestrict,
+      keys: createMemoryKeyVault(),
+    });
     mkdirSync(store.sessionPath(site)); // a folder where the file should be: reading it fails
 
     const error = await rejectionOf(() => store.loadSession(site));
@@ -122,7 +133,10 @@ describe("reading a login", () => {
 
   it("refuses a file that is over the size limit without parsing it", async () => {
     const root = join(newFolder(), "store");
-    const store = createDirectoryArtifactStore(root, { restrict: noRestrict });
+    const store = createDirectoryArtifactStore(root, {
+      restrict: noRestrict,
+      keys: createMemoryKeyVault(),
+    });
     writeFileSync(store.sessionPath(site), " ".repeat(600 * 1024));
 
     expect((await rejectionOf(() => store.loadSession(site))).code).toBe("INVALID_INPUT");

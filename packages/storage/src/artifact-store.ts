@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { rm } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import {
   FlawDotError,
   SESSION_LIMITS,
@@ -10,10 +10,18 @@ import {
   runIdSchema,
   sessionStateSchema,
   type ArtifactStore,
+  type KeyVault,
   type ProjectId,
 } from "@flawdot/core-model";
+import { withFileLock } from "./secrets/file-lock.js";
 import { readPrivateFile, writePrivateFileAtomic } from "./secrets/private-file.js";
 import { platformRestrict, type Restrict } from "./secrets/restrict.js";
+import {
+  SESSION_FILE_MAX_BYTES,
+  isSealedSession,
+  openSession,
+  sealSession,
+} from "./session-crypto.js";
 
 type Kind = Parameters<ArtifactStore["pathFor"]>[1];
 
@@ -54,9 +62,23 @@ function checkName(kind: Kind, name: string): void {
 }
 
 export interface ArtifactStoreOptions {
+  /**
+   * The key that seals the saved logins. It is required: a store that could be built without one would write logins in the
+   * clear, and a store with a key that is thrown away at the end would lose them, and neither is a thing to do by omission.
+   * It is asked only when there is a login to save or to read.
+   */
+  readonly keys: KeyVault;
   /** Makes the folder of a login session private where the system has no modes. Default: `icacls` on Windows, nothing elsewhere. */
   readonly restrict?: Restrict | undefined;
+  /** Only tests change these: how long a save waits for another process that is writing the same login, and when its lock is old. */
+  readonly lock?: { readonly timeoutMs: number; readonly staleMs: number } | undefined;
 }
+
+const SESSION_LOCK = { timeoutMs: 5000, staleMs: 45_000 } as const;
+const SESSION_LOCK_FILE = ".lock";
+const lockFor = (path: string): string => join(dirname(path), SESSION_LOCK_FILE);
+const unreadableLogin = (): FlawDotError =>
+  new FlawDotError("INVALID_INPUT", "The saved login of this site cannot be read: log in again.");
 
 /**
  * Hands out paths under `root`, on the disk: `<root>/runs/<runId>/<name><extension>` (an export goes to
@@ -67,11 +89,13 @@ export interface ArtifactStoreOptions {
  */
 export function createDirectoryArtifactStore(
   root: string,
-  options: ArtifactStoreOptions = {},
+  options: ArtifactStoreOptions,
 ): ArtifactStore {
   const base = resolve(root);
   const restrict =
     options.restrict ?? (process.platform === "win32" ? platformRestrict : undefined);
+  const fileRestrict = restrict ?? platformRestrict; // on POSIX the file is 0600 whatever the options: a login is as private as the key
+  const lock = options.lock ?? SESSION_LOCK;
   const restricted = new Set<string>();
   const sessionFolder = (projectId: ProjectId): string => {
     const id = parseOrThrow(projectIdSchema, projectId, { what: "project id" });
@@ -120,24 +144,79 @@ export function createDirectoryArtifactStore(
       if (text.length > SESSION_LIMITS.totalChars) {
         throw new FlawDotError("INVALID_INPUT", "The login to save is too big.");
       }
-      const path = self.sessionPath(projectId);
-      try {
-        // On POSIX the file is 0600 whatever the options: a login is as private as the key.
-        writePrivateFileAtomic(path, text, restrict ?? platformRestrict);
-      } catch {
-        throw new FlawDotError("INTERNAL", "The login could not be saved.");
-      }
+      await writeSealed(self.sessionPath(projectId), projectId, text);
     },
     loadSession: async (projectId) => {
       const path = self.sessionPath(projectId);
       let text: string | null;
       try {
-        text = readPrivateFile(path);
+        text = readPrivateFile(path, SESSION_FILE_MAX_BYTES);
+      } catch (error) {
+        // A file longer than any login is not one (and is not read into memory): the same answer as for any file that is not.
+        throw error instanceof RangeError
+          ? unreadableLogin()
+          : new FlawDotError("INTERNAL", "The saved login could not be read.");
+      }
+      // No file, no key: a site that was never logged in to never asks the key store (a locked keychain would ask the user).
+      if (text === null) {
+        return null;
+      }
+      if (!isSealedSession(text)) {
+        // A login that an earlier version saved in the clear, or a file that is not a login (that says so, as before).
+        const state = parseSessionText(text);
+        await sealAgain(path, projectId, text);
+        return state;
+      }
+      let key: Uint8Array | null;
+      try {
+        key = await options.keys.get();
       } catch {
         throw new FlawDotError("INTERNAL", "The saved login could not be read.");
       }
-      return text === null ? null : parseSessionText(text);
+      // No key, a wrong key, another project's file, a changed byte: all one answer, and the same as for a file that is
+      // not a login. Only a key store that does not answer is not "log in again".
+      const plain = key === null ? null : openSession(key, projectId, text);
+      if (plain === null) {
+        throw unreadableLogin();
+      }
+      return parseSessionText(plain);
     },
   };
+
+  /**
+   * Seals `text` and writes it, under a lock on the folder of the login: the rewrite of a login that was read in the clear
+   * (`sealAgain`) takes the same lock, so a save of another process can never fall between its check and its write. Any
+   * failure is the one fixed message: the key store, the lock and the disk say nothing else.
+   */
+  async function writeSealed(path: string, projectId: ProjectId, text: string): Promise<void> {
+    try {
+      const key = await options.keys.getOrCreate();
+      await withFileLock(lockFor(path), lock, () => {
+        writePrivateFileAtomic(path, sealSession(key, projectId, text), fileRestrict);
+        return Promise.resolve();
+      });
+    } catch {
+      throw new FlawDotError("INTERNAL", "The login could not be saved.");
+    }
+  }
+
+  /**
+   * Best effort, after a login in the clear was read: it is written again sealed, unless the file is no longer what was
+   * read (another process saved a login in the meantime, and that one is not ours to replace). A failure is not the
+   * reader's: the login was read, and it is tried again the next time.
+   */
+  async function sealAgain(path: string, projectId: ProjectId, readText: string): Promise<void> {
+    try {
+      const key = await options.keys.getOrCreate();
+      await withFileLock(lockFor(path), lock, () => {
+        if (readPrivateFile(path, SESSION_FILE_MAX_BYTES) === readText) {
+          writePrivateFileAtomic(path, sealSession(key, projectId, readText), fileRestrict);
+        }
+        return Promise.resolve();
+      });
+    } catch {
+      // not sealed now: the key store, the lock or the disk did not answer, and the next read tries again
+    }
+  }
   return self;
 }

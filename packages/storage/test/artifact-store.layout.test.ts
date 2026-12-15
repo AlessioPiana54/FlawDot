@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { projectId, runId } from "@flawdot/test-support";
-import { createDirectoryArtifactStore } from "../src/index.js";
+import { createDirectoryArtifactStore, createMemoryKeyVault } from "../src/index.js";
 import { noRestrict } from "./secrets.support.js";
 
 // What the contract leaves to each store: where exactly the files go. SQLite (Task 23) and the stores of Task 24
@@ -20,7 +20,7 @@ describe("directory artifact store layout", () => {
   });
 
   it("puts the files of a run in runs/<runId>, and the exports in a folder of their own", () => {
-    const store = createDirectoryArtifactStore(root);
+    const store = createDirectoryArtifactStore(root, { keys: createMemoryKeyVault() });
     const run = runId(7);
 
     expect(store.pathFor(run, "screenshot", "home__desktop")).toBe(
@@ -41,7 +41,10 @@ describe("directory artifact store layout", () => {
   });
 
   it("puts the session of a project in sessions/project-<id>, a name no Windows device can have", () => {
-    const store = createDirectoryArtifactStore(root, { restrict: noRestrict });
+    const store = createDirectoryArtifactStore(root, {
+      restrict: noRestrict,
+      keys: createMemoryKeyVault(),
+    });
 
     expect(store.sessionPath(projectId("localhost-3000"))).toBe(
       join(root, "sessions", "project-localhost-3000", "storage-state.json"),

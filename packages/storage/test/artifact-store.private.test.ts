@@ -3,7 +3,7 @@ import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { projectId } from "@flawdot/test-support";
-import { createDirectoryArtifactStore } from "../src/index.js";
+import { createDirectoryArtifactStore, createMemoryKeyVault } from "../src/index.js";
 import type { Restrict } from "../src/secrets/restrict.js";
 import { CANARY, shown, useFolders } from "./secrets.support.js";
 
@@ -29,7 +29,7 @@ describe("the folder of a login session", () => {
   it("is restricted when its path is handed out, once for each project, and made before it is restricted", () => {
     const root = join(newFolder(), "store");
     const { seen, restrict } = recorder();
-    const store = createDirectoryArtifactStore(root, { restrict });
+    const store = createDirectoryArtifactStore(root, { restrict, keys: createMemoryKeyVault() });
 
     store.sessionPath(projectId("example.com"));
     store.sessionPath(projectId("example.com")); // the same project again: nothing more to do
@@ -45,6 +45,7 @@ describe("the folder of a login session", () => {
     const root = join(newFolder(), "store");
     let fail = true;
     const store = createDirectoryArtifactStore(root, {
+      keys: createMemoryKeyVault(),
       restrict: {
         file: () => undefined,
         folder: () => {
@@ -77,7 +78,7 @@ describe("the folder of a login session", () => {
   it("is not restricted for the files of a run, which hold pictures and not cookies", () => {
     const root = join(newFolder(), "store");
     const { seen, restrict } = recorder();
-    const store = createDirectoryArtifactStore(root, { restrict });
+    const store = createDirectoryArtifactStore(root, { restrict, keys: createMemoryKeyVault() });
 
     store.pathFor("01ARZ3NDEKTSV4RRFFQ69G5FAV" as never, "screenshot", "home__desktop");
 
@@ -90,7 +91,7 @@ describe("on this system, for real", () => {
 
   windows("gives the file of the cookies, written later, the user alone", () => {
     const root = join(newFolder(), "store");
-    const store = createDirectoryArtifactStore(root); // the real restrict, as the program uses it
+    const store = createDirectoryArtifactStore(root, { keys: createMemoryKeyVault() }); // the real restrict, as the program uses it
 
     const path = store.sessionPath(projectId("example.com"));
     writeFileSync(path, '{"cookies":[]}'); // an ordinary write, as Playwright does

@@ -42,7 +42,7 @@ export interface KeyringModule {
 }
 
 /** Loaded here and nowhere else (`secrets.boundary.test.ts`). A platform with no native binary makes this import reject. */
-const loadNativeKeyring = (): Promise<KeyringModule> => import("@napi-rs/keyring");
+export const loadNativeKeyring = (): Promise<KeyringModule> => import("@napi-rs/keyring");
 
 /**
  * The key goes in the keyring of the system when there is one that answers, and in a file only the user can read when

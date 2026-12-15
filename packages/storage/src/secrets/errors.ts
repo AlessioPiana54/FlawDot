@@ -13,7 +13,11 @@ export type SecretErrorMessage =
   | "The key file is not valid"
   | "The key file could not be written"
   | "The key file could not be made private"
-  | "The key file could not be removed";
+  | "The key file could not be removed"
+  | "The login key could not be read"
+  | "The login key could not be saved"
+  | "The login key could not be removed"
+  | "The login key is being made by another process";
 
 export function secretError(message: SecretErrorMessage): FlawDotError {
   return new FlawDotError("INTERNAL", message);
