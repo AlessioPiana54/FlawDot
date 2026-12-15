@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Signed out</title>
+  </head>
+  <body>
+    <main>
+      <h1>Account</h1>
+      <p id="who">Signed out</p>
+    </main>
+    <script>
+      // A site that keeps its token where a cookie is not: the title says which stores held it.
+      (async () => {
+        const TOKEN = "FLAWDOT-COOKIE-SENTINEL-7f3a";
+        const found = [];
+        if (sessionStorage.getItem("token") === TOKEN) found.push("session");
+        const known = (await indexedDB.databases()).some((db) => db.name === "auth");
+        if (known) {
+          const db = await new Promise((resolve, reject) => {
+            const request = indexedDB.open("auth");
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+          });
+          if (db.objectStoreNames.contains("tokens")) {
+            const row = await new Promise((resolve) => {
+              const request = db.transaction("tokens").objectStore("tokens").get(1);
+              request.onsuccess = () => resolve(request.result);
+              request.onerror = () => resolve(undefined);
+            });
+            if (row?.token === TOKEN) found.push("idb");
+          }
+          db.close();
+        }
+        if (found.length > 0) {
+          document.title = "Private " + found.join("+");
+          document.getElementById("who").textContent = "Signed in";
+        }
+      })();
+    </script>
+  </body>
+</html>

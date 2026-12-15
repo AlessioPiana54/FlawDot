@@ -37,6 +37,7 @@
     "@modelcontextprotocol/client": "2.4.0",
     "@modelcontextprotocol/server": "2.4.0",
     "@types/node": "24.19.2",
+    "tldts": "7.6.6",
     "tsdown": "0.23.7",
     "zod": "4.6.7"
   }

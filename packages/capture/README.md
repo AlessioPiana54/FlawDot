@@ -85,14 +85,18 @@ language.
 ## Login by hand
 
 `createLoginSession` opens a window on a site and the user logs in as usual; when the window is closed, what the
-browser kept for that site (cookies and local storage, no password) is saved through the artifact store, private to the
+browser kept for that site (cookies, local storage, session storage and IndexedDB, no password) is saved through the artifact store, private to the
 user. A cancel saves nothing; after 10 minutes what there is is saved. The saved login is used by every later capture of
 the site and by the reader of links of discovery, and only for its own site (`www.` and the bare name count as one). If
-the site still asks for a login the message says that the saved one no longer works; it is not deleted. Limits: the
-storage state of Playwright holds no `sessionStorage` and no IndexedDB, so a site that keeps its token there is not
-supported yet (both are a planned task); the file is protected by permissions and is not encrypted yet (planned); two ports of
-`localhost` share their cookies, because a cookie has no port. The window is read every 3 seconds and when a page moves or closes,
-so only a browser that crashes loses what the site set in the last seconds.
+the site still asks for a login the message says that the saved one no longer works; it is not deleted. The session
+storage lives only in the tab, so the login window has every page tell it (every quarter of a second, and when a page is
+hidden) and a capture puts it back with a script that runs before the page, in the page and in its frames of the same
+origin, and only for the items that the page does not have yet (a page that was loaded again keeps what it wrote). IndexedDB
+is read and restored by Playwright; if it makes the file go over 4 MB it is left out and the rest of the login is saved. A
+cookie of a public suffix (`.co.uk`, `.github.io`) is never given to a site. Limits: two ports of `localhost` share their
+cookies, because a cookie has no port; the rest of the state is read every 3 seconds and when a page moves or closes, and the
+session storage a quarter of a second after it changes, so a window closed in that quarter of a second, or a browser that
+crashes, loses what the site set in the last moment.
 
 ## Boxes
 

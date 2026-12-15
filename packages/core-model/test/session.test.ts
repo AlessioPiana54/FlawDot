@@ -90,7 +90,7 @@ describe("parseSessionText", () => {
   });
 
   it("refuses a login that is valid but too big as a file, whatever it holds", () => {
-    const heavy = Array.from({ length: 20 }, (_, n) => ({
+    const heavy = Array.from({ length: 150 }, (_, n) => ({
       ...cookie("a.com", `c${String(n)}`),
       value: "x".repeat(SESSION_LIMITS.valueChars - 1),
     }));
