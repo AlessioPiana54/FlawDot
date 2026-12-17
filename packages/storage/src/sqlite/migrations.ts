@@ -67,7 +67,42 @@ const initial: Migration = {
     `),
 };
 
-export const MIGRATIONS: readonly Migration[] = [initial];
+/**
+ * Version 2 (Task 24a, 2026-12): the port of a project is written after "~", no longer after "-" ("localhost-3000" becomes
+ * "localhost~3000"), so a host called "localhost-3000" is not the same project as port 3000 of localhost. The rule is read
+ * from the origin that the project row keeps, never guessed from the id: an id moves only when its origin has a port and
+ * the id ends with "-" and that port, so a host whose name ends with "-<digits>" and has no port keeps its id. Written
+ * here and not called from `projectFromOrigin`, because a migration must not change when that function does. The runs and
+ * the ignored problems of the project follow it; `data_json` of a run holds the id too.
+ */
+const projectPortSeparator: Migration = {
+  version: 2,
+  name: "project port separator",
+  up: (db) => {
+    const rows = db.prepare("SELECT id, origin FROM projects").all() as {
+      id: string;
+      origin: string;
+    }[];
+    for (const { id, origin } of rows) {
+      const port = new URL(origin).port;
+      if (port === "" || !id.endsWith(`-${port}`)) {
+        continue;
+      }
+      const moved = `${id.slice(0, -(port.length + 1))}~${port}`;
+      // The new row first, then the rows that point to the project, then the old row: the foreign keys hold at each step.
+      db.prepare(
+        "INSERT INTO projects(id, origin, created_at) SELECT ?, origin, created_at FROM projects WHERE id = ?",
+      ).run(moved, id);
+      db.prepare(
+        "UPDATE runs SET project_id = ?1, data_json = json_set(data_json, '$.projectId', ?1) WHERE project_id = ?2",
+      ).run(moved, id);
+      db.prepare("UPDATE finding_states SET project_id = ? WHERE project_id = ?").run(moved, id);
+      db.prepare("DELETE FROM projects WHERE id = ?").run(id);
+    }
+  },
+};
+
+export const MIGRATIONS: readonly Migration[] = [initial, projectPortSeparator];
 
 /** The versions must be 1, 2, 3 with no gap, no repeat and no other order: a list that is not is a bug in the code. */
 export function assertMigrationList(list: readonly Migration[]): void {

@@ -19,13 +19,50 @@ import type { Restrict } from "./restrict.js";
 /** Where the temporary files are made: a folder of our own next to the target, private before anything is put in it. */
 const TEMPORARY_FOLDER = ".writing";
 
+/** How a finished temporary file gets its name. The tests replace both, to fail a rename on purpose and not to wait. */
+export interface Renaming {
+  readonly rename: (from: string, to: string) => void;
+  /** Waits, without giving the event loop back: the writes of a secret are synchronous. */
+  readonly pause: (ms: number) => void;
+}
+
+export const systemRenaming: Renaming = {
+  rename: renameSync,
+  pause: (ms) => {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+  },
+};
+
+// On Windows a rename over a file that another program holds open for a moment (an antivirus that scans the file that was
+// just written, the indexer, a backup tool) fails with EPERM, EACCES or EBUSY, and the same rename a moment later works.
+// Three more tries, 0.3 s in all, before the error goes on. On POSIX these codes do not go away by themselves: the
+// tries only make that failure 0.3 s later.
+const RENAME_PAUSES_MS = [25, 75, 200] as const;
+const RENAME_BUSY = new Set(["EPERM", "EACCES", "EBUSY"]);
+
+/** Renames `from` over `to`, and tries again a few times while the system says the file is held by another program. */
+export function renameOver(from: string, to: string, renaming: Renaming = systemRenaming): void {
+  for (const pause of [...RENAME_PAUSES_MS, undefined]) {
+    try {
+      renaming.rename(from, to);
+      return;
+    } catch (error) {
+      if (pause === undefined || !RENAME_BUSY.has(String((error as { code?: unknown }).code))) {
+        throw error;
+      }
+      renaming.pause(pause);
+    }
+  }
+}
+
 /**
  * Writes `content` so that no other file or user ever sees it half written or readable. The temporary file is made in a
  * folder next to the target that is restricted *first*: on Windows a file takes the access list of its folder, so it is
  * made with the user alone on it and there is no moment when another user could open it and keep the handle while the
  * secret is written (a later `icacls` on the file does not close a handle that is already open). The file is then
  * restricted too (explicit, no inherited entries), the secret goes into it, and it is renamed over the target (atomic: the
- * old content is there until the new one is complete). On any failure the temporary file is removed and the error goes
+ * old content is there until the new one is complete; a rename that the system refuses for a moment is tried again, see
+ * `renameOver`). On any failure the temporary file is removed and the error goes
  * on to the caller, who rewraps it. The folder of the target is made 0700 if it is created here; one that exists is not
  * touched, and the folder of the temporary files is ours and always restricted. With `exclusive` the file is made only if there
  * is none (`EEXIST` otherwise): the way to make a secret that two processes might both try to make.
@@ -34,7 +71,7 @@ export function writePrivateFileAtomic(
   path: string,
   content: string,
   restrict: Restrict,
-  options: { readonly exclusive?: boolean } = {},
+  options: { readonly exclusive?: boolean; readonly renaming?: Renaming } = {},
 ): void {
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   const folder = join(dirname(path), TEMPORARY_FOLDER);
@@ -53,9 +90,9 @@ export function writePrivateFileAtomic(
     closeSync(descriptor);
     descriptor = undefined;
     if (options.exclusive === true) {
-      publishExclusively(temporary, path);
+      publishExclusively(temporary, path, options.renaming);
     } else {
-      renameSync(temporary, path);
+      renameOver(temporary, path, options.renaming);
     }
   } catch (error) {
     if (descriptor !== undefined) {
@@ -79,7 +116,7 @@ export function writePrivateFileAtomic(
  * the first wins and the others get `EEXIST`. A file system that cannot link (`EPERM`, `ENOTSUP`) falls back to the rename,
  * which is what a write that is not exclusive does anyway. The temporary name is removed once the link is made.
  */
-function publishExclusively(temporary: string, path: string): void {
+function publishExclusively(temporary: string, path: string, renaming?: Renaming): void {
   try {
     linkSync(temporary, path);
   } catch (error) {
@@ -87,7 +124,7 @@ function publishExclusively(temporary: string, path: string): void {
     if (code === "EEXIST") {
       throw error;
     }
-    renameSync(temporary, path);
+    renameOver(temporary, path, renaming);
     return;
   }
   unlinkSync(temporary);

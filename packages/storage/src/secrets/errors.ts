@@ -9,6 +9,8 @@ export type SecretErrorMessage =
   | "The API key could not be read from the system keyring"
   | "The API key could not be saved in the system keyring"
   | "The API key could not be removed from the system keyring"
+  | "The API key is being changed by another process"
+  | "The lock of the API key could not be made"
   | "The key file could not be read"
   | "The key file is not valid"
   | "The key file could not be written"

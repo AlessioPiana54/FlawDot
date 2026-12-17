@@ -28,8 +28,17 @@ pass the same contract suites, so what is written here is what they all have to 
   the code `INVALID_INPUT` (a missing run is `Run not found`; there is no `NOT_FOUND` code).
 - **Data that comes in is checked with the schemas of core-model**, and what goes out is a copy: nobody who holds a result
   can change the store.
-- **A project is a site.** Its id is the host name, with `-<port>` when the port is not the default one of the scheme
-  (`localhost-3000`, `example.com-8443`), so `http` and `https` of one host are one project. A run is saved again only to
+- **A project is a site.** Its id is the host name, with `~<port>` when the port is not the default one of the scheme
+  (`localhost~3000`, `example.com~8443`), so `http` and `https` of one host are one project. A host name never holds `~`,
+  so a host called `localhost-3000` is another project, and a host may hold `_` (`my_app~3000`, as Docker Compose names
+  services). Versions before December 2026 wrote the port after `-`: version 2 of the database moves those projects (with
+  their runs and ignored problems) to the new id, read from the origin that the project keeps, so a host whose name ends
+  with `-<digits>` and has no port keeps its id; the folder of a saved login (`project-localhost-3000`) was shared by port 3000 of
+  localhost and a host called `localhost-3000`, so the login in it goes to the one it names, read from its origins (host and
+  port) and the domains of its cookies, never guessed: a login of the port is sealed again for `localhost~3000` and moved
+  (or dropped, if the port has a newer login of its own), the first time either project saves, reads or clears its login; a
+  login of the host stays. A login that names neither (nothing in it) or both is not moved, and the host is never given a
+  login of the port: it is asked to log in again. A run is saved again only to
   change its status: it never moves to another project.
 - **The order is the order of the ids** (ULIDs, which sort by creation time): runs newest first, findings by id, projects by
   the time they were created and then by id.
@@ -79,6 +88,15 @@ Settings page can tell the user where their key is.
   removed), and until then it is read first. Setting a key removes the file _first_ and then writes the keyring (if the file cannot be removed it stops with an error and
   changes nothing, so an old file can never replace a newer key at the next start); clearing removes both
   places. Temporary files that a crash left (older than a minute) are removed at the next write.
+- **Two processes** (the web app and Claude Code) that start, set or clear the key at the same time take turns: the move, a set
+  and a clear each run under the lock file `<home>/secret.lock` (the one of the saved logins, see below), and the move reads the
+  file again once it holds the lock. So a move never writes an old key over one that another process has just set, and never
+  removes a file that another process has just written. A lock that stays with another process for 5 s is `INTERNAL` "The API
+  key is being changed by another process" for a set or a clear, and leaves the move for the next start (the file still wins).
+  Reads take no lock. `e2e/secrets.race.e2e.ts` starts three real processes (`pnpm --filter @flawdot/storage test:e2e`, in CI).
+- **A rename that Windows refuses for a moment** (`EPERM`, `EACCES`, `EBUSY`: an antivirus or the indexer that holds the file
+  that was just written) is tried three more times, 0.3 s in all, before the write fails. This holds for every private file:
+  the API key, the login key and the saved logins.
 - **Errors say one of a few fixed sentences**, never the key, a path or what the system said, and carry no `cause`.
 
 ## The files
@@ -97,7 +115,9 @@ private to the user before it hands the path out (POSIX: mode 0700; Windows: `ic
 later is private from its first byte); if that fails the path is not handed out. The files of a run (pictures) are not restricted. A name may have letters, digits, `_`, `-`, `@` and
 dots in the middle, up to 150 characters. Nothing else gets through: no separator, no `:` (a stream on Windows), no `..`, no
 dot at the end, no name that Windows reads as a device (`NUL`, `CON.txt`), and no name that ends in `.marked`, `.annotated` or
-`.tile` (it would be the file of another kind). The error says the rule and never repeats the name. The `project-` prefix keeps
+`.tile` (it would be the file of another kind), and no name that differs only in letter case from another file of its folder
+(a file that is there, or a path handed out before): Windows and macOS keep `Report.pdf` and `report.pdf` as one file, so the
+second is refused, on every system the same way. The error says the rule and never repeats the name. The `project-` prefix keeps
 a site such as `con` or `aux.com` from being a device. The layout is not the one of the first spec (`projects/<id>/runs/...`),
 because `pathFor` is given a run id and does not know the project.
 
@@ -135,10 +155,6 @@ needed. `src/` may import only core-model, plus the one native module of its ada
 
 ## Known limits
 
-- Two sites whose ids are written the same cannot be told apart: `http://localhost:3000` and a host called `localhost-3000`
-  are one project, because a project id has no other separator.
-- A host with an underscore (`my_app:3000`) is refused, because a project id does not allow `_`.
-- File names are case-sensitive here, and Windows and macOS are not: `Report.pdf` and `report.pdf` are one file there.
 - There is no `transaction(fn)` (decided at Task 23): the kernel saves a run and its findings with two calls, and `saveAll` is
   all or nothing. It is added only if a caller needs it.
 - Two connections in one process cannot compete for a lock (the driver is synchronous), so `sqlite.concurrency.test.ts`

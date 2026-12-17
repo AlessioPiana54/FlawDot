@@ -58,7 +58,9 @@ describe("openDatabase", () => {
     openDatabase(file).close();
     let ran = 0;
     const spy: Migration = { version: 1, name: "spy", up: () => void (ran += 1) };
-    openDatabase(file, { migrations: [spy] }).close();
+    // As many as the real list, so that the file is not newer than the list.
+    const spies = MIGRATIONS.map((migration) => ({ ...spy, version: migration.version }));
+    openDatabase(file, { migrations: spies }).close();
     expect(ran).toBe(0);
   });
 

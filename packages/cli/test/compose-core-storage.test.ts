@@ -178,11 +178,12 @@ describe("composeCore seals the saved logins", () => {
 
   it("uses the key that it was given to seal a login that an earlier version saved in the clear", async () => {
     const { keyVault, calls } = spy();
-    const folder = join(home, "artifacts", "sessions", "project-127.0.0.1-9");
-    mkdirSync(folder, { recursive: true });
-    const file = join(folder, "storage-state.json");
+    // An earlier version wrote the port after "-": the folder is moved to the id with "~" the first time it is used.
+    const legacy = join(home, "artifacts", "sessions", "project-127.0.0.1-9");
+    mkdirSync(legacy, { recursive: true });
+    const file = join(home, "artifacts", "sessions", "project-127.0.0.1~9", "storage-state.json");
     writeFileSync(
-      file,
+      join(legacy, "storage-state.json"),
       JSON.stringify({
         cookies: [
           {
@@ -207,5 +208,19 @@ describe("composeCore seals the saved logins", () => {
     const after = readFileSync(file, "utf8");
     expect(after.startsWith("FDSESS1.")).toBe(true);
     expect(after).not.toContain("CLEAR-VALUE-123");
+    expect(existsSync(join(legacy, "storage-state.json"))).toBe(false); // the login moved; the folder may stay
+  });
+
+  it("seals a login in the clear that is already in the folder of the id with ~", async () => {
+    const { keyVault } = spy();
+    const folder = join(home, "artifacts", "sessions", "project-127.0.0.1~9");
+    mkdirSync(folder, { recursive: true });
+    const file = join(folder, "storage-state.json");
+    writeFileSync(file, JSON.stringify({ cookies: [], origins: [] }));
+
+    await compose({ home, browser: brokenBrowser(), keyVault }).createKernel("mcp").analyze(plan)
+      .done;
+
+    expect(readFileSync(file, "utf8").startsWith("FDSESS1.")).toBe(true);
   });
 });
