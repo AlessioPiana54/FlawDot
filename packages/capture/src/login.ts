@@ -94,6 +94,12 @@ export function createLoginSession(deps: LoginSessionDeps): LoginSession {
         let reading: Promise<void> = Promise.resolve();
         // The session storage lives in the tab and is gone when the tab closes: what was read of each origin is kept.
         const kept = new Map<string, StoredItems>();
+        // Only the frames of the site are read: what belongs to another site is dropped at the save anyway.
+        const isSite = (frameOrigin: string): boolean =>
+          sessionForOrigin(
+            { cookies: [], origins: [{ origin: frameOrigin, localStorage: [] }] },
+            origin,
+          ).origins.length > 0;
         const snapshot = async (): Promise<SessionState> => {
           try {
             return (await context.storageState({ indexedDB: true })) as SessionState;
@@ -105,7 +111,7 @@ export function createLoginSession(deps: LoginSessionDeps): LoginSession {
         const read = (): Promise<void> => {
           reading = reading.then(async () => {
             try {
-              const found = await readOpenPages(context.pages());
+              const found = await readOpenPages(context.pages(), isSite);
               for (const [site, items] of found) kept.set(site, items);
               const own = sessionForOrigin(withSessionStorage(await snapshot(), kept), origin);
               if (fits(own)) latest = own;

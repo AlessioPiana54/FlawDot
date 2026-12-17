@@ -40,21 +40,45 @@ export function httpOriginOf(frame: Frame): string | undefined {
   }
 }
 
+/** How long a frame may take to give its session storage: a frame that is stuck must not hold the login window. */
+export const READ_FRAME_TIMEOUT_MS = 1000;
+
+/** What `work` gives, or `undefined` if it takes longer than `ms`. */
+async function within<T>(ms: number, work: Promise<T>): Promise<T | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      work,
+      new Promise<undefined>((resolve) => {
+        timer = setTimeout(() => resolve(undefined), ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * The session storage of every origin that the open pages show, read in the pages. A tab has one storage for each origin,
- * so one frame of each origin is enough. A page that is closing, or a frame that went away, gives nothing. Several tabs of
+ * so one frame of each origin is enough. Only the origins that `wanted` says yes to are read, so a frame of an ad or a tracker
+ * cannot hold the reading. A page that is closing, a frame that went away or one that does not answer in time gives nothing. Several tabs of
  * one origin have each their own storage: their items are put together, the last tab read having the last word.
  */
-export async function readOpenPages(pages: readonly Page[]): Promise<Map<string, StoredItems>> {
+export async function readOpenPages(
+  pages: readonly Page[],
+  wanted: (origin: string) => boolean,
+  timeoutMs = READ_FRAME_TIMEOUT_MS,
+): Promise<Map<string, StoredItems>> {
   const found = new Map<string, StoredItems>();
   for (const page of pages) {
     const seen = new Set<string>();
     for (const frame of page.frames()) {
       const origin = httpOriginOf(frame);
-      if (origin === undefined || seen.has(origin)) continue;
+      if (origin === undefined || !wanted(origin) || seen.has(origin)) continue;
       seen.add(origin);
       try {
-        const items = acceptItems(origin, await frame.evaluate(readSessionStorage));
+        const given = await within(timeoutMs, frame.evaluate(readSessionStorage));
+        const items = given === undefined ? undefined : acceptItems(origin, given);
         // A frame that moved to another origin while it was read gave the items of the old one.
         if (items === undefined || httpOriginOf(frame) !== origin) continue;
         const merged = new Map((found.get(origin) ?? []).map((item) => [item.name, item.value]));
