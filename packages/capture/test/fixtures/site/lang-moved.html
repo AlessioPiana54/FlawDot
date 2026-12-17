@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Language</title>
+  </head>
+  <body>
+    <!--
+      A page that puts a prefix in front of its own path while it loads (`?to=/en/lang-moved.html`), as a site does that
+      sends the visitor to the page of a language. `?lang=` sets the `lang` of the page and `?hreflang=` adds a
+      `<link rel="alternate" hreflang>`; with neither, the page says nothing about its language. It shows one password
+      field, so a page that has moved is read as a login and one that has not is captured.
+    -->
+    <h1>Language</h1>
+    <input type="password" name="password" />
+    <script>
+      const params = new URLSearchParams(location.search);
+      const lang = params.get("lang");
+      if (lang !== null) document.documentElement.setAttribute("lang", lang);
+      const hreflang = params.get("hreflang");
+      if (hreflang !== null) {
+        const link = document.createElement("link");
+        link.rel = "alternate";
+        link.hreflang = hreflang;
+        link.href = "/";
+        document.head.append(link);
+      }
+      history.replaceState(null, "", params.get("to") ?? location.pathname);
+    </script>
+  </body>
+</html>

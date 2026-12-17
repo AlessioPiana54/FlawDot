@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>App</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .shell {
+        position: fixed;
+        inset: 0;
+        padding: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      An app whose whole page sits in a layer fixed over the window, with a login form in it. The layer is the page, not
+      a window over it: nothing of the page is outside it. It was asked for directly, so it is the page to analyze.
+    -->
+    <div class="shell">
+      <h1>App</h1>
+      <form>
+        <label>Email <input type="email" name="email" /></label>
+        <label>Password <input type="password" name="password" /></label>
+        <button type="button" id="enter">Log in</button>
+      </form>
+    </div>
+  </body>
+</html>

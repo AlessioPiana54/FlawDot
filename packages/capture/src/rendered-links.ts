@@ -15,7 +15,7 @@ import { deadlineSignal } from "./deadline.js";
 import { createGuard } from "./guard.js";
 import { readRenderedPage } from "./in-page/rendered-links.js";
 import { checkArrival, finalUrlFor } from "./navigation.js";
-import { toFlawDotError } from "./navigation-errors.js";
+import { replacedByNavigation, toFlawDotError } from "./navigation-errors.js";
 import { RENDERED_LIMITS, parseRenderedReport, type RenderedReport } from "./rendered-raw.js";
 import { MAX_REDIRECTS, routeWithinOrigin } from "./same-origin-route.js";
 import { stabilize } from "./stabilize.js";
@@ -27,15 +27,6 @@ const RENDERED_QUIET_NETWORK_MS = 3000;
 const VIEWPORT = DEFAULT_VIEWPORTS.desktop;
 /** A page that replaces itself by another more than this many times while it is read is not read. */
 const MAX_SELF_NAVIGATIONS = 3;
-
-/**
- * Whether a browser error says that the page was replaced by another while a call was waiting on it. The error can come
- * before the browser has told the new address or the load, so the message is looked at too.
- */
-const replacedByNavigation = (error: unknown): boolean =>
-  error instanceof Error &&
-  (error.message.includes("Execution context was destroyed") ||
-    error.message.includes("frame was detached"));
 
 export interface RenderedLinksDeps {
   /** The browser that the captures use too: it is shared and it belongs to whoever made it, who closes it. */

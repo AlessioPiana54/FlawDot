@@ -119,6 +119,25 @@ describe("when the capture fails", () => {
     expect(await openContexts()).toBe(0);
   });
 
+  it("says TIMEOUT when the whole capture runs out of time, although no single wait on the page did", async () => {
+    // Each wait on the page could take 30 s here: only the limit of the whole capture can end it sooner.
+    const bounded = createUrlCapture({
+      browser: provider,
+      artifacts,
+      clock: fixedClock,
+      navigationTimeoutMs: 30_000,
+      captureTimeoutMs: 1500,
+    });
+    const started = Date.now();
+    const error = await rejectionOf(
+      bounded.capture(target(`${server.origin}/busy.html`), desktop, context(), idleSignal),
+    );
+    expect(error).toMatchObject({ code: "TIMEOUT", retryable: true });
+    expect((error as Error).message).toContain(server.origin);
+    expect(Date.now() - started).toBeLessThan(10_000);
+    expect(await openContexts()).toBe(0);
+  });
+
   it("does not put a query string in the message of an error", async () => {
     const error = await rejectionOf(
       urlCapture().capture(

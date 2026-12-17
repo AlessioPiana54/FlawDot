@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Guard } from "../src/guard.js";
+import { countDeclaredLanguages } from "../src/in-page/languages.js";
 import {
   checkArrival,
+  checkLoginOverPage,
+  differingLanguagePrefixes,
   finalUrlFor,
   isHtmlType,
+  isKnownLanguage,
   looksLikeLoginPath,
   movedToOtherPath,
 } from "../src/navigation.js";
@@ -262,6 +266,142 @@ describe("checkArrival", () => {
     };
     const evaluate = vi.fn(() => Promise.resolve(0));
     const page = { url: () => "https://example.com/shop/", evaluate };
+    await checkArrival(page, null, "https://example.com/", guard);
+    expect(guarded).toBe(1);
+  });
+});
+
+describe("checkLoginOverPage", () => {
+  const over = (inWindow: number, requested = "https://example.com/shop") => {
+    const evaluate = vi.fn(() => Promise.resolve(inWindow));
+    const page = { url: () => requested, evaluate };
+    return { evaluate, run: () => checkLoginOverPage(page, requested, noGuard) };
+  };
+
+  it("says LOGIN_REQUIRED for a window over the page with one password field, naming only the origin", async () => {
+    const { run } = over(1, "https://example.com/shop?token=SECRET123");
+    const error = await rejectionOf(run());
+    expect(error).toMatchObject({ code: "LOGIN_REQUIRED", retryable: false });
+    expect((error as Error).message).toContain("https://example.com");
+    expect((error as Error).message).not.toContain("SECRET123");
+  });
+
+  it.each([0, 2, 3])(
+    "lets the page through with %i password fields in a window: none, or a sign-up",
+    async (inWindow) => {
+      await expect(over(inWindow).run()).resolves.toBeUndefined();
+    },
+  );
+
+  it("does not look at a page that was asked for at a login path: it is the page to analyze", async () => {
+    const { run, evaluate } = over(1, "https://example.com/sign-in");
+    await expect(run()).resolves.toBeUndefined();
+    expect(evaluate).not.toHaveBeenCalled();
+  });
+
+  it("asks the guard to bound the look", async () => {
+    let guarded = 0;
+    const guard: Guard = (work) => {
+      guarded += 1;
+      return work;
+    };
+    const page = { url: () => "https://example.com/", evaluate: () => Promise.resolve(0) };
+    await checkLoginOverPage(page, "https://example.com/", guard);
+    expect(guarded).toBe(1);
+  });
+});
+
+describe("differingLanguagePrefixes", () => {
+  it.each([
+    ["a prefix added on the home page", "https://example.com/", "https://example.com/en/", ["en"]],
+    [
+      "a prefix that goes away",
+      "https://example.com/fr/about",
+      "https://example.com/about",
+      ["fr"],
+    ],
+    ["a language and region", "https://example.com/x", "https://example.com/en-US/x", ["en-us"]],
+    ["one prefix for another", "https://example.com/it/", "https://example.com/en/", ["it", "en"]],
+    ["the same prefix in both", "https://example.com/ai/a", "https://example.com/ai/a?x=1", []],
+    ["no prefix at all", "https://example.com/faq", "https://example.com/", []],
+    ["an address that cannot be read", "not a url", "https://example.com/en/", []],
+  ])("gives the prefixes that differ for %s", (_why, requested, landed, prefixes) => {
+    expect(differingLanguagePrefixes(requested, landed)).toEqual(prefixes);
+  });
+});
+
+describe("isKnownLanguage", () => {
+  it.each(["en", "it", "fr", "en-us", "pt-br"])("knows %s", (code) => {
+    expect(isKnownLanguage(code)).toBe(true);
+  });
+
+  it.each(["ai", "zz", "xx", "go", ""])("does not know %s", (code) => {
+    expect(isKnownLanguage(code)).toBe(false);
+  });
+});
+
+describe("checkArrival, when only a language prefix differs", () => {
+  const languageArrival = (requested: string, landed: string, declared: number, fields = 1) => {
+    const evaluate = vi.fn((fn: unknown, _codes?: string) =>
+      Promise.resolve(fn === countDeclaredLanguages ? declared : fields),
+    );
+    const page = { url: () => landed, evaluate };
+    return { evaluate, run: () => checkArrival(page, null, requested, noGuard) };
+  };
+
+  it("has not moved when the page declares that language, and looks for nothing else", async () => {
+    const { run, evaluate } = languageArrival("https://example.com/", "https://example.com/en/", 1);
+    await expect(run()).resolves.toBeUndefined();
+    expect(evaluate).toHaveBeenCalledTimes(1);
+    expect(evaluate).toHaveBeenCalledWith(countDeclaredLanguages, "en");
+  });
+
+  it("asks the page about every prefix that differs, and wants all of them declared", async () => {
+    const { run, evaluate } = languageArrival(
+      "https://example.com/it/",
+      "https://example.com/en/",
+      1,
+    );
+    expect(await rejectionOf(run())).toMatchObject({ code: "LOGIN_REQUIRED" });
+    expect(evaluate).toHaveBeenCalledWith(countDeclaredLanguages, "it en");
+  });
+
+  it("has moved when the page declares no such language: a page with one password field is a login", async () => {
+    const { run } = languageArrival("https://example.com/", "https://example.com/en/", 0);
+    expect(await rejectionOf(run())).toMatchObject({ code: "LOGIN_REQUIRED" });
+  });
+
+  it("has moved, without asking the page, for a code that is no language at all", async () => {
+    const { run, evaluate } = languageArrival("https://example.com/", "https://example.com/ai", 1);
+    expect(await rejectionOf(run())).toMatchObject({ code: "LOGIN_REQUIRED" });
+    expect(evaluate).not.toHaveBeenCalledWith(countDeclaredLanguages, expect.anything());
+  });
+
+  it("lets a page through that has moved to a two-letter path with no password field", async () => {
+    const { run } = languageArrival("https://example.com/", "https://example.com/ai", 0, 0);
+    await expect(run()).resolves.toBeUndefined();
+  });
+
+  it("does not ask anything when the prefix is the same in both addresses", async () => {
+    const { run, evaluate } = languageArrival(
+      "https://example.com/ai/",
+      "https://example.com/ai/?from=home",
+      0,
+    );
+    await expect(run()).resolves.toBeUndefined();
+    expect(evaluate).not.toHaveBeenCalled();
+  });
+
+  it("asks the guard to bound the question to the page", async () => {
+    let guarded = 0;
+    const guard: Guard = (work) => {
+      guarded += 1;
+      return work;
+    };
+    const page = {
+      url: () => "https://example.com/en/",
+      evaluate: () => Promise.resolve(1),
+    };
     await checkArrival(page, null, "https://example.com/", guard);
     expect(guarded).toBe(1);
   });

@@ -65,6 +65,23 @@ describe("deadlineSignal", () => {
       vi.useRealTimers();
     }
   });
+
+  it("does not abort for the time once the timer is stopped, and still aborts with the parent", () => {
+    vi.useFakeTimers();
+    try {
+      const parent = new AbortController();
+      const deadline = deadlineSignal(parent.signal, 100);
+      deadline.stopTimer();
+      vi.advanceTimersByTime(1000);
+      expect(deadline.signal.aborted).toBe(false);
+      expect(deadline.expired()).toBe(false);
+      parent.abort();
+      expect(deadline.signal.aborted).toBe(true);
+      deadline.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("parseRenderedReport", () => {

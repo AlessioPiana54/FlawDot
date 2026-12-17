@@ -15,15 +15,21 @@ through the `InputPlugin` interface, so no other package imports Playwright.
    a phone (`isMobile`, touch), so a page without a `<meta viewport>` is laid out at 980 px there, as on a real phone.
 2. The page is loaded, with a time limit. **Where the navigation ends is checked** (see below).
 3. The page is stabilized: animations stop, fonts are awaited, consent banners are hidden (never clicked), and the page
-   is scrolled back to the top. The arrival is checked again, for single-page apps that move after loading.
+   is scrolled back to the top. The arrival is checked again, for single-page apps that move after loading, and so is
+   a login that shows up over the page. If a script of the page replaces it by another document in the meantime (a
+   `location.replace`, a redirect to the page of the visitor's language), the new document is checked and settled like
+   the first one, at most 3 more times.
 4. A script that runs inside the page reports which elements are there and where. **It only reports facts.**
 5. Everything that is a decision happens in Node, in `src/set-of-marks.ts`: which elements are kept when there are
    too many, in what order they are numbered (top to bottom, left to right) and what number each gets.
-6. The page is photographed (plain and marked, in tiles when it is very tall) and the result is checked against the
-   `Capture` schema. If the page was redirected, `Capture.finalUrl` says where it ended.
+6. The page is photographed (plain and marked, in tiles when it is very tall), the address and a login over the page are
+   looked at one last time, and the result is checked against the `Capture` schema. If the page was redirected, or
+   moved by itself, `Capture.finalUrl` says where it ended.
 
-A capture never fills a form, clicks, or leaves the page. It always closes its browser context, and it stops when the
-caller aborts. The page is treated as hostile: what its script returns is validated and bounded in `src/raw.ts`, and
+A capture never fills a form, clicks, or goes to another page by itself: it follows only where the page sends it. It
+always closes its browser context, and it stops when the caller aborts. Every wait on the page has a limit (30 s), and
+the whole capture has one too, 90 s up to its pictures (`CAPTURE_TIMEOUT_MS`); the analyzers that run on the open page
+afterwards have their own. The page is treated as hostile: what its script returns is validated and bounded in `src/raw.ts`, and
 an error message names only the origin of the page, never its path or query string.
 
 ## The live page
@@ -68,19 +74,29 @@ Every failure is a `FlawDotError` with a code and a `retryable` flag.
 | What happened                                                                                                 | Code                         |
 | ------------------------------------------------------------------------------------------------------------- | ---------------------------- |
 | 401 or 403; a redirect to another path that is a login path, or that shows exactly one visible password field | `LOGIN_REQUIRED`             |
+| A window over the page (a modal) with exactly one visible password field, the address unchanged               | `LOGIN_REQUIRED`             |
+| The page keeps replacing itself by another (more than 3 times)                                                | `INVALID_INPUT`              |
+| A script of the page sent the browser to a place that is not a web page (`about:blank`)                       | `UNREACHABLE`                |
 | The address answers with a PDF, JSON, a download or other data, not a web page                                | `INVALID_INPUT`              |
 | Certificate or SSL problem (not worth another try)                                                            | `UNREACHABLE`, not retryable |
 | Server down, DNS, connection refused                                                                          | `UNREACHABLE`, retryable     |
-| The page, or a font it waits for, never finishes                                                              | `TIMEOUT`                    |
+| The page never finishes loading; the whole capture takes more than 90 s                                       | `TIMEOUT`                    |
 | The caller aborted                                                                                            | `CANCELLED`                  |
 
 A 404 or a 5xx is captured as the page it is. A login page that was asked for directly is captured too: it may be the
-page to analyze. A path that only adds a language (`/` → `/en/`) is not a redirect to another page.
+page to analyze. A path that only adds a language (`/` → `/en/`) is not a redirect to another page, when the language
+exists (by the language data of Node: `ai` and `go` are not languages) and the page declares it, in its `lang` or in a
+`hreflang`. With no such data a two-letter segment is a page: `/` → `/ai` is another page. A prefix that is the same in
+both addresses is never a difference. A landing page with
+a login inline is not a login: a password field in a form counts only if the page has little else to say (less than
+about a hundred words outside that form, the header, the navigation, the footer and the side bars). A window counts as
+a login over the page only if the page shows something outside it: a fixed layer that holds the whole page (the frame
+of an app) is the page.
 
-Known limits: a login that appears after stabilization without the address changing is not seen; a full navigation in
-the middle of stabilization gives an `INTERNAL` error; a page reached by a redirect with one visible password field
-(for example a landing page with an inline login) is read as a login; a two-letter path such as `/ai` is read as a
-language.
+The pictures are asked of Chromium directly (`Page.captureScreenshot`, in `src/shoot.ts`), which takes the page as it
+is: the screenshot of Playwright first waits for the fonts of the page, so a font that never arrives would make it fail.
+The settling waits for the fonts for 2 s at most; a font that is still missing then is drawn with the font that stands
+in for it. If that way to the browser is not there, or fails, the screenshot of Playwright is used.
 
 ## Login by hand
 

@@ -23,6 +23,53 @@ export function stalled(url: string): FlawDotError {
   );
 }
 
+/** The page did not load in time: the server is slow, or not there. */
+function notLoadedInTime(url: string, cause?: unknown): FlawDotError {
+  return new FlawDotError(
+    "TIMEOUT",
+    `${originOf(url)} did not finish loading in time. Check that the site is running, then try again.`,
+    { cause },
+  );
+}
+
+/**
+ * The whole capture ran out of time (`CAPTURE_TIMEOUT_MS`), although no single wait on the page did: the message is the
+ * one of the phase it was in.
+ */
+export function outOfTime(url: string, phase: CapturePhase): FlawDotError {
+  if (phase === "loading") return notLoadedInTime(url);
+  if (phase === "picture") return pictureStalled(url, undefined);
+  return stalled(url);
+}
+
+/** The page replaced itself by another (a script that moves it) more times than the capture follows. */
+export function keepsMoving(url: string): FlawDotError {
+  return new FlawDotError(
+    "INVALID_INPUT",
+    `${originOf(url)} keeps sending the page somewhere else by itself. Give the address where the page ends up.`,
+  );
+}
+
+/** A script of the page sent the browser to a place that is not a web page (`about:blank`, a browser error page). */
+export function cannotOpen(url: string): FlawDotError {
+  return new FlawDotError(
+    "UNREACHABLE",
+    `${originOf(url)} sent the browser to a place it cannot open.`,
+  );
+}
+
+/**
+ * Whether a browser error says that the page was replaced by another while a call was waiting on it. The error can come
+ * before the browser has told the new address or the load, so the message is looked at.
+ */
+export function replacedByNavigation(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    (error.message.includes("Execution context was destroyed") ||
+      error.message.includes("frame was detached"))
+  );
+}
+
 /**
  * The site asks for a login before it shows the page. Trying again changes nothing until the user logs in. A 403
  * says "refused", not "log in": a site that blocks automated visits answers the same, and logging in will not help,
@@ -110,11 +157,7 @@ export function toFlawDotError(
   }
   if (isTimeout(error)) {
     if (context.phase === "picture") return pictureStalled(context.url, error);
-    return new FlawDotError(
-      "TIMEOUT",
-      `${origin} did not finish loading in time. Check that the site is running, then try again.`,
-      { cause: error },
-    );
+    return notLoadedInTime(context.url, error);
   }
   if (isCertificateProblem(error)) {
     return new FlawDotError(

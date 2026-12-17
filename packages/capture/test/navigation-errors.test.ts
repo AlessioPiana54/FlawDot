@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { FlawDotError } from "@flawdot/core-model";
-import { loginRequired, notAWebPage, stalled, toFlawDotError } from "../src/navigation-errors.js";
+import {
+  cannotOpen,
+  keepsMoving,
+  loginRequired,
+  notAWebPage,
+  outOfTime,
+  replacedByNavigation,
+  stalled,
+  toFlawDotError,
+} from "../src/navigation-errors.js";
 import { idleSignal } from "./support/fakes.js";
 
 const URL_WITH_SECRET = "https://example.com/path?token=SECRET123&x=1";
@@ -186,5 +195,47 @@ describe("toFlawDotError", () => {
       expect(message).not.toContain("token");
     }
     expect(messages[0]).toContain("https://example.com");
+  });
+});
+
+describe("when the whole capture runs out of time", () => {
+  it.each([
+    ["loading", "did not finish loading"],
+    ["measuring", "stopped responding while it was being measured"],
+    ["picture", "font"],
+  ] as const)("says TIMEOUT, retryable, with the words of the %s phase", (phase, words) => {
+    const error = outOfTime(URL_WITH_SECRET, phase);
+    expect(error).toMatchObject({ code: "TIMEOUT", retryable: true });
+    expect(error.message).toContain(words);
+    expect(error.message).toContain("https://example.com");
+    expect(error.message).not.toContain("SECRET123");
+  });
+});
+
+describe("a page that replaces itself", () => {
+  it("says INVALID_INPUT, not retryable, for one that keeps doing it, naming only the origin", () => {
+    const error = keepsMoving(URL_WITH_SECRET);
+    expect(error).toMatchObject({ code: "INVALID_INPUT", retryable: false });
+    expect(error.message).toContain("https://example.com");
+    expect(error.message).not.toContain("SECRET123");
+  });
+
+  it("says UNREACHABLE for one that sends the browser to a place that is not a web address", () => {
+    const error = cannotOpen(URL_WITH_SECRET);
+    expect(error).toMatchObject({ code: "UNREACHABLE" });
+    expect(error.message).toContain("https://example.com");
+    expect(error.message).not.toContain("SECRET123");
+  });
+
+  it.each([
+    ["page.evaluate: Execution context was destroyed, most likely because of a navigation", true],
+    ["frame.evaluate: frame was detached", true],
+    ["page.evaluate: Target page, context or browser has been closed", false],
+  ])("knows a browser error that says the page was replaced: %s", (message, replaced) => {
+    expect(replacedByNavigation(new Error(message))).toBe(replaced);
+  });
+
+  it("does not take a value that is not an error for a replaced page", () => {
+    expect(replacedByNavigation("Execution context was destroyed")).toBe(false);
   });
 });

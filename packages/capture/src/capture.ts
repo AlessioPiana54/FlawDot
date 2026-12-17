@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
-import type { Page } from "playwright-core";
+import type { Page, Response } from "playwright-core";
 import {
   FlawDotError,
   SELECTOR_MAX,
   boxSchema,
   captureSchema,
+  isFlawDotError,
   parseOrThrow,
   type ArtifactStore,
   type Clock,
@@ -19,21 +20,28 @@ import { measureBox } from "./in-page/measure.js";
 import { boxOfPath } from "./measure-path.js";
 import { collectCandidates } from "./in-page/collect.js";
 import { withContext } from "./context.js";
-import { createGuard } from "./guard.js";
+import { deadlineSignal } from "./deadline.js";
+import { watchDocuments, type DocumentWatch } from "./document-watch.js";
+import { createGuard, type Guard } from "./guard.js";
 import { readAriaSnapshot } from "./aria.js";
 import { shootMarked } from "./marked.js";
-import { checkArrival, finalUrlFor } from "./navigation.js";
+import { checkArrival, checkLoginOverPage, finalUrlFor } from "./navigation.js";
 import {
   NAVIGATION_TIMEOUT_MS,
+  cannotOpen,
+  keepsMoving,
+  outOfTime,
+  replacedByNavigation,
   savedLoginFailed,
   toFlawDotError,
   type CapturePhase,
 } from "./navigation-errors.js";
 import { loginForSite } from "./session-use.js";
 import { pngSize } from "./png.js";
+import { shootRegion } from "./shoot.js";
 import { RAW_MAX, parsePageMetrics, parseRawPage } from "./raw.js";
 import { dropOutsideCut, numberElements, usableElements } from "./set-of-marks.js";
-import { QUIET_NETWORK_MS, stabilize } from "./stabilize.js";
+import { QUIET_NETWORK_MS, stabilize, type StabilizeOptions } from "./stabilize.js";
 import { buildTruncation, maxCutHeight, maxCutWidth } from "./tiles.js";
 
 export interface UrlCaptureDeps {
@@ -44,7 +52,17 @@ export interface UrlCaptureDeps {
   navigationTimeoutMs?: number;
   /** How long to wait for the network to go quiet. Only tests change it, for a page that never does. */
   quietNetworkMs?: number;
+  /** How long the whole capture may take, up to the analyzers. Only tests change it, to see it end without waiting. */
+  captureTimeoutMs?: number;
 }
+
+/**
+ * The most time one capture takes, from the start to its pictures (the analyzers that run on the open page come after,
+ * with their own limits). Each wait on the page has its own limit too, but a capture is made of many of them.
+ */
+export const CAPTURE_TIMEOUT_MS = 90_000;
+/** A page that replaces itself by another more than this many times while it is settled is not captured. */
+const MAX_SELF_NAVIGATIONS = 3;
 
 /** The files of one capture share a name that cannot hold a character from the URL: it is a hash of it. */
 function fileNameFor(url: string, viewport: Viewport): string {
@@ -52,6 +70,62 @@ function fileNameFor(url: string, viewport: Viewport): string {
   // Two captures of one page at different pixel ratios must not write the same file.
   const ratio = viewport.deviceScaleFactor === 1 ? "" : `@${String(viewport.deviceScaleFactor)}x`;
   return `${hash}__${viewport.name}${ratio}`;
+}
+
+interface SettleInput {
+  page: Page;
+  /** The answer to the navigation that the capture asked for. */
+  first: Response | null;
+  documents: DocumentWatch;
+  url: string;
+  guard: Guard;
+  settling: Omit<StabilizeOptions, "guard">;
+  /** Told when the capture starts to measure a page, and when it loads one again: only the messages depend on it. */
+  phase(now: CapturePhase): void;
+}
+
+/**
+ * Settles the page and reads what is on it. A script of the page can replace it by another document at any time, also
+ * in the middle of a call (a redirect to the page of the visitor's language, a `location.replace`): then what was read
+ * is lost, and the new document is looked at like the first one (its answer, a login, the settling), at most
+ * `MAX_SELF_NAVIGATIONS` more times. A route of history is not a new document: the address tells it.
+ */
+async function settleAndRead(input: SettleInput): Promise<unknown> {
+  const { page, documents, url, guard } = input;
+  let arriving = input.first;
+  for (let round = 0; ; round += 1) {
+    const seen = documents.changes();
+    let reported: unknown;
+    let replaced = false;
+    try {
+      // A login page, an answer that is not a page: said now, before the page is scrolled and photographed.
+      await checkArrival(page, arriving, url, guard);
+      arriving = null;
+      input.phase("measuring");
+      await stabilize(page, { guard, ...input.settling });
+      // A single-page app can send the visitor to its login route after the page has loaded, while the capture
+      // waited for the network to go quiet and scrolled. The address is looked at again, with no response this time
+      // (there is no new answer to read), and so is a login that came up over the page.
+      await checkArrival(page, null, url, guard);
+      await checkLoginOverPage(page, url, guard);
+      reported = await guard(
+        page.evaluate(collectCandidates, { max: RAW_MAX, selectorMax: SELECTOR_MAX }),
+      );
+    } catch (error) {
+      // A real error (ours, or one of the browser while the page stayed where it was) is passed on.
+      if (isFlawDotError(error)) throw error;
+      if (!replacedByNavigation(error) && documents.changes() === seen) throw error;
+      replaced = true;
+    }
+    if (!replaced && documents.changes() === seen) {
+      // A script can leave the browser on a place that is not a web page (`about:blank`).
+      if (!/^https?:\/\//i.test(page.url())) throw cannotOpen(url);
+      return reported;
+    }
+    if (round >= MAX_SELF_NAVIGATIONS) throw keepsMoving(url);
+    input.phase("loading");
+    arriving = await guard(documents.settled());
+  }
 }
 
 /**
@@ -64,7 +138,10 @@ export function createUrlCapture(deps: UrlCaptureDeps): Pick<InputPlugin, "captu
 
   return {
     async capture(pageTarget, viewport, ctx, signal, onLive) {
-      const guard = createGuard(pageTarget.url, timeout);
+      const url = pageTarget.url;
+      // The whole capture has a limit of time: when it runs out the browser context is closed, and every wait ends.
+      const deadline = deadlineSignal(signal, deps.captureTimeoutMs ?? CAPTURE_TIMEOUT_MS);
+      const guard = createGuard(url, timeout, deadline.signal);
 
       /** A page that is still open, for the analyzers that need it (axe). It is valid only while `onLive` runs. */
       const liveFor = (page: Page): LivePage => ({
@@ -85,36 +162,35 @@ export function createUrlCapture(deps: UrlCaptureDeps): Pick<InputPlugin, "captu
 
       try {
         if (signal.aborted) throw new FlawDotError("CANCELLED", "The capture was cancelled.");
-        login = await loginForSite(deps.artifacts, ctx.projectId, originOf(pageTarget.url));
+        login = await loginForSite(deps.artifacts, ctx.projectId, originOf(url));
         const browser = await deps.browser.get();
         return await withContext(
           browser,
           viewport,
-          signal,
+          deadline.signal,
           async (browserContext) => {
             browserContext.setDefaultTimeout(timeout);
             const page = await browserContext.newPage();
-            const response = await page.goto(pageTarget.url, { timeout, waitUntil: "load" });
-            // A login page, an answer that is not a page: said now, before the page is scrolled and photographed.
-            await checkArrival(page, response, pageTarget.url, guard);
-            phase = "measuring";
+            const documents = watchDocuments(page);
             // The picture is never taller than the user allows, nor than the browser can draw at this pixel ratio.
             const maxCut = maxCutHeight(ctx.limits, viewport.deviceScaleFactor);
-            await stabilize(page, {
+            const reported = await settleAndRead({
+              page,
+              first: await page.goto(url, { timeout, waitUntil: "load" }),
+              documents,
+              url,
               guard,
-              quietNetworkMs: deps.quietNetworkMs ?? QUIET_NETWORK_MS,
-              screenHeight: viewport.height,
-              limitHeight: maxCut,
+              settling: {
+                quietNetworkMs: deps.quietNetworkMs ?? QUIET_NETWORK_MS,
+                screenHeight: viewport.height,
+                limitHeight: maxCut,
+              },
+              phase: (now) => {
+                phase = now;
+              },
             });
-            // A single-page app can send the visitor to its login route after the page has loaded, while the capture
-            // waited for the network to go quiet and scrolled. The address is looked at again, with no response this
-            // time (there is no new answer to read), and where the page ended is the address it has now.
-            await checkArrival(page, null, pageTarget.url, guard);
-            const finalUrl = finalUrlFor(pageTarget.url, page.url());
+            const finalUrl = finalUrlFor(url, page.url());
 
-            const reported = await guard(
-              page.evaluate(collectCandidates, { max: RAW_MAX, selectorMax: SELECTOR_MAX }),
-            );
             const found = parseRawPage(reported);
             const metrics = parsePageMetrics(reported);
             const keptHeight = Math.min(metrics.height, maxCut);
@@ -130,16 +206,14 @@ export function createUrlCapture(deps: UrlCaptureDeps): Pick<InputPlugin, "captu
               keptHeight,
             });
 
-            const name = fileNameFor(pageTarget.url, viewport);
+            const name = fileNameFor(url, viewport);
             const screenshotPath = deps.artifacts.pathFor(ctx.runId, "screenshot", name);
             phase = "picture";
             const picture = await guard(
-              page.screenshot({
+              shootRegion(page, {
                 path: screenshotPath,
-                fullPage: true,
                 clip: { x: 0, y: 0, width, height: keptHeight },
-                animations: "disabled",
-                scale: "device",
+                pixelRatio: viewport.deviceScaleFactor,
               }),
             );
             const size = pngSize(picture);
@@ -155,6 +229,10 @@ export function createUrlCapture(deps: UrlCaptureDeps): Pick<InputPlugin, "captu
               guard,
             });
             const ariaSnapshot = await readAriaSnapshot(page, timeout);
+            // A login can come up over the page, or a route can move to one, at any time: the last look is after the
+            // pictures, so that a capture never gives the picture of a page that asks for a login.
+            await checkArrival(page, null, url, guard);
+            await checkLoginOverPage(page, url, guard);
 
             const capture = parseOrThrow(
               captureSchema,
@@ -174,19 +252,27 @@ export function createUrlCapture(deps: UrlCaptureDeps): Pick<InputPlugin, "captu
               },
               { code: "INTERNAL", what: "capture" },
             );
-            // What goes wrong from here on is the caller's (an analyzer's), not the page's.
+            // What goes wrong from here on is the caller's (an analyzer's), not the page's: the time of the capture
+            // stops here, and the caller can still abort it.
             phase = "analysis";
+            deadline.stopTimer();
             if (onLive !== undefined) await onLive(liveFor(page), capture);
             return capture;
           },
           login,
         );
       } catch (error) {
-        const failure = toFlawDotError(error, { url: pageTarget.url, signal, phase });
+        // The time of the whole capture closes the context, and what was waiting on it fails: say that it ran out.
+        const failure =
+          deadline.expired() && !signal.aborted
+            ? outOfTime(url, phase)
+            : toFlawDotError(error, { url, signal, phase });
         // A page that still asks for a login after the saved one was used: the saved one is the thing that failed.
         throw failure.code === "LOGIN_REQUIRED" && login !== undefined
-          ? savedLoginFailed(pageTarget.url)
+          ? savedLoginFailed(url)
           : failure;
+      } finally {
+        deadline.dispose();
       }
     },
   };

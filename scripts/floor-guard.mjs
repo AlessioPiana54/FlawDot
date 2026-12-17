@@ -133,6 +133,16 @@ const scan = (baseRef) => {
       // E7: the cli, which is published, declares the native keyring too (the list of the packages that name it grows by one)
       text: 'expect(owners).toEqual(["packages/storage/package.json"]);',
     },
+    {
+      file: "packages/capture/test/capture-navigation.browser.test.ts",
+      // E8: a font that never arrives no longer makes the picture fail (the capture succeeds): no error, no message
+      text: 'expect((error as Error).message).toContain("font");',
+    },
+    {
+      file: "packages/capture/test/capture-navigation.browser.test.ts",
+      // E8: the same test, the message of the error that is no longer there
+      text: "expect((error as Error).message).toContain(harness.server.origin);",
+    },
   ];
   const isApprovedRemoval = (f, text) =>
     APPROVED_REMOVED_ASSERTIONS.some((a) => a.file === f && a.text === text.trim());
