@@ -189,7 +189,7 @@ export function createUrlCapture(deps: UrlCaptureDeps): Pick<InputPlugin, "captu
                 phase = now;
               },
             });
-            const finalUrl = finalUrlFor(url, page.url());
+            const documentsAtRead = documents.changes();
 
             const found = parseRawPage(reported);
             const metrics = parsePageMetrics(reported);
@@ -233,6 +233,10 @@ export function createUrlCapture(deps: UrlCaptureDeps): Pick<InputPlugin, "captu
             // pictures, so that a capture never gives the picture of a page that asks for a login.
             await checkArrival(page, null, url, guard);
             await checkLoginOverPage(page, url, guard);
+            // The elements and the pictures are of one document: if the page replaced itself while it was photographed,
+            // they are of two, and a capture that mixes them is not given.
+            if (documents.changes() !== documentsAtRead) throw keepsMoving(url);
+            const finalUrl = finalUrlFor(url, page.url());
 
             const capture = parseOrThrow(
               captureSchema,

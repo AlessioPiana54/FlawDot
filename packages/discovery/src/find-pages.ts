@@ -8,9 +8,10 @@ import {
 import { crawl } from "./crawl.js";
 import { declaredLanguages } from "./languages.js";
 import { cancelled, getSameOrigin, type HttpClient } from "./http.js";
-import { normalizeUrl } from "./normalize.js";
+import { runsScript } from "./links.js";
+import { isRoutedAddress, normalizeUrl } from "./normalize.js";
 import { templatePatterns } from "./pattern.js";
-import type { RenderSession } from "./rendered.js";
+import { loginNote, type RenderSession } from "./rendered.js";
 import { sampleInLinks } from "./sample.js";
 import { digestOf, type PageDigest } from "./skeleton.js";
 import { CAPS, isHtml, pageLinks, pathAndQuery, readRobots, readSitemaps } from "./sources.js";
@@ -178,8 +179,11 @@ export async function findPages(
   const languages = trace?.languages ?? new Set<string>();
   if (response.status < 400) {
     declaredLanguages(response.body, languages);
-    // A body that was cut gives the skeleton of a part of the page: it is not kept.
-    if (!response.truncated) trace?.digests.set(entry, digestOf(response.body));
+    // A body that was cut gives the skeleton of a part of the page: it is not kept. Nor is the text of a page of a
+    // router with a hash, which is the page of its path and not the one of its route.
+    if (!response.truncated && !isRoutedAddress(entry)) {
+      trace?.digests.set(entry, digestOf(response.body));
+    }
   }
   const robotsFile = await readRobots(http, origin, signal);
   const { robots } = robotsFile;
@@ -192,19 +196,30 @@ export async function findPages(
   );
   const inSitemap = new Set(sitemaps.pages);
 
-  let entryLinks = response.status < 400 ? pageLinks(response.body, followed.finalUrl, origin) : [];
+  const written = response.status < 400 ? pageLinks(response.body, followed.finalUrl, origin) : [];
+  let entryLinks = written;
+  const others = written.filter((u) => u !== entry);
   const follow = inSitemap.size < options.limit;
-  // A site that builds its links with JavaScript has no link in its text but the ones to itself.
+  const drawable = render !== undefined && response.status < 400;
+  // A site that builds its links with JavaScript: its text has no link but the ones to itself, or it has the pages of a
+  // router with a hash, which only a browser draws (the text of each is the text of the entry).
   let scripted =
-    render !== undefined && response.status < 400 && !entryLinks.some((u) => u !== entry);
+    drawable &&
+    (others.length === 0 || isRoutedAddress(entry) || others.some((u) => isRoutedAddress(u)));
+  // A page with links in its text that can run a script may build more of them (a menu that a script makes beside a
+  // footer that is written): it is drawn, and it is a site that builds its links when the browser finds some more.
+  const probe = drawable && follow && !scripted && runsScript(response.body);
   let renderedReads = 0;
-  if (render !== undefined && scripted && follow) {
+  if (render !== undefined && follow && (scripted || probe)) {
     const drawn = await render.read(followed.finalUrl, origin, signal);
+    const inText = new Set(written);
     if (drawn === null) {
       scripted = false; // the browser cannot read it: the search goes on as it would without one
-    } else {
+    } else if (scripted || drawn.links.some((u) => u !== entry && !inText.has(u))) {
+      scripted = true;
       renderedReads += 1;
-      entryLinks = drawn.links;
+      const inDrawn = new Set(drawn.links);
+      entryLinks = [...drawn.links, ...others.filter((u) => !inDrawn.has(u))];
       if (drawn.html !== undefined) {
         declaredLanguages(drawn.html, languages);
         trace?.digests.set(entry, digestOf(drawn.html));
@@ -263,7 +278,8 @@ export async function findPages(
       entry,
       links: entryLinks,
       known: urls,
-      skip,
+      // The text of a page of a router with a hash is the text of the entry: it says nothing of its own links.
+      skip: (url) => skip(url) || isRoutedAddress(url),
       languages,
       ...(trace === undefined ? {} : { digests: trace.digests }),
       signal,
@@ -337,7 +353,10 @@ export async function findPages(
       ),
     );
   }
-  if (urls.size === 1) {
+  const logins = render?.logins ?? 0;
+  if (logins > 0) notes.push(loginNote(logins));
+  // A page behind a login is no single-page app: the note of the login says what to do.
+  if (urls.size === 1 && logins === 0) {
     notes.push(
       note(
         "single_page",

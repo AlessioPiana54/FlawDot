@@ -49,12 +49,49 @@ describe("the links that a script builds", () => {
       "http://user:pw@127.0.0.1:1/x",
       "https://other.test/p",
       at("/spa-js/area"),
+      at("/spa-js/in-svg"),
       at("/spa-js/in-open"),
     ]);
-    // Not there: a place in the page, an empty link, a download, a closed shadow root, a template, a link in an svg.
-    for (const absent of ["frag", "dl", "in-closed", "in-template", "in-svg"]) {
+    // Not there: a place in the page, an empty link, a download, a closed shadow root, a template.
+    for (const absent of ["frag", "dl", "in-closed", "in-template"]) {
       expect(page.links.join(" ")).not.toContain(absent);
     }
+  });
+
+  it("gives the links of a menu that a script builds beside written ones, and says LOGIN_REQUIRED for a login that comes over the page", async () => {
+    const text = await (await fetch(at("/mixed-nav.html"))).text();
+    expect(text).toContain('href="/privacy"');
+    expect(text).not.toContain('href="/products"');
+    const mixed = await reader().get(at("/mixed-nav.html"), idleSignal);
+    expect(mixed.links).toEqual([
+      at("/products"),
+      at("/about"),
+      at("/mixed-nav.html#/cart"),
+      at("/privacy"),
+      at("/map"),
+      at("/legal"),
+    ]);
+
+    // A <dialog> with a password field opens over the page after it has loaded, while the address stays where it is.
+    const error = await rejectionOf(reader().get(at("/modal-login.html?kind=dialog"), idleSignal));
+    expect(error).toMatchObject({ code: "LOGIN_REQUIRED" });
+    expect(await openContexts()).toBe(0);
+  });
+
+  it("opens the menus that say they open, without a click, and leaves alone what only a click opens or what submits", async () => {
+    const menus = await reader().get(at("/menus.html"), idleSignal);
+    expect(menus.links).toEqual([
+      at("/menus/in-details"), // a <details> that builds its links when it opens
+      at("/menus/products"), // the link that opens a menu is a link too
+      at("/menus/on-hover"), // a menu that builds its links under the mouse, and removes them when it leaves
+      at("/menus/products/new"),
+    ]);
+    expect(menus.links).not.toContain(at("/menus/click-only"));
+    // The submit button that says it opens a menu was passed over by the mouse, never pressed.
+    expect(
+      harness.server.requests.filter((request) => request.url.startsWith("/menus/post")),
+    ).toEqual([]);
+    expect(await openContexts()).toBe(0);
   });
 
   it("gives where the page ended when a script moved its address, and leaves out a page too large to come as html", async () => {

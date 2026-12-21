@@ -13,8 +13,8 @@ export interface DocumentWatch {
   changes(): number;
   /**
    * The answer of the document that the newest navigation loaded, once it has loaded; or null when that navigation
-   * ended with no new document (it failed, it was a download or a 204). With no navigation pending, it waits for the
-   * page to be loaded and has no answer to give.
+   * ended with no new document (it failed, it was a download or a 204). With no navigation pending, it gives the answer of
+   * the last document that loaded, or waits for the page to be loaded and has no answer to give.
    */
   settled(): Promise<Response | null>;
 }
@@ -32,6 +32,9 @@ export function watchDocuments(page: Page): DocumentWatch {
   let changes = 0;
   let loads = 0;
   let pending: Pending | undefined;
+  // The answer of the newest document that has loaded: a page that replaced itself and finished loading before anyone
+  // asked still has its answer looked at (a 401 or an answer that is not a page), never "no answer".
+  let last: Promise<Response | null> | undefined;
 
   /** A navigation of the page itself, not of one of its frames. A request that has no frame (a worker) is not one. */
   const ofThePage = (request: Request): boolean => {
@@ -44,6 +47,7 @@ export function watchDocuments(page: Page): DocumentWatch {
   const end = (answer: Promise<Response | null> | null): void => {
     const current = pending;
     pending = undefined;
+    if (current !== undefined) last = answer ?? Promise.resolve(null);
     current?.finish(answer);
   };
 
@@ -83,6 +87,6 @@ export function watchDocuments(page: Page): DocumentWatch {
 
   return {
     changes: () => changes,
-    settled: () => pending?.done ?? page.waitForLoadState("load").then(() => null),
+    settled: () => pending?.done ?? last ?? page.waitForLoadState("load").then(() => null),
   };
 }

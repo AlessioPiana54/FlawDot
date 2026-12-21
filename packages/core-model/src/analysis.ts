@@ -64,10 +64,20 @@ export const setFindingStateInputSchema = z.strictObject({
 export type SetFindingStateInput = z.input<typeof setFindingStateInputSchema>;
 
 /**
- * The plan of one page, from the address the user typed. The origin is the project, the template is the path (a page
- * alone is its own template), and the address is written one way, with no fragment. Throws INVALID_INPUT for an address
- * that is not http or https or carries a password, and for a viewport that is missing or twice. The message names
- * where the problem is, never what was typed.
+ * The template of a page alone: its path, and the route of a router with a hash after it, written as discovery writes
+ * a pattern (`/#/about`, `/app/#/about`). A route is the only fragment that `canonicalAddress` keeps.
+ */
+function pageTemplate(address: string): string {
+  const path = pathOf(address);
+  const hash = address.indexOf("#");
+  return hash === -1 ? path : `${path === "/" ? "" : path}/${address.slice(hash)}`;
+}
+
+/**
+ * The plan of one page, from the address the user typed. The origin is the project, the template is the path and the
+ * route of a router with a hash, if any (a page alone is its own template), and the address is written one way, with no
+ * fragment but such a route. Throws INVALID_INPUT for an address that is not http or https or carries a password, and
+ * for a viewport that is missing or twice. The message names where the problem is, never what was typed.
  */
 export function singlePagePlan(
   url: string,
@@ -82,7 +92,7 @@ export function singlePagePlan(
     analysisPlanSchema,
     {
       projectOrigin: originOf(address),
-      pages: [{ url: address, templateKey: pathOf(address), templateSize: 1 }],
+      pages: [{ url: address, templateKey: pageTemplate(address), templateSize: 1 }],
       viewports: [...options.viewports],
       language: options.language,
       ai: options.ai,
@@ -94,9 +104,9 @@ export function singlePagePlan(
 /**
  * The plan of the pages that were chosen, each with its template as discovery gave it (the template is part of the
  * identity of a problem, so it must not be guessed from the path). The origin of the first page is the project. Every
- * address is written one way, with no fragment. Throws INVALID_INPUT for no page, an address that is not http or https
- * or carries a password, a page twice, pages of two sites, and a viewport that is missing or twice. The message names
- * where the problem is, never what was typed.
+ * address is written one way, with no fragment but the route of a router with a hash. Throws INVALID_INPUT for no page,
+ * an address that is not http or https or carries a password, a page twice (two routes are two pages), pages of two
+ * sites, and a viewport that is missing or twice. The message names where the problem is, never what was typed.
  */
 export function pagesPlan(
   pages: readonly PageTarget[],

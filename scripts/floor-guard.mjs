@@ -143,6 +143,11 @@ const scan = (baseRef) => {
       // E8: the same test, the message of the error that is no longer there
       text: "expect((error as Error).message).toContain(harness.server.origin);",
     },
+    {
+      file: "packages/capture/test/rendered-links.browser.test.ts",
+      // E9: the <a> of an svg is a link of the drawn page now (it is added to the list just above, and is no longer absent)
+      text: 'for (const absent of ["frag", "dl", "in-closed", "in-template", "in-svg"]) {',
+    },
   ];
   const isApprovedRemoval = (f, text) =>
     APPROVED_REMOVED_ASSERTIONS.some((a) => a.file === f && a.text === text.trim());

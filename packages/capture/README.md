@@ -48,9 +48,12 @@ what is inside a shadow root is not numbered.
 a search that cannot find the links of a single-page app in its text. It uses the same shared browser as the captures (the
 provider belongs to whoever made it, who closes it), one context for each page that is closed before the call returns and when
 it is aborted, and the same settling as a capture (no click, no form, no banner answered). It gives the `href` of every `<a>`
+The menus that say they open are opened first (`open-menus.ts`): the closed `<details>` are opened and the mouse is passed over each control with `aria-expanded="false"` and `aria-haspopup` (at most 20, 3 s in all), reading the links again each time, because a menu closes when the mouse leaves. It never clicks, never touches a field or a submit button, and a page that answers by sending a form or a request to another site is stopped by the guard of the origin.
 and `<area>` as the browser resolves them (the `<base>` counts, and so does an address that a script moved the page to), the
-light DOM first and then the open shadow roots, not filtered; where the page ended; and the page as HTML if it is not larger
-than 1 000 000 characters. Discovery judges the links and where the page ended.
+light DOM first and then the open shadow roots, not filtered (but a place in the page, `#top`; the path of a router with a
+hash, `#/page` or `#!/page`, is a link), and the `<a>` of an `<svg>` (its `href`, or else its `xlink:href`, resolved against
+the base of the element); where the page ended; and the page as HTML if it is not larger than 1 000 000
+characters. Discovery judges the links and where the page ended.
 
 It never leaves the origin of the address. A context route (`same-origin-route.ts`) asks for every page, in the main frame or in an
 iframe, without following redirects, and shows the browser exactly what it was told: a page that is not on the origin is stopped
@@ -64,7 +67,8 @@ language, for one) is read again from the new document, at most 3 times; the ans
 first one (a login, an error status).
 What a page fetches as a part of itself (scripts, images, fonts, calls of the page, a form it posts) is not a page and goes
 through, as in a capture: it is what lets a single-page app work. A read has 10 seconds in all (`RENDERED_PAGE_TIMEOUT_MS`):
-TIMEOUT when they run out, CANCELLED when the caller aborts, LOGIN_REQUIRED for a 401, a 403 or a login, INVALID_INPUT for an error
+TIMEOUT when they run out, CANCELLED when the caller aborts, LOGIN_REQUIRED for a 401, a 403 or a login (also one that shows up
+over the page once it has settled, as for a capture), INVALID_INPUT for an error
 status or a file that is not a page, UNREACHABLE when the navigation was stopped.
 
 ## Errors

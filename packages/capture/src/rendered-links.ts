@@ -13,10 +13,10 @@ import type { BrowserProvider } from "./browser-provider.js";
 import { withContext } from "./context.js";
 import { deadlineSignal } from "./deadline.js";
 import { createGuard } from "./guard.js";
-import { readRenderedPage } from "./in-page/rendered-links.js";
-import { checkArrival, finalUrlFor } from "./navigation.js";
+import { readWithMenus } from "./open-menus.js";
+import { checkArrival, checkLoginOverPage, finalUrlFor } from "./navigation.js";
 import { replacedByNavigation, toFlawDotError } from "./navigation-errors.js";
-import { RENDERED_LIMITS, parseRenderedReport, type RenderedReport } from "./rendered-raw.js";
+import type { RenderedReport } from "./rendered-raw.js";
 import { MAX_REDIRECTS, routeWithinOrigin } from "./same-origin-route.js";
 import { stabilize } from "./stabilize.js";
 
@@ -137,6 +137,7 @@ export function createRenderedLinks(deps: RenderedLinksDeps): RenderedLinks {
                   limitHeight: VIEWPORT.height * 3,
                 });
                 await checkArrival(page, null, url, guard); // a single-page app can send the visitor to its login after the load
+                await checkLoginOverPage(page, url, guard); // or show it over the page, in a window, with the address where it is
                 // A navigation that was stopped leaves the browser on its own error page.
                 if (!/^https?:\/\//i.test(page.url())) {
                   throw new FlawDotError(
@@ -144,9 +145,7 @@ export function createRenderedLinks(deps: RenderedLinksDeps): RenderedLinks {
                     `${origin} sent the browser to a place it cannot open.`,
                   );
                 }
-                report = parseRenderedReport(
-                  await guard(page.evaluate(readRenderedPage, RENDERED_LIMITS)),
-                );
+                report = await readWithMenus(page, { guard, signal: deadline.signal });
               } catch (error) {
                 // What was read is lost when the page was replaced by another while it was read: that is not an error of the page.
                 // A real error (ours) stays. A browser error is the page replaced by another: that one has an address before it has loaded.

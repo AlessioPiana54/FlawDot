@@ -93,7 +93,9 @@ export interface DiscoveryNote {
     /** There are more templates than the limit of pages: the recommended option has the most linked ones only. */
     | "templates_capped"
     /** The links of the site are built with JavaScript: this many pages were read in a browser to find them. */
-    | "rendered_links";
+    | "rendered_links"
+    /** This many pages asked for a login while the browser read them (also a login that shows up after the page loads). */
+    | "login_required";
   message: string;
   count?: number;
 }

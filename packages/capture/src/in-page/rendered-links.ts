@@ -23,8 +23,9 @@ export interface RenderedPageReport {
 /**
  * The `href` of every `<a>` and `<area>` of the page as it is drawn, resolved by the browser (so a `<base>` counts, and so
  * does the address that a script moved the page to), the light DOM first and then the open shadow roots (a closed one
- * cannot be read). Like the reader of the text of a page it leaves out an empty link, one to a place in the page (`#...`)
- * and one with `download`. An `<a>` inside an `<svg>` is not an HTML link and is left out.
+ * cannot be read). Like the reader of the text of a page it leaves out an empty link, one to a place in the page (`#top`,
+ * but not the path of a router with a hash, `#/page`) and one with `download`. The `<a>` of an `<svg>` is a link too: its
+ * address is its `href`, or else its `xlink:href`, resolved against the base of the element.
  */
 export function readRenderedPage(limits: RenderedPageLimits): RenderedPageReport {
   // A page can replace methods of `document` and of its elements by naming an element after them, so everything
@@ -33,6 +34,8 @@ export function readRenderedPage(limits: RenderedPageLimits): RenderedPageReport
     Element.prototype.getAttribute.call(element, name);
   const hasAttributeOf = (element: Element, name: string): boolean =>
     Element.prototype.hasAttribute.call(element, name);
+  const SVG = "http://www.w3.org/2000/svg";
+  const XLINK = "http://www.w3.org/1999/xlink";
   const propertyOf = (prototype: object, key: string, target: unknown): unknown =>
     Object.getOwnPropertyDescriptor(prototype, key)?.get?.call(target);
 
@@ -55,18 +58,28 @@ export function readRenderedPage(limits: RenderedPageLimits): RenderedPageReport
       if (shadow) roots.push(shadow as ShadowRoot);
       const name = propertyOf(Element.prototype, "localName", element);
       if (name !== "a" && name !== "area") continue;
-      if (!hasAttributeOf(element, "href") || hasAttributeOf(element, "download")) continue;
-      const written = attributeOf(element, "href")?.trim() ?? "";
-      if (written === "" || written.startsWith("#")) continue;
+      const inSvg = propertyOf(Element.prototype, "namespaceURI", element) === SVG;
+      if (inSvg && name !== "a") continue;
+      if (hasAttributeOf(element, "download")) continue;
+      // `href` wins over `xlink:href`, as in SVG 2; an HTML link has only `href`.
+      const written = (
+        attributeOf(element, "href") ??
+        (inSvg ? Element.prototype.getAttributeNS.call(element, XLINK, "href") : null)
+      )?.trim();
+      if (written === undefined) continue;
+      // A place in the page (`#top`) is no link to a page; the path of a router with a hash (`#/page`, `#!/page`) is.
+      if (written === "" || (written.startsWith("#") && !/^#!?\//.test(written))) continue;
       let resolved: unknown;
       try {
-        resolved = propertyOf(
-          name === "a" ? HTMLAnchorElement.prototype : HTMLAreaElement.prototype,
-          "href",
-          element,
-        );
+        resolved = inSvg
+          ? new URL(written, String(propertyOf(Node.prototype, "baseURI", element))).href
+          : propertyOf(
+              name === "a" ? HTMLAnchorElement.prototype : HTMLAreaElement.prototype,
+              "href",
+              element,
+            );
       } catch {
-        continue; // not an HTML element of that kind (an <a> in an <svg>)
+        continue; // an address that does not resolve
       }
       if (typeof resolved === "string" && resolved !== "" && resolved.length <= limits.maxLength) {
         links.push(resolved);
@@ -77,4 +90,20 @@ export function readRenderedPage(limits: RenderedPageLimits): RenderedPageReport
   const rootElement = propertyOf(Document.prototype, "documentElement", document);
   const html = rootElement ? propertyOf(Element.prototype, "outerHTML", rootElement) : undefined;
   return { links, html: typeof html === "string" && html.length <= limits.maxHtml ? html : null };
+}
+
+/**
+ * Opens the closed `<details>` of the page (the light DOM; a shadow root is not entered), at most `max` of them, by
+ * setting `open`: no click, and no script of the page has to run for it. Reports how many it opened.
+ */
+export function openClosedDetails(max: number): number {
+  const descriptor = Object.getOwnPropertyDescriptor(HTMLDetailsElement.prototype, "open");
+  if (descriptor?.set === undefined) return 0;
+  const closed = Document.prototype.querySelectorAll.call(document, "details:not([open])");
+  let opened = 0;
+  for (const element of Array.from(closed).slice(0, max)) {
+    descriptor.set.call(element, true);
+    opened += 1;
+  }
+  return opened;
 }

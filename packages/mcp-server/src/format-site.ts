@@ -45,6 +45,8 @@ const NOTE_TEXT: Record<
     "No sitemap and no links were found: the site is one page, or a single-page app whose links only appear in a browser. Only this page is listed.",
   rendered_links: (count) =>
     `The links of the site are built with JavaScript: ${pagesText(count)} were read in a browser to find them.`,
+  login_required: (count) =>
+    `${pagesText(count)} asked for a login, so the pages behind it were not found. Ask the user to log in with flawdot_login, then call flawdot_discover again.`,
   templates_unverified: () =>
     "Some pages were grouped by their address only: the structure of their HTML was not checked.",
   templates_capped: (_count, limit) =>

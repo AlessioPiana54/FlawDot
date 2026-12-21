@@ -1,5 +1,5 @@
 import type { FoundPage } from "./find-pages.js";
-import { MAX_LANGUAGES } from "./languages.js";
+import { MAX_LANGUAGES, languageForms } from "./languages.js";
 import { SIMILAR_AT, similarity, type PageDigest } from "./skeleton.js";
 
 /** How many pages of a template are read to see whether it is one. */
@@ -77,15 +77,15 @@ export function clusterBySkeleton<T extends Sample>(samples: readonly T[]): T[][
   return clusters;
 }
 
-/** A folder that is a language: two letters, with a region after them or not (`fr`, `pt-br`). */
-const FOLDER = /^[a-z]{2}(?:-[a-z]{2,4})?$/;
+/** A folder that may be a language: two letters, with up to two subtags after them (`fr`, `pt-br`, `zh-hant-tw`). */
+const FOLDER = /^[a-z]{2}(?:-[a-z0-9]{2,8}){0,2}$/;
 
 /**
  * Adds to `languages` the first-segment folders that the pages under them say are their language: `/fr/about` with
- * `<html lang="fr">` makes `fr` a language, and `/ai/about` with `lang="en"` does not make `ai` one. This is for the
- * site that declares some languages and has a folder for one that it does not declare: when it declares none, the
- * shape of a language already counts. Returns whether something was added, which is when the templates are to be made
- * again.
+ * `<html lang="fr">` makes `fr` a language, `/zh-tw/about` with `lang="zh-Hant-TW"` makes `zh-tw` one (any of
+ * {@link languageForms}), and `/ai/about` with `lang="en"` does not make `ai` one. This is for the site that declares
+ * some languages and has a folder for one that it does not declare: when it declares none, the shape of a language
+ * already counts. Returns whether something was added, which is when the templates are to be made again.
  */
 export function learnLanguages(
   digests: ReadonlyMap<string, PageDigest>,
@@ -94,10 +94,9 @@ export function learnLanguages(
   if (languages.size === 0) return false;
   const known = new Set<string>();
   const know = (code: string): void => {
-    known.add(code);
-    known.add(code.split("-")[0] ?? code);
+    for (const form of languageForms(code)) known.add(form);
   };
-  for (const code of languages) know(code.toLowerCase());
+  for (const code of languages) know(code);
 
   let learned = false;
   for (const url of [...digests.keys()].sort()) {
@@ -105,7 +104,7 @@ export function learnLanguages(
     if (lang === null || lang === undefined || !URL.canParse(url)) continue;
     const folder = new URL(url).pathname.split("/")[1]?.toLowerCase() ?? "";
     if (!FOLDER.test(folder) || known.has(folder)) continue;
-    if (lang !== folder && lang.split("-")[0] !== folder) continue;
+    if (!languageForms(lang).includes(folder)) continue;
     if (languages.size >= MAX_LANGUAGES) break;
     languages.add(folder);
     know(folder);

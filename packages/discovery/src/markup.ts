@@ -7,6 +7,10 @@ export interface TagToken {
   /** In lower case. */
   readonly name: string;
   readonly closing: boolean;
+  /** Written as `<name/>`: it has no content and nothing to close. */
+  readonly selfClosing: boolean;
+  /** The index after the `>` of the tag in the text that was scanned. */
+  readonly end: number;
   /** The value of an attribute, with its entities decoded. A bare attribute (`download`) is "". The first one wins. */
   attr(name: string): string | undefined;
   /** The names of the attributes, in lower case, at most 64: what `xmlns:*` declarations are found by. */
@@ -53,6 +57,9 @@ const isLetter = (code: number): boolean =>
   (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
 const isNameChar = (code: number): boolean =>
   isLetter(code) || (code >= 48 && code <= 57) || code === 58 || code === 45; // : and -
+/** XML names may also hold `.` and `_`, and start with `_`. */
+const isXmlNameChar = (code: number): boolean => isNameChar(code) || code === 46 || code === 95;
+const isXmlNameStart = (code: number): boolean => isLetter(code) || code === 95;
 
 /** The index of `code` in `html` from `from` to `limit` (not included), or -1. */
 function findCode(html: string, code: number, from: number, limit: number): number {
@@ -128,6 +135,8 @@ class Tag implements TagToken {
   constructor(
     readonly name: string,
     readonly closing: boolean,
+    readonly selfClosing: boolean,
+    readonly end: number,
     private readonly attributes: ReadonlyMap<string, string>,
   ) {}
 
@@ -144,9 +153,13 @@ class Tag implements TagToken {
 /**
  * The tags of a page in order, lazily. Comments, the doctype and processing instructions are skipped, and so is the
  * content of `script`, `style`, `textarea` and `title`. Something that is not a complete tag is text. When the page
- * is made to be slow, or a comment or a script is never closed, the scan ends there: what came before is kept.
+ * is made to be slow, or a comment or a script is never closed, the scan ends there: what came before is kept. With
+ * `xml`, a name may hold `.` and `_` (`<a.b:loc>`), and no element has content that is skipped.
  */
-export function* scanTags(html: string): Generator<TagToken> {
+export function* scanTags(html: string, options: { xml?: boolean } = {}): Generator<TagToken> {
+  const xml = options.xml === true;
+  const nameStarts = xml ? isXmlNameStart : isLetter;
+  const nameGoesOn = xml ? isXmlNameChar : isNameChar;
   let fuel = FUEL_PER_CHAR * html.length + 1000;
   let index = 0;
   while (fuel > 0) {
@@ -168,9 +181,9 @@ export function* scanTags(html: string): Generator<TagToken> {
 
     const closing = first === 47;
     const nameStart = closing ? index + 1 : index;
-    if (!isLetter(html.charCodeAt(nameStart))) continue;
+    if (!nameStarts(html.charCodeAt(nameStart))) continue;
     let nameEnd = nameStart + 1;
-    while (isNameChar(html.charCodeAt(nameEnd))) nameEnd += 1;
+    while (nameGoesOn(html.charCodeAt(nameEnd))) nameEnd += 1;
     const name = html.slice(nameStart, nameEnd).toLowerCase();
 
     const limit = Math.min(html.length, index + MAX_TAG_LENGTH);
@@ -180,9 +193,10 @@ export function* scanTags(html: string): Generator<TagToken> {
     const { attributes } = parsed;
     index = parsed.end;
 
-    yield new Tag(name, closing, attributes);
+    const selfClosing = !closing && html.charCodeAt(parsed.end - 2) === 47; // `/>`
+    yield new Tag(name, closing, selfClosing, parsed.end, attributes);
 
-    if (!closing && RAW_TEXT.has(name)) {
+    if (!xml && !closing && RAW_TEXT.has(name)) {
       const end = indexOfClosing(html, name, index);
       if (end === -1) return;
       fuel -= end - index;

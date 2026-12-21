@@ -1,4 +1,9 @@
-import { isFlawDotError, type AbortSignalLike, type RenderedLinks } from "@flawdot/core-model";
+import {
+  isFlawDotError,
+  type AbortSignalLike,
+  type DiscoveryNote,
+  type RenderedLinks,
+} from "@flawdot/core-model";
 import { cancelled } from "./http.js";
 import { MAX_LINKS_PER_PAGE } from "./links.js";
 import { normalizeUrl } from "./normalize.js";
@@ -10,6 +15,16 @@ export const RENDER_FIRST_LEVEL = 20;
 export const RENDER_PAGE_CAP = 40;
 /** The time that those reads may take in all, as the browser spent it: a page that is slow does not hold the search for long. */
 export const RENDER_TOTAL_MS = 90_000;
+
+/**
+ * The note for the pages that asked for a login while they were read: what is behind a login is not found until the
+ * user logs in (the saved login is then used by the reads of the browser) and searches again.
+ */
+export const loginNote = (count: number): DiscoveryNote => ({
+  code: "login_required",
+  message: `${String(count)} pages ask for a login: what is behind it was not found. Log in, then search again.`,
+  count,
+});
 
 /** A page as the browser drew it, judged by the rules of discovery. */
 export interface RenderedRead {
@@ -24,6 +39,8 @@ export interface RenderedRead {
 export interface RenderSession {
   /** How many reads were started, a failed one too. */
   readonly reads: number;
+  /** How many of the pages that were read asked for a login (a login page, a 401 or 403, or a login over the page). */
+  readonly logins: number;
   /** Whether there is room, in the number of pages and in time, for another read. */
   canRead(): boolean;
   /** How many more pages can be read: 0 when the time is gone. */
@@ -52,11 +69,15 @@ export function createRenderSession(
   const now = options.now ?? ((): number => performance.now());
   let reads = 0;
   let spent = 0;
+  const logins = new Set<string>();
   const canRead = (): boolean => reads < pageCap && spent < totalMs;
 
   return {
     get reads() {
       return reads;
+    },
+    get logins() {
+      return logins.size;
     },
     canRead,
     remaining: () => (canRead() ? pageCap - reads : 0),
@@ -72,6 +93,7 @@ export function createRenderSession(
         if (signal.aborted || (isFlawDotError(error) && error.code === "CANCELLED")) {
           throw cancelled();
         }
+        if (isFlawDotError(error) && error.code === "LOGIN_REQUIRED") logins.add(url);
         return null;
       } finally {
         spent += now() - started;

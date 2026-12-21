@@ -219,3 +219,81 @@ describe("parseSitemap: a location with a namespace prefix", () => {
     expect(parseSitemap(open, 500).locs).toEqual([]);
   });
 });
+
+describe("parseSitemap: a prefix holds inside the element that declares it", () => {
+  const NS = "http://www.sitemaps.org/schemas/sitemap/0.9";
+
+  it("reads two prefixes declared one after the other, each in its own part of the file", () => {
+    const xml =
+      `<urlset xmlns="${NS}">` +
+      `<url xmlns:a="${NS}"><a:loc>https://example.com/first</a:loc></url>` +
+      `<url xmlns:b="${NS}"><b:loc>https://example.com/second</b:loc></url>` +
+      `</urlset>`;
+    expect(parseSitemap(xml, 500).locs).toEqual([
+      "https://example.com/first",
+      "https://example.com/second",
+    ]);
+  });
+
+  it("follows a prefix that changes its namespace in the middle of the file", () => {
+    const xml =
+      `<urlset xmlns="${NS}">` +
+      `<url xmlns:x="${NS}"><x:loc>https://example.com/page</x:loc></url>` +
+      `<url><loc>https://example.com/other</loc><x:image xmlns:x="urn:image"><x:loc>https://example.com/photo.jpg</x:loc></x:image></url>` +
+      `<url xmlns:x="${NS}"><x:loc>https://example.com/again</x:loc></url>` +
+      `</urlset>`;
+    expect(parseSitemap(xml, 500).locs).toEqual([
+      "https://example.com/page",
+      "https://example.com/other",
+      "https://example.com/again",
+    ]);
+  });
+
+  it("does not use a prefix after the element that declared it is closed", () => {
+    const xml =
+      `<urlset><url xmlns:s="${NS}"><s:loc>https://example.com/in</s:loc></url>` +
+      `<url><s:loc>https://example.com/out</s:loc></url></urlset>`;
+    expect(parseSitemap(xml, 500).locs).toEqual(["https://example.com/in"]);
+  });
+
+  it("lets an element inside declare a prefix again for another namespace, and gives it back when it closes", () => {
+    const xml =
+      `<s:urlset xmlns:s="${NS}"><s:url><s:loc>https://example.com/a</s:loc>` +
+      `<s:extra xmlns:s="urn:other"><s:loc>https://example.com/not-a-page</s:loc></s:extra>` +
+      `</s:url><s:url><s:loc>https://example.com/b</s:loc></s:url></s:urlset>`;
+    expect(parseSitemap(xml, 500).locs).toEqual(["https://example.com/a", "https://example.com/b"]);
+  });
+
+  it("reads a location whose own tag declares its prefix, and not one that is written empty", () => {
+    const xml = `<urlset><url><s:loc xmlns:s="${NS}">https://example.com/a</s:loc><s:loc xmlns:s="${NS}"/></url></urlset>`;
+    expect(parseSitemap(xml, 500).locs).toEqual(["https://example.com/a"]);
+  });
+
+  it("reads a prefix with an underscore, and a closing tag with a space before its end", () => {
+    const xml = `<urlset xmlns:_s="${NS}"><url><_s:loc>https://example.com/a</_s:loc ></url></urlset>`;
+    expect(parseSitemap(xml, 500).locs).toEqual(["https://example.com/a"]);
+  });
+
+  it("reads nothing of a location that holds an element or a CDATA that is not closed", () => {
+    const xml =
+      `<urlset><url><loc><b>https://example.com/a</b></loc></url>` +
+      `<url><loc><![CDATA[https://example.com/b</loc></url>` +
+      `<url><loc>https://example.com/c</locx></url></urlset>`;
+    expect(parseSitemap(xml, 500).locs).toEqual([]);
+  });
+
+  it("stays linear on elements that declare prefixes and are never closed", () => {
+    const hostile = `<urlset>${`<url xmlns:s="${NS}" xmlns:t="urn:t"><s:loc>x`.repeat(100_000)}</urlset>`;
+    const normal = `<urlset xmlns:s="${NS}">${"<url><s:loc>https://example.com/x</s:loc></url>".repeat(100_000)}</urlset>`;
+    expectNoBlowUp(
+      () => parseSitemap(hostile, 500),
+      () => parseSitemap(normal, 1_000_000),
+    );
+    const cdata = `<urlset>${"<loc><![CDATA[".repeat(200_000)}</urlset>`;
+    expectNoBlowUp(
+      () => parseSitemap(cdata, 500),
+      () => parseSitemap(normal, 1_000_000),
+    );
+    expect(parseSitemap(cdata, 500).locs).toEqual([]);
+  });
+});

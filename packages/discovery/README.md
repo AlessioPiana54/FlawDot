@@ -49,8 +49,9 @@ const found = await findPages(
 2. `robots.txt` is read for its `Sitemap:` lines (the rules that disallow pages are only counted, see below), then the
    sitemaps: those it names or `/sitemap.xml`, an index and the sitemaps it lists (10 at most, one level), 500 addresses at most.
    A sitemap that is compressed (`.xml.gz`, or a gzip type) is read, also when it is packed twice: what comes out is cut at 5 MB
-   after it is unpacked, and a file that is not valid (or has more layers) is left out. `<ns:loc>` is a location when the file
-   declares `ns` (on any element, in any case) as the namespace of the sitemap protocol (`image:loc` and the like are not pages).
+   after it is unpacked, and a file that is not valid (or has more layers) is left out. `<ns:loc>` is a location where `ns`
+   stands for the namespace of the sitemap protocol: a prefix holds inside the element that declares it (in any case), and an
+   element inside may declare it again for another namespace (`image:loc` and the like are not pages).
 3. When the sitemaps gave fewer pages than `limit`, the links are followed: the links of the entry page (it is already
    downloaded), then the pages they lead to (at most 199 downloaded), whose own links are listed and not downloaded.
    Two levels, 200 pages known to the crawl at most. When the sitemaps gave `limit` pages or more the links are not followed
@@ -58,8 +59,15 @@ const found = await findPages(
    the document, are still downloaded, only to count which page links to which: it adds, drops and moves no page.
 4. The templates are decided on all the addresses together, and the result is put in order. The languages that the pages
    say (`lang` of the entry and of the pages that were downloaded, `hreflang` in the pages and in the sitemaps) decide
-   what a first segment is: `/en` is a language on a site that says it is in `en`, and `/ai` is a section. When no page
-   says a language, a path of two letters is read as one.
+   what a first segment is: `/en` is a language on a site that says it is in `en`, and `/ai` is a section. A code with more
+   subtags counts in each way a site writes it: `zh-Hant-TW` is a language for `/zh-hant-tw`, `/zh-hant`, `/zh-tw` and
+   `/zh`. When no page says a language, a path of two letters is read as one.
+
+The links of a page are its `<a href>` and `<area href>`, and the `<a>` of an `<svg>` (with `href` or `xlink:href`). A link to
+the path of a router with a hash (`#/pricing`, `#!/pricing`) is a page: `normalizeUrl` keeps that fragment (and drops any
+other), and the route follows the rule of the templates as a path does (`/#/blog/:slug`; the pages right under `#/` are
+apart, like those of the root). The text of such a page is the text of its path, so it is never downloaded: without a
+browser it is listed, and a template of routes stays by address with `templates_unverified`.
 
 ## Templates and options
 
@@ -86,9 +94,14 @@ const found = await findPages(
 A single-page app sends the same shell for every address and builds its links with a script, so the text of the entry has none.
 With `createUrlDiscovery({ http, rendered })` (a `RenderedLinks` from `createRenderedLinks` of `@flawdot/capture`):
 
-1. **When.** The browser is used only for `coverage: "site"` when the entry answered well, its text has no link to another
-   page of the site (the ones to itself do not count), and the sitemaps gave fewer than `limit` pages. Without the port, or in
-   any other case, a search is what it was: the sitemaps, or the page that was given, with the note `single_page`.
+1. **When.** The browser is used only for `coverage: "site"` when the entry answered well and the sitemaps gave fewer than
+   `limit` pages, for a site that builds its links: the text of the entry has no link to another page of the site (the ones
+   to itself do not count), or it links to the routes of a router with a hash. A page whose text has links and that can run
+   a script (a `<script>` of JavaScript, or an attribute of an event) is drawn once too: when the browser finds links that
+   the text does not have (a menu that a script builds beside a footer that is written), it is such a site, and its links
+   are the drawn ones and the written ones; otherwise the search goes on with the text. A page with no script is never
+   drawn. Without the port, or in any other case, a search is what it was: the sitemaps, or the page that was given, with
+   the note `single_page`.
 2. **What it reads.** The entry, then the first 20 pages of the first level (in the order of the document, so the same ones
    every time), one at a time and without the ones a robots.txt disallows when it is respected. The pages that those link to
    are listed and not read. The links that the browser gives go through the same rule as any link (the origin, `normalizeUrl`,
@@ -100,6 +113,10 @@ With `createUrlDiscovery({ http, rendered })` (a `RenderedLinks` from `createRen
    skeleton of the page as the browser drew it counts. The pages that stand for a group are read in the browser (one at a time,
    with what is left of the 40), and a group whose pages cannot be read that way stays by address with `templates_unverified`: two
    shells are never taken for one template. The same reads give the language of the pages.
+5. **A login.** A page that asks for a login when the browser reads it (a login page, a 401 or 403, or a window with a
+   password field that shows up over the page after it has loaded) is not read, and the note `login_required` says how many
+   did, so that the user logs in and searches again (the reads use the saved login). It replaces `single_page` when the entry
+   is the page that asked.
 
 ## What it never does
 
@@ -122,7 +139,8 @@ those pages out and does not download them. The entry is never left out.
 
 `found.notes` tell what the user should know: `no_sitemap`, `single_page` (a single-page app: only the page that was
 given), `sitemap_capped`, `sitemap_other_origin`, `crawl_capped`, `pages_unreadable`, `entry_error_status`,
-`body_truncated`, `robots_disallow`, `robots_applied`, `rendered_links` (links read from the page as a browser draws it), and from `createUrlDiscovery` `templates_capped` (more templates than the
+`body_truncated`, `robots_disallow`, `robots_applied`, `rendered_links` (links read from the page as a browser draws it),
+`login_required` (pages that asked for a login in the browser), and from `createUrlDiscovery` `templates_capped` (more templates than the
 limit) and `templates_unverified` (some templates could not be checked by their structure). The type is `DiscoveryNote` in core-model.
 
 ## Known limits
@@ -130,17 +148,14 @@ limit) and `templates_unverified` (some templates could not be checked by their 
 These are limits of what is built, and they are lifted before the first version is out.
 
 - A site that builds its links with JavaScript is found only two levels deep (the links of the pages of the first level are
-  listed, not followed), and only when the entry has no link in its text: a static footer link to `/privacy` hides a
-  navigation that a script builds. Links that appear only after a click, in a closed shadow root, in an `<svg>` or in a hash
-  router (`#/page`, which `normalizeUrl` takes for one page) are not found, and nor is a login that shows up later.
+  listed, not followed). Links that a menu builds when it opens are found when the menu says so in its markup (a closed `<details>`, a control with `aria-expanded="false"` and `aria-haspopup`: opened, or passed over by the mouse, never clicked). Links that appear only after a click with no such sign, or in a closed shadow root, are not found: the reader never
+  clicks, and a closed shadow root cannot be read from outside.
 - With a big sitemap (`limit` pages or more) the browser is not used to find pages, only to see the structure of the groups
   (and `countInLinks` counts from the text, which for such a site is a shell).
 - `countInLinks` is off by default (it costs up to 20 requests): without it, a sitemap of `limit` pages or more leaves only
   the entry page to count for `inLinks`, and the page chosen to stand for a template is a weaker guess.
-- The languages come from what the pages say. A code with more than one subtag (`zh-Hant-TW`) is a language for `/zh-hant-tw` and
-  `/zh`, not for `/zh-hant`. A folder that no page declares is learned from the pages that are read for the skeletons, so one
-  that is not read (a group the 60 reads did not reach) stays a section.
-- A prefix of the sitemap namespace counts for the whole file, and not only inside the element that declares it.
+- The languages come from what the pages say. A folder that no page declares is learned from the pages that are read for the
+  skeletons, so one that is not read (a group the 60 reads did not reach) stays a section.
 - Three pages are read of a group, so a rare variant of a template in a large group can go unseen, and the size of the
   templates that a division makes apart from the first is what was read of them. Past 60 pages read, the groups that are left
   stay by address with a note. The 0.8 threshold and the price of the economy level are not tuned on real sites.

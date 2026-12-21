@@ -80,6 +80,8 @@ export async function getSameOrigin(
       return { kind: "offsite", origin: null };
     }
     if (target.origin !== origin) return { kind: "offsite", origin: target.origin };
+    // A redirect keeps the fragment of the address when it gives none, as a browser does: the route of a router with a hash.
+    if (target.hash === "") target.hash = new URL(current).hash;
     current = target.href;
   }
 }

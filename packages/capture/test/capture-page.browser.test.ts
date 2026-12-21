@@ -74,9 +74,14 @@ describe("what the capture never does to a page", () => {
     const forbidden = new RegExp(
       String.raw`\.(click|dblclick|tap|hover|dragTo|fill|press|type|check|uncheck|focus|blur|selectOption|setInputFiles|insertText|dispatchEvent)\(|\b(mouse|keyboard|touchscreen)\.`,
     );
-    for (const file of files) {
+    // The one place that moves the mouse is the reader of the menus (`open-menus.ts`): it may hover, and nothing else of this list.
+    const mayHover = "open-menus.ts";
+    const withoutHover = new RegExp(forbidden.source.replace("|hover|", "|"));
+    expect(files).toContain(mayHover);
+    for (const file of files.filter((name) => name !== mayHover)) {
       expect(readFileSync(join(sources, file), "utf8"), file).not.toMatch(forbidden);
     }
+    expect(readFileSync(join(sources, mayHover), "utf8"), mayHover).not.toMatch(withoutHover);
   });
 });
 

@@ -112,6 +112,28 @@ describe("watchDocuments", () => {
     expect(waitForLoadState).toHaveBeenCalledWith("load");
   });
 
+  it("still gives the answer of a document that loaded before anyone asked", async () => {
+    const { page, events, request } = fakePage();
+    const watch = watchDocuments(page);
+    const replaced = request({ status: 403 });
+    events.emit("request", replaced);
+    events.emit("load");
+    await tick();
+    expect(await watch.settled()).toBe(replaced.answer);
+  });
+
+  it("gives no answer for a document that loaded before anyone asked when its navigation then failed", async () => {
+    const { page, events, request } = fakePage();
+    const watch = watchDocuments(page);
+    events.emit("request", request({ status: 403 }));
+    events.emit("load");
+    const failing = request();
+    events.emit("request", failing);
+    events.emit("requestfailed", failing);
+    await tick();
+    expect(await watch.settled()).toBeNull();
+  });
+
   it("does not take the load of the document it had for the load of the next one", async () => {
     const { page, events, request } = fakePage();
     const watch = watchDocuments(page);

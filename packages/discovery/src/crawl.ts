@@ -1,7 +1,7 @@
 import type { AbortSignalLike } from "@flawdot/core-model";
 import type { HttpClient } from "./http.js";
 import { declaredLanguages } from "./languages.js";
-import { normalizeUrl } from "./normalize.js";
+import { isRoutedAddress, normalizeUrl } from "./normalize.js";
 import { CONCURRENCY, mapLimit } from "./pool.js";
 import { RENDER_FIRST_LEVEL, type RenderSession } from "./rendered.js";
 import { digestOf, type PageDigest } from "./skeleton.js";
@@ -118,8 +118,11 @@ export async function crawl(input: CrawlInput): Promise<CrawlResult> {
 
   const firstLevel = discover(entry, input.entryLinks);
   if (input.follow) {
-    const targets = firstLevel.filter((url) => !input.skip(url));
     const { render } = input;
+    // The text of a page of a router with a hash is the text of the entry: only a browser reads such a page.
+    const targets = firstLevel.filter(
+      (url) => !input.skip(url) && (render !== undefined || !isRoutedAddress(url)),
+    );
     const downloaded: { url: string; page: Read | null }[] = [];
     if (render === undefined) {
       downloaded.push(

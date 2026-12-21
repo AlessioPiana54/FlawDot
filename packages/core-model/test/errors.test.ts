@@ -107,3 +107,32 @@ describe("canonicalAddress: the spelling of an address made the same", () => {
     expect(canonicalAddress("not a url")).toBe("not a url");
   });
 });
+
+describe("canonicalAddress: the route of a router with a hash", () => {
+  it.each([
+    ["http://a.com/#/about", "http://a.com/#/about"],
+    ["http://a.com/#!/about", "http://a.com/#!/about"],
+    ["HTTP://A.com/app#/blog/x/", "http://a.com/app#/blog/x"],
+    ["http://a.com/#/search?q=1", "http://a.com/#/search?q=1"],
+    ["http://a.com/#/p/?q=1", "http://a.com/#/p?q=1"],
+  ])("keeps the route of %s as %s", (given, canonical) => {
+    expect(canonicalAddress(given)).toBe(canonical);
+  });
+
+  it.each([
+    ["http://a.com/#/", "http://a.com/"],
+    ["http://a.com/#!/", "http://a.com/"],
+    ["http://a.com/#/?", "http://a.com/"],
+    ["http://a.com/x#!top", "http://a.com/x"],
+    ["http://a.com/x#", "http://a.com/x"],
+  ])("drops a fragment that is no route, and the root of the router: %s", (given, canonical) => {
+    expect(canonicalAddress(given)).toBe(canonical);
+  });
+
+  it("tells two routes apart, and gives one page for two spellings of a route", () => {
+    expect(canonicalAddress("http://a.com/#/a")).not.toBe(canonicalAddress("http://a.com/#/b"));
+    expect(canonicalAddress("http://a.com/#/a/")).toBe(canonicalAddress("http://a.com:80/#/a"));
+    const once = canonicalAddress("http://a.com/x#!/y/");
+    expect(canonicalAddress(once)).toBe(once);
+  });
+});
