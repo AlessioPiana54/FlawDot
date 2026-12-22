@@ -122,73 +122,7 @@ const scan = (baseRef) => {
   for (const f of deleted) if (isTest(f)) flag("test-deleted", f, "file deleted");
   // Assertions that were removed with the user's ok (docs/CONSTRAINTS.md section 7): the exact file and the exact
   // line. Anything else that is removed is still a violation. An entry goes when its branch is merged.
-  const APPROVED_REMOVED_ASSERTIONS = [
-    {
-      file: "packages/storage/test/secrets.restrict.test.ts",
-      // E6: the limit of whoami and icacls goes from 5 s to 30 s (the same line, with the new number)
-      text: 'expect(call.options).toEqual({ windowsHide: true, encoding: "utf8", timeout: 5000 }); // no `shell`',
-    },
-    {
-      file: "packages/storage/test/secrets.boundary.test.ts",
-      // E7: the cli, which is published, declares the native keyring too (the list of the packages that name it grows by one)
-      text: 'expect(owners).toEqual(["packages/storage/package.json"]);',
-    },
-    {
-      file: "packages/capture/test/capture-navigation.browser.test.ts",
-      // E8: a font that never arrives no longer makes the picture fail (the capture succeeds): no error, no message
-      text: 'expect((error as Error).message).toContain("font");',
-    },
-    {
-      file: "packages/capture/test/capture-navigation.browser.test.ts",
-      // E8: the same test, the message of the error that is no longer there
-      text: "expect((error as Error).message).toContain(harness.server.origin);",
-    },
-    {
-      file: "packages/capture/test/rendered-links.browser.test.ts",
-      // E9: the <a> of an svg is a link of the drawn page now (it is added to the list just above, and is no longer absent)
-      text: 'for (const absent of ["frag", "dl", "in-closed", "in-template", "in-svg"]) {',
-    },
-    {
-      file: "packages/kernel/test/ai-step.test.ts",
-      // E11 (Task 30c): a cancel while the AI is busy keeps the page and its rules, so the findings are not empty
-      text: "expect(await storage.findings.byRun(handle.runId)).toEqual([]);",
-    },
-    {
-      file: "packages/kernel/test/ai-step.test.ts",
-      // E11: the same test, the page is told done (capture_done) and no longer missing
-      text: 'expect(typesOf(await collect(handle))).not.toContain("capture_done");',
-    },
-    {
-      file: "packages/analyzer-rules/test/adapter-language.test.ts",
-      // E10: the rule of the test is a rule that stays outside the catalog (accesskeys now has a text of its own)
-      text: 'expect(draft?.explanation).toBe("Description of accesskeys");',
-    },
-    {
-      file: "packages/analyzer-rules/test/adapter-language.test.ts",
-      // E10: the same, in Italian
-      text: 'expect(draft?.explanation).not.toBe("Description of accesskeys");',
-    },
-    {
-      file: "packages/analyzer-rules/test/default-catalog.test.ts",
-      // E10: the catalog has the 91 rules that axe runs, no longer 30
-      text: "expect(CATALOG_RULES).toHaveLength(30);",
-    },
-    {
-      file: "packages/analyzer-rules/test/default-catalog.test.ts",
-      // E10: accesskeys has a text of its own: the fallback is tried on duplicate-id
-      text: 'expect(defaultCatalog.lookup("accesskeys", "en")).toBeUndefined();',
-    },
-    {
-      file: "packages/analyzer-rules/test/default-catalog.test.ts",
-      // E10: aria-tab-name has a text of its own: the fallback is tried on an id that axe does not have
-      text: 'expect(defaultCatalog.lookup("aria-tab-name", "it")).toBeUndefined();',
-    },
-    {
-      file: "packages/analyzer-rules/test/default-catalog.test.ts",
-      // E10: summary-name has a text of its own: the fallback is tried on an id that axe does not have
-      text: 'expect(defaultCatalog.lookup("summary-name", "it")).toBeUndefined();',
-    },
-  ];
+  const APPROVED_REMOVED_ASSERTIONS = [];
   const isApprovedRemoval = (f, text) =>
     APPROVED_REMOVED_ASSERTIONS.some((a) => a.file === f && a.text === text.trim());
   // A line that moved to ANOTHER test file in the same diff (a test file split in two) is not a lowered bar: each
