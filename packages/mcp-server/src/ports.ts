@@ -1,4 +1,4 @@
-import type { AiMode, SettingsRepository } from "@flawdot/core-model";
+import type { AiMode, PageTarget, SettingsRepository } from "@flawdot/core-model";
 import type { FlawDot } from "@flawdot/kernel";
 import type { RequestInbox } from "./request-queue.js";
 import type { Log } from "./result.js";
@@ -14,6 +14,16 @@ export interface ToolImage {
  * or an image library: whoever builds it gives this.
  */
 export type ImageReader = (path: string) => Promise<ToolImage>;
+
+/**
+ * Where what a discovery found is kept between two runs of the server. The server does not touch the file system:
+ * whoever builds it gives this. `load` gives nothing for a site that was never saved, a file that cannot be read, or a
+ * record that is too old; it never throws, and says nothing about why. `save` replaces what was kept of the site.
+ */
+export interface DiscoveryStore {
+  save(origin: string, pages: readonly PageTarget[]): Promise<void>;
+  load(origin: string): Promise<readonly PageTarget[] | undefined>;
+}
 
 export interface McpServerDeps {
   /** Only what the tools use of the kernel, so a test gives the functions that the tool under test calls. */
@@ -47,4 +57,6 @@ export interface McpServerDeps {
   readonly log: Log;
   /** How long `flawdot_next` waits for the end of a run before it tells how far it is. Default 20 s. */
   readonly nextWaitMs?: number;
+  /** Keeps the pages that discovery found, so that a server started later can analyze them. With none, they last as long as the server runs. */
+  readonly discoveryStore?: DiscoveryStore;
 }

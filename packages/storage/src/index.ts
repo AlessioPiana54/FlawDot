@@ -11,3 +11,5 @@ export type { KeyVaultOptions } from "./secrets/key-vault.js";
 export { projectFromOrigin } from "./project-id.js";
 export { createSqliteStorage } from "./sqlite/storage.js";
 export type { SqliteStorage, SqliteStorageOptions } from "./sqlite/storage.js";
+export { createPrivateTextFiles } from "./private-text-files.js";
+export type { PrivateTextFiles, PrivateTextFilesOptions } from "./private-text-files.js";

@@ -71,6 +71,7 @@ export function createDiscoverTool(deps: ToolDeps) {
       const result = await deps.flawdot.discover(args.url, options, context.signal);
       // The pages that were found are what `flawdot_analyze` takes: it needs their templates to be the same ones.
       deps.discoveries.remember(result);
+      await deps.discoveries.persist(result);
       return textResult(describeDiscovery(result, limit));
     },
   });

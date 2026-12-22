@@ -22,11 +22,14 @@ import {
 } from "@flawdot/core-model";
 import { createFetchHttpClient, createUrlDiscovery } from "@flawdot/discovery";
 import { createFlawDot, createNoAiFulfiller, type FlawDot } from "@flawdot/kernel";
+import type { DiscoveryStore } from "@flawdot/mcp-server";
 import {
   createDirectoryArtifactStore,
   createKeyVault,
+  createPrivateTextFiles,
   createSqliteStorage,
 } from "@flawdot/storage";
+import { createDiscoveryStore } from "./discovery-store.js";
 import { createIdGenerator, systemClock } from "./system.js";
 
 export interface KernelOptions {
@@ -51,6 +54,8 @@ export interface CoreOptions {
  */
 export interface CoreGraph {
   readonly settings: Pick<SettingsRepository, "get">;
+  /** Where the pages that a discovery found are kept, for the MCP server of a later start. */
+  readonly discoveries: DiscoveryStore;
   /**
    * `ai` says who answers the AI for the mode of a plan. By default nobody does, and then the step of the AI does not
    * run: the AI analyzers are in the kernel all the time, and a plan without AI never asks them.
@@ -96,8 +101,15 @@ export function composeCore(options: CoreOptions): CoreGraph {
   const analyzer = createAxeAnalyzer({ catalog: defaultCatalog, wcag: WCAG_CRITERIA });
   const annotator = createSharpAnnotator({ artifacts });
 
+  // What a discovery found is kept next to the logins, in a folder of its own that only the user can open.
+  const discoveries = createDiscoveryStore({
+    files: createPrivateTextFiles({ root: join(options.home, "discoveries") }),
+    clock,
+  });
+
   return {
     settings: storage.settings,
+    discoveries,
     createKernel: (entry, kernelOptions) =>
       createFlawDot({
         entry,

@@ -26,6 +26,7 @@ function fakeCore(close: () => Promise<void> = () => Promise.resolve()) {
   const order: string[] = [];
   const core: CoreGraph = {
     settings: { get: () => Promise.resolve(defaultSettings()) },
+    discoveries: { save: () => Promise.resolve(), load: () => Promise.resolve(undefined) },
     createKernel: () => ({
       analyze: () => ({
         runId: runId(1),

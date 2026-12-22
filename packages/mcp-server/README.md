@@ -36,7 +36,10 @@ refused, and says which run to follow.
 
 **A whole site is two steps.** `flawdot_discover` lists the pages and remembers them for the session, with the template that
 discovery gave each, because the template is part of the identity of a problem: a page that discovery did not find is
-refused by `flawdot_analyze`, which says to search first (this is why the list is lost when the server restarts). Then
+refused by `flawdot_analyze`, which says to search first. The pages are also kept in the home folder (the port
+`DiscoveryStore`, given by whoever builds the server), so a server that is started again reads them back the first time a
+page of that site is asked for; a record that is too old, too large, damaged or of another site is not used, and the
+answer is the same as for a page that was never found. Then
 `flawdot_analyze` takes `url` (the site) and `pages`. More than one page needs the user's yes to the estimate of the pages
 that were chosen: the server asks through the client (MCP elicitation, a form with one box); a client that cannot be asked, or
 fails to show it, gets the estimate as text and nothing starts until the call is made again with `confirmed: true`.

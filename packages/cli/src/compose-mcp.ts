@@ -29,6 +29,7 @@ export function composeMcp(core: CoreGraph, options: McpOptions): McpServerHandl
         mode.kind === "subscription" ? createMcpFulfiller(queue) : createNoAiFulfiller(),
     }),
     settings: core.settings,
+    discoveryStore: core.discoveries,
     images: async (path) => ({
       data: (await shrinkPng(path)).data.toString("base64"),
       mimeType: "image/png",
