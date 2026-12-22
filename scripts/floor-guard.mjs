@@ -149,6 +149,16 @@ const scan = (baseRef) => {
       text: 'for (const absent of ["frag", "dl", "in-closed", "in-template", "in-svg"]) {',
     },
     {
+      file: "packages/kernel/test/ai-step.test.ts",
+      // E11 (Task 30c): a cancel while the AI is busy keeps the page and its rules, so the findings are not empty
+      text: "expect(await storage.findings.byRun(handle.runId)).toEqual([]);",
+    },
+    {
+      file: "packages/kernel/test/ai-step.test.ts",
+      // E11: the same test, the page is told done (capture_done) and no longer missing
+      text: 'expect(typesOf(await collect(handle))).not.toContain("capture_done");',
+    },
+    {
       file: "packages/analyzer-rules/test/adapter-language.test.ts",
       // E10: the rule of the test is a rule that stays outside the catalog (accesskeys now has a text of its own)
       text: 'expect(draft?.explanation).toBe("Description of accesskeys");',

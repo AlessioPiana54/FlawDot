@@ -61,6 +61,7 @@ export async function runTask(
       ...(Object.keys(task.promptVersions).length > 0
         ? { promptVersions: task.promptVersions }
         : {}),
+      ...(task.aiCut === true ? { aiCut: true as const } : {}),
     };
   } catch (error) {
     // Once the user has cancelled, whatever the work throws is that: the browser is closed under it.

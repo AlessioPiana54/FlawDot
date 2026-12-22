@@ -203,7 +203,10 @@ export async function executeRun(args: ExecuteArgs): Promise<RunSummary> {
     );
     monitor.stop();
     // Interrupted: a task was cancelled, or the cancel came before one was started. A cancel after the last task is nothing.
-    const interrupted = results.some((r) => r === undefined || r.kind === "cancelled");
+    // A page that kept its rules but lost its AI to the cancel is interrupted too: the run did not do all that it was asked.
+    const interrupted = results.some(
+      (r) => r === undefined || r.kind === "cancelled" || (r.kind === "done" && r.aiCut === true),
+    );
 
     const finished = foldRun(
       started,

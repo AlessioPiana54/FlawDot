@@ -45,7 +45,8 @@ Each task (one page at one viewport) goes through a list of steps, set up in one
 4. **done**: tells the problems of the analyzers (`analysis_failed`), then `capture_done`.
 
 A cancel stops a task before the capture and right after it, and nothing is kept; once the findings start to be saved the
-task goes to the end, because a cancelled task must not leave findings behind.
+task goes to the end, because a cancelled task must not leave findings behind. A cancel while the AI is busy drops only what
+the AI brings: the page and the findings of the rules are kept and the AI categories have no score (the run is `cancelled`).
 
 ## Runs and processes
 
