@@ -1,4 +1,5 @@
 import type { ReportData, Run, RunId } from "@flawdot/core-model";
+import { keptFindings } from "./kept-findings.js";
 import { isOrphan } from "./liveness.js";
 import type { RunFindings } from "./compare.js";
 import { buildReport } from "./report.js";
@@ -14,7 +15,10 @@ async function earlierRun(repos: ReportRepos, run: Run): Promise<RunFindings | u
   if (run.status === "running") return undefined;
   const previous = await repos.runs.latestCompleted(run.projectId, run.id);
   if (previous === null) return undefined;
-  return { run: previous, findings: await repos.findings.byRun(previous.id) };
+  return {
+    run: previous,
+    findings: keptFindings(previous, await repos.findings.byRun(previous.id)),
+  };
 }
 
 /**
@@ -34,7 +38,7 @@ export async function loadReport(
   const { compare = true } = options;
   const run = await repos.runs.get(runId);
   const [findings, states, settings, previous] = await Promise.all([
-    repos.findings.byRun(runId),
+    repos.findings.byRun(runId).then((all) => keptFindings(run, all)),
     repos.findings.states(run.projectId),
     repos.settings.get(),
     compare ? earlierRun(repos, run) : undefined,

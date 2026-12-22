@@ -86,11 +86,20 @@ export function createRunRepository(db: DatabaseSync): RunRepository {
           .map(toRun),
       ),
 
-    heartbeat: async (runId, at, captures) =>
+    heartbeat: async (runId, at, captures, ifBeatBefore) =>
       tx(db, () => {
         const row = db.prepare(`SELECT ${COLUMNS}, status FROM runs WHERE id = ?`).get(runId) as
           { status: string } | undefined;
         if (row === undefined || row.status !== "running") return false;
+        // Taking a run: only one that has no beat, or an old one. The check and the write are in this one transaction.
+        const stored = (row as { heartbeat_at?: string | null }).heartbeat_at;
+        if (
+          ifBeatBefore !== undefined &&
+          typeof stored === "string" &&
+          stored >= ifBeatBefore.toISOString()
+        ) {
+          return false;
+        }
         const beat = at.toISOString();
         if (captures === undefined) {
           db.prepare("UPDATE runs SET heartbeat_at = ? WHERE id = ?").run(beat, runId);

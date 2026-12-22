@@ -85,8 +85,17 @@ export interface RunRepository {
    * is left running by a process that dies still has its finished captures). True when the run is going and was written;
    * false, and nothing written, when the run is over or does not exist: the process that beats learns that someone ended
    * its run. It rewrites only the beat and the captures, never the rest of the run.
+   *
+   * With `ifBeatBefore` the beat is written only if the run has none, or its beat is older than that time: it is how a
+   * process takes a run that nobody makes. Of two processes that take the same run at once, one gets true and the other
+   * false (the run is alive now), because the check and the write are one step.
    */
-  heartbeat(runId: RunId, at: Date, captures?: readonly CaptureOutcome[]): Promise<boolean>;
+  heartbeat(
+    runId: RunId,
+    at: Date,
+    captures?: readonly CaptureOutcome[],
+    ifBeatBefore?: Date,
+  ): Promise<boolean>;
   /**
    * Asks the process that makes the run to stop it, from any process that shares the repository. True when the request is
    * recorded (a run that is going; asking twice is the same request); false when the run is over, with nothing recorded.

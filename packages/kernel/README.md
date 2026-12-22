@@ -56,7 +56,7 @@ dies leaves them behind) and looks every second for a request to stop it (`RunRe
 stops a run wherever it is: `cancelling` (made here), `requested` (another process makes it and will see the request),
 `closed` (no beat for 30 seconds: its process is gone, so it is ended here as cancelled, keeping the captures it had) or
 `finished`. A run that is going in another process is not made again by `retryCapture`, and `report()` says if it is `alive`
-or `orphaned`. The clocks are the ones of the same machine; the limits (`liveness`) can be made shorter in a test.
+or `orphaned`. A process that was only slow, and whose run was closed, may still save findings: the report, the history and "ignore" count only the findings of the captures that are done. A retry takes an orphan with a conditional beat (`heartbeat(..., ifBeatBefore)`), so two that start together cannot both have it. The clocks are the ones of the same machine; the limits (`liveness`) can be made shorter in a test.
 
 ## What can go wrong, and what it comes to
 

@@ -54,9 +54,16 @@ export function createRunRepository(
     },
     list: async (projectId) => ofProject(projectId).map((run) => structuredClone(run)),
 
-    heartbeat: async (runId, at, captures) => {
+    heartbeat: async (runId, at, captures, ifBeatBefore) => {
       const run = runs.get(runId);
       if (run === undefined || run.status !== "running") return false;
+      if (
+        ifBeatBefore !== undefined &&
+        run.heartbeatAt !== undefined &&
+        run.heartbeatAt >= ifBeatBefore.toISOString()
+      ) {
+        return false;
+      }
       // The whole run is checked, as in the database: what is stored is always a valid run.
       const next = parseOrThrow(
         runSchema,

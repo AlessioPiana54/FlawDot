@@ -5,6 +5,7 @@ import {
   type ProjectId,
   type RunSummary,
 } from "@flawdot/core-model";
+import { keptFindings } from "./kept-findings.js";
 import { buildReport, summarize } from "./report.js";
 import type { RunRepositories } from "./run.js";
 
@@ -41,7 +42,7 @@ export async function loadHistory(
       summarize(
         buildReport({
           run,
-          findings: await repos.findings.byRun(run.id),
+          findings: keptFindings(run, await repos.findings.byRun(run.id)),
           states,
           weights: settings.weights,
         }),

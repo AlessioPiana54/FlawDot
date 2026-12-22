@@ -256,6 +256,25 @@ export function runRunRepositoryContract(factory: RepositoriesFactory<"projects"
         expect(await runs().cancelRequested(runId(1))).toBe(false);
       });
 
+      it("takes a run only if it has no beat or an old one, and then it is taken for the next who asks", async () => {
+        await createProjects();
+        await runs().save(running(1));
+        await runs().save(running(2));
+        await runs().heartbeat(runId(2), at(10));
+
+        // Run 1 has no beat: the first to take it gets it, the second finds it alive.
+        expect(await runs().heartbeat(runId(1), at(40), undefined, at(10))).toBe(true);
+        expect(await runs().heartbeat(runId(1), at(40), undefined, at(10))).toBe(false);
+        expect((await runs().get(runId(1))).heartbeatAt).toBe(at(40).toISOString());
+        // Run 2 has a beat of second 10: it is old for 11, not for 10 (the beat is not before it), and not for 9.
+        expect(await runs().heartbeat(runId(2), at(50), undefined, at(10))).toBe(false);
+        expect(await runs().heartbeat(runId(2), at(50), undefined, at(9))).toBe(false);
+        expect(await runs().heartbeat(runId(2), at(50), undefined, at(11))).toBe(true);
+        // A run that is over is never taken.
+        await runs().save(finished(3));
+        expect(await runs().heartbeat(runId(3), at(60), undefined, at(59))).toBe(false);
+      });
+
       it("keeps what the run has captured so far, with the beat", async () => {
         await createProjects();
         await runs().save(running(1));

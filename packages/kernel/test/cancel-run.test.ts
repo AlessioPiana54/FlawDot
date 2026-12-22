@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { FlawDotError, type Run } from "@flawdot/core-model";
-import { runId } from "@flawdot/test-support";
+import { findingId, runId } from "@flawdot/test-support";
 import {
   URL_A,
   URL_B,
@@ -136,6 +136,63 @@ describe("a capture made again for a run that nobody makes", () => {
     await handle.done;
 
     expect((await made.storage.runs.get(runId(1))).status).toBe("partial");
+  });
+});
+
+describe("two captures made again for the same run that nobody makes", () => {
+  it("are not both let in: one takes the run, the other is told that it is going", async () => {
+    const made = await orphanRun();
+    const one = makeKernel({ over: made, liveness: FAST });
+    const two = makeKernel({ over: made, liveness: FAST });
+
+    const results = await Promise.allSettled([
+      one.kernel.retryCapture(runId(1), URL_B, "desktop").done,
+      two.kernel.retryCapture(runId(1), URL_B, "desktop").done,
+    ]);
+
+    expect(results.map((result) => result.status).sort()).toEqual(["fulfilled", "rejected"]);
+    const rejected = results.find((result) => result.status === "rejected");
+    expect(rejected?.status === "rejected" ? (rejected.reason as FlawDotError).code : "").toBe(
+      "INVALID_INPUT",
+    );
+  });
+});
+
+describe("findings that a slow process saved after its run was closed", () => {
+  /** The run is closed, then the process that was slow saves a finding of the page that the run never captured. */
+  async function closedWithLateFinding() {
+    const made = await orphanRun();
+    expect(await made.kernel.cancelRun(runId(1))).toBe("closed");
+    const [first] = await made.storage.findings.byRun(runId(1));
+    expect(first).toBeDefined();
+    await made.storage.findings.saveAll([
+      {
+        ...(first as NonNullable<typeof first>),
+        id: findingId(99),
+        pageUrl: URL_B,
+        fingerprint: "e".repeat(64),
+        source: { kind: "ai", model: "late-model", confidence: 0.9 },
+      },
+    ]);
+    return made;
+  }
+
+  it("do not count in the report of a run that says that page was never made", async () => {
+    const made = await closedWithLateFinding();
+    const report = await made.kernel.report(runId(1));
+    expect(report.appendix.models).not.toContain("late-model");
+  });
+
+  it("cannot be ignored: they are not a problem of that run", async () => {
+    const made = await closedWithLateFinding();
+    await expect(
+      made.kernel.setFindingState({
+        runId: runId(1),
+        fingerprint: "e".repeat(64),
+        change: { kind: "ignored", reason: "false_positive" },
+        scope: "run",
+      }),
+    ).rejects.toMatchObject({ code: "INVALID_INPUT" });
   });
 });
 

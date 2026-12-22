@@ -86,9 +86,17 @@ export async function executeRetry(args: RetryArgs): Promise<RunSummary> {
     }
     const { pair } = resolvePair(run, args.url, args.viewport);
     // A run that nobody makes is taken by this retry: it beats, so that nobody else takes it or closes it as an orphan, and
-    // it can be asked to stop. A run that is over is not going: it has no beat and nothing to stop.
+    // it can be asked to stop. The taking is one step in the repository: of two retries that start together, one gets the
+    // run and the other is told that it is going. A run that is over has no beat and nothing to stop.
     if (run.status === "running") {
-      await repos.runs.heartbeat(runId, clock.now());
+      const now = clock.now();
+      const taken = await repos.runs.heartbeat(
+        runId,
+        now,
+        undefined,
+        new Date(now.getTime() - args.liveness.orphanAfterMs),
+      );
+      if (!taken) refuse("That analysis is still going on in another process.");
       monitor = startMonitor({
         runs: repos.runs,
         runId,
