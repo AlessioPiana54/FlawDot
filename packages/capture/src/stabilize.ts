@@ -84,9 +84,14 @@ export async function stabilize(page: Page, options: StabilizeOptions): Promise<
   await guard(page.evaluate(scrollToTop));
 }
 
-/** What an iframe is given of the time that the page has for the scroll that loads what is lazy: it is read in 5 s. */
+/**
+ * What an iframe is given of the time that the page has for the scroll that loads what is lazy: it is read in 5 s. An iframe
+ * is often short (60 px is a step of 100), so reaching 1500 px takes 15 steps: the step is quick and the budget leaves room
+ * for a slow machine, or the content that appears at the bottom is lost.
+ */
 const FRAME_LAZY_LIMIT_PX = 6000;
-const FRAME_LAZY_MAX_MS = 1500;
+const FRAME_LAZY_MAX_MS = 3000;
+const FRAME_LAZY_STEP_DELAY_MS = 40;
 const FRAME_LAZY_IMAGE_WAIT_MS = 500;
 
 /**
@@ -112,7 +117,7 @@ export async function stabilizeFrame(
   await frame.evaluate(loadLazyContent, {
     stepPx: Math.max(Math.round(screenHeight), 100),
     limitPx: FRAME_LAZY_LIMIT_PX,
-    delayMs: LAZY_STEP_DELAY_MS,
+    delayMs: FRAME_LAZY_STEP_DELAY_MS,
     maxMs: FRAME_LAZY_MAX_MS,
     imageWaitMs: FRAME_LAZY_IMAGE_WAIT_MS,
   });
