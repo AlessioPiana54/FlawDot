@@ -10,6 +10,8 @@ import { boxOf, desktop, sharpDesktop, useCaptureKit } from "./support/capture-k
 // Every box in those pages is written in pixels, so what is expected does not depend on fonts or on the system.
 const kit = useCaptureKit();
 const { artifacts, urlCapture, take, server, provider } = kit;
+// The tests of the provider start a Chromium of their own, and on a machine that is busy that takes tens of seconds.
+vi.setConfig({ testTimeout: 90_000 });
 
 describe("when the capture fails", () => {
   const openContexts = async (): Promise<number> => (await provider.get()).contexts().length;
