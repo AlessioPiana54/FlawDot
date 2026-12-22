@@ -6,7 +6,7 @@ import {
   type OriginEntry,
   type SessionState,
 } from "@flawdot/core-model";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { createLoginSession, type LoginSessionDeps } from "../src/index.js";
 import { withContext } from "../src/context.js";
 import { LOGIN_SET_PATH, SESSION_SENTINEL } from "./support/fixture-server.js";
@@ -16,6 +16,9 @@ import { idleSignal } from "./support/fakes.js";
 // A site that keeps its token in the session storage or in IndexedDB, not in a cookie: what the login by hand reads of
 // them, and what a capture puts back. One Chromium for the whole file.
 const harness = useBrowserHarness();
+// Every test of the login by hand starts a Chromium of its own (the product closes it when the login ends), and on a machine
+// that is busy starting one takes tens of seconds: 30 s was the limit of the tests that use the shared browser.
+vi.setConfig({ testTimeout: 90_000 });
 
 const PAGE = "/stored-login.html";
 const FRAME_PAGE = "/stored-login-frame.html";
@@ -249,7 +252,11 @@ describe("the login by hand, with the session storage and IndexedDB", () => {
     await run({
       actAsUser: async (page) => {
         await page.goto(`${harness.server.origin}${FRAME_PAGE}`);
+        // The frame is there when the page says so, not when the machine happens to be quick: on a busy one the page can be
+        // asked before its iframe is attached, and the token would be written to nothing.
+        await page.waitForFunction(() => window.frames.length > 0);
         const frame = page.frames().find((candidate) => candidate !== page.mainFrame());
+        await frame?.waitForLoadState("domcontentloaded");
         await frame?.evaluate((token) => sessionStorage.setItem("token", token), SESSION_SENTINEL);
         await page.waitForTimeout(SETTLE_MS);
       },

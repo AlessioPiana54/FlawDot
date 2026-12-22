@@ -5,7 +5,7 @@ import {
   type AbortSignalLike,
   type SessionState,
 } from "@flawdot/core-model";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createLoginSession, createRenderedLinks, type LoginSessionDeps } from "../src/index.js";
 import { LOGIN_SET_PATH, PRIVATE_PATH, SESSION_SENTINEL } from "./support/fixture-server.js";
 import { useBrowserHarness } from "./support/harness.js";
@@ -14,6 +14,9 @@ import { idleSignal, rejectionOf } from "./support/fakes.js";
 // A site that needs a login: what the saved login of the user gives to a capture and to the reader of links of discovery.
 // One Chromium for the whole file.
 const harness = useBrowserHarness();
+// Every test of the login by hand starts a Chromium of its own (the product closes it when the login ends), and on a machine
+// that is busy starting one takes tens of seconds: 30 s was the limit of the tests that use the shared browser.
+vi.setConfig({ testTimeout: 90_000 });
 
 const cookie = (value: string, domain = "127.0.0.1") => ({
   name: "sid",
