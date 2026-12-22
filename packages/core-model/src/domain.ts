@@ -231,7 +231,7 @@ export function truncateElementName(name: string): string {
 
 export const elementSchema = z.object({
   mark: markIdSchema,
-  selector: nonEmpty.max(SELECTOR_MAX), // unique CSS selector inside the page
+  selector: nonEmpty.max(SELECTOR_MAX), // unique CSS selector in its own root, or a path "host >>> inner" (element-path.ts)
   box: boxSchema,
   tag: nonEmpty,
   role: z.string().nullable(), // computed ARIA role

@@ -29,6 +29,12 @@ const rectsOf = (page: Page) =>
       const { x, y, width, height } = found.getBoundingClientRect();
       rects[selector] = { x: x + window.scrollX, y: y + window.scrollY, width, height };
     }
+    // The button in the shadow root of #host, which no selector of the page reaches.
+    const inner = document.getElementById("host")?.shadowRoot?.getElementById("sb");
+    if (inner) {
+      const { x, y, width, height } = inner.getBoundingClientRect();
+      rects["#host >>> #sb"] = { x: x + window.scrollX, y: y + window.scrollY, width, height };
+    }
     return rects;
   }, RECT_OF);
 
@@ -139,10 +145,11 @@ describe("an element that a selector of the page cannot reach", () => {
     const { analysis, inspected } = await analyze("/frames.html");
     expect(analysis.drafts.map((draft) => draft.ruleKey)).toEqual(["button-name", "label"]);
     const rects = inspected as Record<string, Box | null>;
-    // The field is in the iframe, and the button in the shadow root of #host: each circle holds the whole of it.
+    // The field is in the iframe, and the button in the shadow root of #host: each circle holds the whole of it. The
+    // capture numbers the button itself, so its circle is the button; the field has no circle of its own yet, the iframe's is used.
     const holders = new Map([
       ["label", rects["iframe"]],
-      ["button-name", rects["#host"]],
+      ["button-name", rects["#host >>> #sb"]],
     ]);
     for (const draft of analysis.drafts) {
       expect(draft.location.kind).toBe("element");
@@ -152,6 +159,14 @@ describe("an element that a selector of the page cannot reach", () => {
         expect(inside(holder, draft.location.box, 1)).toBe(true);
       }
     }
+  });
+});
+
+describe("an element in a shadow root that the capture numbered", () => {
+  it("has the circle of its own, named by the path, and not the one of its host", async () => {
+    const { analysis } = await analyze("/frames.html");
+    const draft = analysis.drafts.find((entry) => entry.ruleKey === "button-name");
+    expect(draft?.location).toMatchObject({ kind: "element", selector: "#host >>> #sb" });
   });
 });
 

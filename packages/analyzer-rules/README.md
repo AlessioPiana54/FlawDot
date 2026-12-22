@@ -21,9 +21,14 @@ It depends on `@flawdot/core-model`, `@axe-core/playwright`, `axe-core` (pinned,
    - otherwise the element is measured on the live page, and the mark with the same box (within 1 px), or the
      smallest mark that holds it, is used (`markForBox` in core-model; axe writes `nth-child` and the capture
      `nth-of-type`, so the selectors rarely match);
-   - an element in an iframe or in a shadow root is measured by its path (`boxOf` takes the path that axe gives), and
-     lands on the smallest mark that holds it: the iframe, which the capture numbers, or the text or control that
-     contains the shadow host;
+   - an element in a shadow root: axe writes its target as `[["#host", "#inside"]]`, which is written `#host >>> #inside`
+     (`formatSelectorPath` of core-model), and capture numbers the elements of an open shadow root with exactly that
+     selector style, so the mark with that selector is used when there is one. The selectors of axe are not always the
+     ones that capture builds (`:nth-child` against `:nth-of-type`), so the shortcut works only sometimes; when it
+     does not, the element is measured and, because the element inside has its own mark, `markForBox` gives that mark
+     (the same box) before the host;
+   - an element in an iframe is measured by its path (`boxOf` takes the path that axe gives), and lands on the
+     smallest mark that holds it: the iframe, which the capture numbers, or the text or control that contains it;
    - `html` and `body`, an element that cannot be measured, and one that no mark holds, give a finding on the page,
      with no circle.
 5. `axeResultsToDrafts` makes the drafts. It is pure, and it is the part that the browser-free tests exercise.
@@ -85,10 +90,9 @@ the page.
 
 ## Known limits
 
-- A shadow root has no mark of its own: capture numbers the elements of the document, not the ones inside a shadow
-  root, and the host is usually a plain element. A finding about it has a circle only when a mark holds the host
-  (a paragraph or a control that contains it); otherwise it is a finding of the page. A closed shadow root is not
-  reached at all (neither does axe reach into it).
+- A closed shadow root is not reached at all (neither does axe reach into it), and capture reads open ones down to 5
+  levels: a finding below that goes to the smallest mark that holds the host, or to the page.
+- An element inside an iframe has no circle of its own (the circle is the iframe's): it is the Task 12b.
 - A page can have more elements than the budget; the ones beyond it are only counted.
 - axe 4.14 has no rule for duplicate ids, so there is no evidence for them. Evidence exists for the families listed
   above; any other is added one extractor at a time, after checking the shape of the data in a real result.

@@ -7,6 +7,7 @@ import {
   captureSchema,
   isFlawDotError,
   parseOrThrow,
+  parseSelectorPath,
   type ArtifactStore,
   type Clock,
   type SessionState,
@@ -146,13 +147,19 @@ export function createUrlCapture(deps: UrlCaptureDeps): Pick<InputPlugin, "captu
       /** A page that is still open, for the analyzers that need it (axe). It is valid only while `onLive` runs. */
       const liveFor = (page: Page): LivePage => ({
         page,
-        boxOf: async (target) =>
-          typeof target === "string"
+        boxOf: async (target) => {
+          // A text with a separator (`#host >>> #button`, the selector of an element in a shadow root) is a path;
+          // a path that is already one stays as it is.
+          const path = typeof target === "string" ? parseSelectorPath(target) : target;
+          const plain =
+            typeof target === "string" && path.length === 1 && typeof path[0] === "string";
+          return plain
             ? parseOrThrow(boxSchema.nullable(), await guard(page.evaluate(measureBox, target)), {
                 code: "INTERNAL",
                 what: "box",
               })
-            : boxOfPath(page, target, guard),
+            : boxOfPath(page, path, guard);
+        },
       });
 
       // Only the error message depends on where the capture was when it failed.

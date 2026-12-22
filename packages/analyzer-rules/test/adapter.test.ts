@@ -238,6 +238,63 @@ describe("axeResultsToDrafts: where an element goes", () => {
       const parsed = results(rule("label", [node(["iframe", "iframe"])]));
       expect(targetsToMeasure(parsed, { elements: frame })).toEqual([["iframe", "iframe"]]);
     });
+
+    describe("that the capture numbered, with the selector 'host >>> inside'", () => {
+      const host = element(2, "#host", box(20, 400, 200, 60));
+      const inside = element(3, "#host >>> #button", box(28, 404, 50, 20));
+      const marks = [...frame, host, inside];
+
+      it("lands on its own mark, and is not measured", () => {
+        const parsed = results(rule("label", [node(inShadow)]));
+        expect(targetsToMeasure(parsed, { elements: marks })).toEqual([]);
+        const [draft] = convert(parsed, marks);
+        expect(draft?.location).toMatchObject({
+          kind: "element",
+          mark: 3,
+          selector: "#host >>> #button",
+        });
+      });
+
+      it("lands on its own mark, and not on the host, when both have the same box", () => {
+        const same = [
+          element(2, "#host", box(20, 400, 50, 20)),
+          element(3, "#host >>> #button", box(20, 400, 50, 20)),
+        ];
+        const boxes = new Map([[targetKey(inShadow), box(20, 400, 50, 20)]]);
+        expect(marksOf(convert(results(rule("label", [node(inShadow)])), same, boxes))).toEqual([
+          3,
+        ]);
+      });
+
+      it("lands on its own mark through two shadow roots", () => {
+        const deep = [["#a", "#b", "#c"]];
+        const two = [
+          element(1, "#a", box(0, 0, 90, 90)),
+          element(2, "#a >>> #b >>> #c", box(5, 5, 9, 9)),
+        ];
+        expect(targetsToMeasure(results(rule("label", [node(deep)])), { elements: two })).toEqual(
+          [],
+        );
+        expect(marksOf(convert(results(rule("label", [node(deep)])), two))).toEqual([2]);
+      });
+
+      it("lands on the host, as before, when the element inside has no mark", () => {
+        const onlyHost = [...frame, host];
+        const boxes = new Map([[targetKey(inShadow), box(28, 404, 50, 20)]]);
+        const parsed = results(rule("label", [node(inShadow)]));
+        expect(targetsToMeasure(parsed, { elements: onlyHost })).toEqual([inShadow]);
+        expect(marksOf(convert(parsed, onlyHost, boxes))).toEqual([2]);
+      });
+
+      it("keeps two problems on two elements of the same host apart", () => {
+        const other = element(4, "#host >>> #link", box(100, 404, 50, 20));
+        const parsed = results(
+          rule("label", [node(inShadow)]),
+          rule("link-name", [node([["#host", "#link"]])]),
+        );
+        expect(marksOf(convert(parsed, [...marks, other]))).toEqual([3, 4]);
+      });
+    });
   });
 
   it("makes one finding for all the elements of a rule that fall on the page, with the facts of the first", () => {

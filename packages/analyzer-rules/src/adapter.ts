@@ -3,6 +3,7 @@ import {
   FIX_MAX,
   SELECTOR_MAX,
   TITLE_MAX,
+  formatSelectorPath,
   markForBox,
   type Box,
   type Capture,
@@ -67,13 +68,16 @@ function plan(results: ParsedAxeResults, elements: readonly Element[]): Placed[]
 
   const place = (node: ParsedNode): Placement => {
     const { target } = node;
-    // One selector of the page: `html` and `body` are the page, and a mark may have the same selector.
+    // One selector of the page: `html` and `body` are the page.
     const only = target.length === 1 && typeof target[0] === "string" ? target[0] : undefined;
-    if (only !== undefined) {
-      if (["html", "body"].includes(only.trim().toLowerCase())) return { kind: "page" };
-      const same = bySelector.get(only);
-      if (same !== undefined) return { kind: "element", element: same };
+    if (only !== undefined && ["html", "body"].includes(only.trim().toLowerCase())) {
+      return { kind: "page" };
     }
+    // A mark may have the same selector: for an element in a shadow root the capture wrote it as `#host >>> #inside`,
+    // which is the text of the path of axe. Not every selector of axe is one of ours, so this is a shortcut that works
+    // sometimes; when it does not, the element is measured and lands on the smallest mark that holds it.
+    const same = bySelector.get(formatSelectorPath(target));
+    if (same !== undefined) return { kind: "element", element: same };
     if (target.flat().some((selector) => selector.length > SELECTOR_MAX)) return { kind: "page" };
     const key = targetKey(target);
     if (!wanted.has(key) && wanted.size >= TARGETS_MEASURED_MAX) return { kind: "page" };

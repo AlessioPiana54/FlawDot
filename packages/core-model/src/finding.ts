@@ -8,6 +8,7 @@ import {
   severitySchema,
   viewportNameSchema,
 } from "./domain.js";
+import { mapSelectorPath } from "./element-path.js";
 import { findingIdSchema, markIdSchema, runIdSchema } from "./ids.js";
 import { parseOrThrow } from "./parse.js";
 import { sha256Hex } from "./sha256.js";
@@ -180,8 +181,11 @@ export type FingerprintInput = Pick<
  */
 export function fingerprint(input: FingerprintInput): string {
   const isElement = input.location.kind === "element";
+  // A path (a shadow root, an iframe) is normalized piece by piece; a plain selector is normalized as it always was.
   const selector =
-    input.location.kind === "element" ? normalizeSelector(input.location.selector) : "";
+    input.location.kind === "element"
+      ? mapSelectorPath(input.location.selector, normalizeSelector)
+      : "";
   // "e" or "p" keeps an element with no useful selector apart from a problem of the whole page.
   const parts = [
     isElement ? "e" : "p",

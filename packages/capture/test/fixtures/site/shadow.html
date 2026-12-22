@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shadow</title>
+    <style>
+      body {
+        margin: 0;
+        height: 1000px;
+      }
+      /* Every host is positioned, so what is in its shadow root is placed from its corner. */
+      x-card,
+      x-inner,
+      x-item,
+      x-closed,
+      x-d,
+      x-form,
+      x-two,
+      x-nest,
+      x-pic {
+        position: absolute;
+        display: block;
+      }
+      #card {
+        left: 20px;
+        top: 20px;
+        width: 400px;
+        height: 60px;
+      }
+      #i1 {
+        left: 20px;
+        top: 100px;
+        width: 100px;
+        height: 40px;
+      }
+      #i2 {
+        left: 140px;
+        top: 100px;
+        width: 100px;
+        height: 40px;
+      }
+      #ok {
+        position: absolute;
+        left: 300px;
+        top: 100px;
+        width: 60px;
+        height: 30px;
+      }
+      #closed {
+        left: 20px;
+        top: 160px;
+        width: 100px;
+        height: 40px;
+      }
+      #d1 {
+        left: 500px;
+        top: 20px;
+        width: 120px;
+        height: 25px;
+      }
+      #wrap {
+        position: absolute;
+        display: block;
+        left: 20px;
+        top: 220px;
+        width: 120px;
+        height: 40px;
+      }
+      #pic {
+        left: 0;
+        top: 0;
+        width: 30px;
+        height: 30px;
+      }
+      #form {
+        left: 20px;
+        top: 280px;
+        width: 300px;
+        height: 40px;
+      }
+      #two {
+        left: 20px;
+        top: 340px;
+        width: 200px;
+        height: 40px;
+      }
+      #nest {
+        left: 20px;
+        top: 460px;
+        width: 300px;
+        height: 80px;
+      }
+      #lbl {
+        position: absolute;
+        left: 400px;
+        top: 400px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Every box is written in pixels, so the elements of the shadow roots can be told apart by their selectors. -->
+    <span id="lbl">Document label</span>
+
+    <x-card id="card"></x-card>
+    <x-item id="i1"></x-item>
+    <x-item id="i2"></x-item>
+    <button id="ok">Document OK</button>
+    <x-closed id="closed"></x-closed>
+    <x-d id="d1"></x-d>
+    <a id="wrap" href="/z"><x-pic id="pic"></x-pic></a>
+    <x-form id="form"></x-form>
+    <x-two id="two"></x-two>
+    <x-nest id="nest"></x-nest>
+    <p
+      id="after"
+      style="position: absolute; left: 20px; top: 420px; width: 200px; height: 20px; margin: 0"
+    >
+      Last
+    </p>
+
+    <script>
+      const button = (attributes, text) =>
+        `<button ${attributes} style="position:absolute;left:0;top:0;width:60px;height:20px">${text}</button>`;
+      document.getElementById("card").attachShadow({ mode: "open" }).innerHTML =
+        '<button class="go" style="position:absolute;left:10px;top:5px;width:80px;height:30px">Buy</button>' +
+        '<p style="position:absolute;left:100px;top:5px;width:100px;height:20px;margin:0">Inside text</p>' +
+        '<x-inner id="inner" style="left:210px;top:5px;width:80px;height:30px"></x-inner>';
+      document
+        .getElementById("card")
+        .shadowRoot.getElementById("inner")
+        .attachShadow({ mode: "open" }).innerHTML =
+        '<a href="/deep" style="display:block;width:70px;height:20px">Deep link</a>';
+
+      for (const id of ["i1", "i2"]) {
+        document.getElementById(id).attachShadow({ mode: "open" }).innerHTML = button(
+          'id="ok"',
+          "OK",
+        );
+      }
+      document.getElementById("closed").attachShadow({ mode: "closed" }).innerHTML = button(
+        'id="cb"',
+        "Closed",
+      );
+
+      // Six shadow roots one in the other: the button of each, and the host of the next. Five are read.
+      let host = document.getElementById("d1");
+      for (let level = 1; level <= 6; level += 1) {
+        const next =
+          level < 6
+            ? `<x-d id="d${level + 1}" style="left:0;top:25px;width:100px;height:20px"></x-d>`
+            : "";
+        const shadow = host.attachShadow({ mode: "open" });
+        shadow.innerHTML = button(`id="b${level}"`, `Level ${level}`) + next;
+        if (level < 6) host = shadow.getElementById(`d${level + 1}`);
+      }
+
+      document.getElementById("pic").attachShadow({ mode: "open" }).innerHTML =
+        '<img id="shot" alt="pic" width="30" height="30" style="display:block" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />';
+
+      document.getElementById("form").attachShadow({ mode: "open" }).innerHTML =
+        '<span id="lbl">Shadow label</span>' +
+        '<input id="field" aria-labelledby="lbl" style="position:absolute;left:0;top:0;width:200px;height:30px" />';
+
+      // Two buttons with nothing of their own, one inside the other's block: the path of the first, by position alone,
+      // also fits the second one, unless it starts at the top of the shadow root.
+      document.getElementById("nest").attachShadow({ mode: "open" }).innerHTML =
+        '<div style="position:absolute;left:0;top:0;width:200px;height:70px">' +
+        '<button style="position:absolute;left:0;top:0;width:60px;height:20px">A</button>' +
+        '<div style="position:absolute;left:0;top:30px;width:100px;height:30px">' +
+        '<button style="width:60px;height:20px">B</button></div></div>';
+
+      document.getElementById("two").attachShadow({ mode: "open" }).innerHTML =
+        '<button style="position:absolute;left:0;top:0;width:60px;height:20px">A</button>' +
+        '<button style="position:absolute;left:70px;top:0;width:60px;height:20px">B</button>';
+    </script>
+  </body>
+</html>

@@ -3,6 +3,7 @@ export * from "./ids.js";
 export * from "./domain.js";
 export * from "./marks.js";
 export * from "./tiles.js";
+export * from "./element-path.js";
 export * from "./finding.js";
 export * from "./scoring.js";
 export * from "./numbering.js";

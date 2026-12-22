@@ -28,6 +28,7 @@ export interface LivePage {
    * The box of an element, in CSS pixels of the whole page, or null if nothing is there (no match, a selector that is
    * not valid, a closed shadow root, an iframe that is gone). A string is a selector of the page; the first element
    * it matches is measured. A path is for an element that a selector of the page cannot reach: see `ElementPath`.
+   * A string with a separator (`#host >>> #button`, see `parseSelectorPath`) is read as the path that it stands for.
    */
   boxOf(target: string | ElementPath): Promise<Box | null>;
 }

@@ -37,10 +37,25 @@ an error message names only the origin of the page, never its path or query stri
 While `onLive` runs the page is still open, and the analyzers (axe) get it through `LivePage`. `boxOf` gives the box of
 an element, in CSS pixels of the whole page: a string is a selector of the page; a path (`["iframe", "#field"]`, or
 `[["#host", "#button"]]` for a shadow root) is the way to an element that a selector of the page cannot reach, and is
-walked one step at a time, adding the position of each iframe. It gives `null` when nothing is there (no match, a
-selector that is not valid, a closed shadow root, a step that is not an iframe). The elements that capture numbers
-include the `<iframe>` of a page, as it does an image, so that a finding about what is inside has a circle to sit on;
-what is inside a shadow root is not numbered.
+walked one step at a time, adding the position of each iframe. A string with a separator (`#host >>> #button`, the
+selector that capture writes for an element in a shadow root, see below) is read as the path that it stands for. It
+gives `null` when nothing is there (no match, a selector that is not valid, a closed shadow root, a step that is not an
+iframe). The elements that capture numbers include the `<iframe>` of a page, as it does an image, so that a finding
+about what is inside has a circle to sit on; what is inside an iframe is not numbered.
+
+## Shadow roots
+
+The elements in the **open shadow roots** of a page are numbered like the others, down to 5 shadow roots one in the
+other, and count in the same cap on the number of elements (`Capture.truncation`). Their selector is the one of the
+host, the separator `>>>` and the one inside the shadow root: `#card >>> button.go`, `#card >>> #inner >>> a`. An
+inner selector is unique in its own root (the same `#ok` can be in two shadow roots and in the page), and the top of a
+shadow root is told from its siblings by position (`button:nth-of-type(2)`). A host with no selector of its own is not
+entered. The order is the one of the document: a host, what is in its shadow root, then what comes after it. An image
+or a text in a shadow root whose host is in a link or a button is a part of that control and gets no circle, as in the
+page; the accessible name of an element is looked up in its own root. The text of the separators and the way to read it
+are in `element-path.ts` of core-model; `in-page/collect.ts` cannot import it, so it repeats the separator, and the test of
+the shadow page builds the selectors it expects with the constant of core-model, so the two have to agree. A closed shadow root is not reached (axe does not reach it either). The scan stops at 50 000
+elements and says so in `truncation.elements.scanStopped`.
 
 ## Pages for discovery
 
