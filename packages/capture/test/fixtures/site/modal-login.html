@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shop</title>
+    <style>
+      body {
+        margin: 0;
+        height: 2000px;
+      }
+      .backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+      }
+      .box {
+        width: 320px;
+        margin: 120px auto;
+        padding: 16px;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      A login that shows up over the page without the address changing.
+      `?kind=dialog`: a <dialog> opened as a modal while the page is scrolled to load what is lazy, so in the middle of
+      the settling of a capture.
+      Otherwise: a home-made one, a fixed layer over the whole window, that comes only when something is added to the
+      page from outside (the numbers that a capture draws for its pictures): that is after the settling, at the last
+      moment, and it does not depend on any time.
+    -->
+    <h1>Shop</h1>
+    <button id="buy">Buy</button>
+    <script>
+      const form =
+        '<form><label>Email <input type="email" name="email" /></label>' +
+        '<label>Password <input type="password" name="password" /></label>' +
+        '<button type="button">Log in</button></form>';
+      if (new URLSearchParams(location.search).get("kind") === "dialog") {
+        window.addEventListener(
+          "scroll",
+          () => {
+            const dialog = document.createElement("dialog");
+            dialog.innerHTML = form;
+            document.body.append(dialog);
+            dialog.showModal();
+          },
+          { once: true },
+        );
+      } else {
+        const watcher = new MutationObserver(() => {
+          watcher.disconnect();
+          const backdrop = document.createElement("div");
+          backdrop.className = "backdrop";
+          backdrop.innerHTML = '<div class="box">' + form + "</div>";
+          document.body.append(backdrop);
+        });
+        watcher.observe(document.documentElement, { childList: true });
+      }
+    </script>
+  </body>
+</html>

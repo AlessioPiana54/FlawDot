@@ -1,4 +1,4 @@
-import type { Finding, Severity } from "@flawdot/core-model";
+import type { Finding, ReportLanguage, Severity } from "@flawdot/core-model";
 import {
   distanceToRect,
   distanceToSegment,
@@ -13,7 +13,7 @@ import { DEFAULT_THEME, type MarkTheme } from "./theme.js";
 // a circle is never nudged sideways to fit: it is put on one of a few straight lines that end at a corner of the frame
 // of the element, and moved only along that line. Everything here is pure: no file, no image, no clock.
 
-export type Direction = "nw" | "ne" | "sw" | "se" | "n" | "inside";
+export type Direction = "nw" | "ne" | "sw" | "se" | "n" | "s" | "w" | "e" | "inside";
 
 export interface Arrow {
   /** On the edge of the circle, where the shaft starts. */
@@ -54,13 +54,21 @@ interface Candidate {
   readonly dy: number;
   /** The distance from the target to the middle of the circle, for each pixel of `k`. */
   readonly length: number;
+  /** 0 for the corner of the frame (or the usual point of a straight line); 1, 2, ... for the points further along an edge. */
+  readonly slot: number;
 }
 
-const candidate = (direction: Candidate["direction"], dx: number, dy: number): Candidate => ({
+const candidate = (
+  direction: Candidate["direction"],
+  dx: number,
+  dy: number,
+  slot = 0,
+): Candidate => ({
   direction,
   dx,
   dy,
   length: Math.hypot(dx, dy),
+  slot,
 });
 
 // The order is the order of preference: the top left as in the prototype, then the other diagonals, then straight above.
@@ -73,6 +81,31 @@ const CANDIDATES: readonly Candidate[] = [
   candidate("n", 0, -1),
   candidate("se", 1, 1),
 ];
+
+// When the five lines above are taken (a line holds one circle, because the arrow of a farther circle would run through a
+// nearer one), more circles on the same element go on lines that end at other points: the other three straight lines, and
+// points further along the edges of the frame. Each stays at 45 or 90 degrees and ends on the frame of the element.
+const STRAIGHT: readonly Candidate[] = [
+  candidate("s", 0, 1),
+  candidate("w", -1, 0),
+  candidate("e", 1, 0),
+];
+const SLOTS = 4;
+const EDGE: readonly Candidate["direction"][] = ["nw", "ne", "sw", "se", "n", "s", "w", "e"];
+const vector = (direction: Candidate["direction"]): readonly [number, number] => {
+  const all = [...CANDIDATES, ...STRAIGHT].find((line) => line.direction === direction);
+  return [all?.dx ?? 0, all?.dy ?? 0];
+};
+const WITH_SLOTS: readonly Candidate[] = Array.from(
+  { length: SLOTS },
+  (_, index) => index + 1,
+).flatMap((slot) =>
+  EDGE.map((direction) => {
+    const [dx, dy] = vector(direction);
+    return candidate(direction, dx, dy, slot);
+  }),
+);
+const EXTRA_LINES: readonly Candidate[] = [...STRAIGHT, ...WITH_SLOTS];
 
 /** How far from the left of the element the arrow of a circle straight above it lands, in CSS pixels. */
 const ABOVE_INSET = 22;
@@ -164,16 +197,31 @@ function sizeOf(severity: Severity, image: LayoutImage, theme: MarkTheme): Size 
   };
 }
 
-/** The corner (or the point on the top edge) that the arrow of this direction ends at. */
-function targetOf(line: Candidate, item: Prepared, scale: number): Point {
+/**
+ * The point that the arrow of this line ends at. Slot 0 is a corner of the frame (or, for a straight line, its usual
+ * point on the edge); a higher slot moves it along the edge, one `span` at a time, and never past the far corner.
+ */
+function targetOf(line: Candidate, item: Prepared, scale: number, span: number): Point {
   const { bracket, clipped } = item;
-  if (line.direction === "n") {
-    return { x: clipped.x + Math.min(ABOVE_INSET * scale, clipped.width / 2), y: bracket.y };
+  const right = bracket.x + bracket.width;
+  const bottom = bracket.y + bracket.height;
+  const along = line.slot * span;
+  const within = (value: number, low: number, high: number): number =>
+    Math.min(Math.max(value, low), high);
+  if (line.direction === "n" || line.direction === "s") {
+    const x = clipped.x + Math.min(ABOVE_INSET * scale, clipped.width / 2) + along;
+    return { x: within(x, bracket.x, right), y: line.direction === "n" ? bracket.y : bottom };
   }
-  return {
-    x: line.dx < 0 ? bracket.x : bracket.x + bracket.width,
-    y: line.dy < 0 ? bracket.y : bracket.y + bracket.height,
-  };
+  if (line.direction === "w" || line.direction === "e") {
+    const y = bracket.y + Math.min(ABOVE_INSET * scale, bracket.height / 2) + along;
+    return { x: line.direction === "w" ? bracket.x : right, y: within(y, bracket.y, bottom) };
+  }
+  // A diagonal ends at its corner; in a higher slot, at a point of the top or bottom edge, `along` in from that corner.
+  const x =
+    line.dx < 0
+      ? within(bracket.x + along, bracket.x, right)
+      : within(right - along, bracket.x, right);
+  return { x, y: line.dy < 0 ? bracket.y : bottom };
 }
 
 /** The largest k for which the middle of the circle stays at least `edge` from every side of the image. */
@@ -186,10 +234,18 @@ function largestK(line: Candidate, target: Point, image: LayoutImage, edge: numb
 }
 
 /** The lines that can hold this circle at all, with the range of k of each. */
-function optionsFor(item: Prepared, size: Size, image: LayoutImage, theme: MarkTheme): Option[] {
+function optionsFor(
+  item: Prepared,
+  size: Size,
+  image: LayoutImage,
+  theme: MarkTheme,
+  lines: readonly Candidate[],
+): Option[] {
   const s = image.scale;
-  return CANDIDATES.flatMap((line) => {
-    const target = targetOf(line, item, s);
+  // Parallel lines must be a disc and a gap apart so that a circle clears the arrow next to it.
+  const span = 2 * size.reach + size.gap;
+  return lines.flatMap((line) => {
+    const target = targetOf(line, item, s, span);
     // The arrow must show at least `minArrow` outside the ring, with the gap before the corner.
     const low = (size.reach + (theme.minArrow + theme.tipGap) * s) / line.length;
     const high = Math.min(largestK(line, target, image, size.edge), theme.maxSlide * s);
@@ -313,22 +369,29 @@ export function layoutAnnotation(
   findings: readonly Finding[],
   image: LayoutImage,
   theme: MarkTheme = DEFAULT_THEME,
+  language: ReportLanguage = "en",
 ): Annotation {
   const items = findings.flatMap((finding) => prepare(finding, image, theme) ?? []).sort(byNumber);
   if (items.length === 0) return { marks: [], legend: null };
 
-  const legend = measureLegend(image, theme);
+  const legend = measureLegend(image, theme, {
+    language,
+    avoid: items.map((item) => item.bracket),
+  });
   const marks: PlacedMark[] = [];
   for (const item of items) {
     const size = sizeOf(item.severity, image, theme);
-    const options = optionsFor(item, size, image, theme);
+    const isFree = (found: Placement): boolean =>
+      !collides(marks, legend, size, found.center, found.arrow);
+    // The five usual lines first, with all their slides; only when they are all taken, the extra lines. An element that no
+    // usual line fits keeps its circle inside it, as before.
+    const options = optionsFor(item, size, image, theme, CANDIDATES);
     const chosen =
-      search(
-        options,
-        size,
-        theme,
-        (found) => !collides(marks, legend, size, found.center, found.arrow),
-      ) ?? forcedPlacement(options, item, size, image);
+      search(options, size, theme, isFree) ??
+      (options.length === 0
+        ? null
+        : search(optionsFor(item, size, image, theme, EXTRA_LINES), size, theme, isFree)) ??
+      forcedPlacement(options, item, size, image);
     marks.push({
       number: item.number,
       severity: item.severity,

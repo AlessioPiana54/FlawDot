@@ -122,13 +122,13 @@ function captureStep(deps: StepDeps): Step {
  * not need to be open). It never throws: an analyzer that fails is a problem of that analyzer, and the others stay. The
  * findings get their ids after all of them are done, in the order of the analyzers, so that the same answers give the
  * same ids whoever answers first. A category is analyzed only if every tile of its analyzer was answered. When nobody
- * answers (`none`) the step does nothing, and sends no `phase: "ai"`. It is `interruptible`, because a cancel while the
- * AI is busy must not save what it brought.
+ * answers (`none`) the step does nothing, and sends no `phase: "ai"`. A cancel while the AI is busy drops what the AI
+ * brings, and only that: the page is already captured and the rules have run, so the task goes on to save them (the step
+ * is not `interruptible`), with the AI categories left without a score. The task says so (`aiCut`), and the run is cancelled.
  */
 function aiStep(deps: StepDeps): Step {
   return {
     name: "ai",
-    interruptible: true,
     async run(task, ctx) {
       if (!ctx.ai.enabled || deps.aiAnalyzers.length === 0) return;
       ctx.emit({ type: "phase", ...locate(task, ctx.runId), phase: "ai" });
@@ -162,6 +162,11 @@ function aiStep(deps: StepDeps): Step {
           };
         }),
       );
+      if (ctx.signal.aborted) {
+        // Cancelled while the AI was busy: what it brought is not kept, and nothing it failed with is told.
+        task.aiCut = true;
+        return;
+      }
       for (const { analyzer, result } of results) {
         if (result.kind === "capped") {
           // Left out whole: the category has no score, and the user is told which analyzer and why, once for the run.
@@ -254,7 +259,9 @@ function persistStep(deps: StepDeps): Step {
       }
       await deps.findings.saveAll(task.findings);
       try {
-        task.annotatedPath = (await deps.annotator.annotate(capture, task.visible)).path;
+        task.annotatedPath = (
+          await deps.annotator.annotate(capture, task.visible, { language: ctx.language })
+        ).path;
       } catch (error) {
         task.problems.push({
           analyzer: "annotation",

@@ -15,5 +15,13 @@ export default defineConfig({
   dts: false,
   fixedExtension: false,
   // The only packages from node_modules that may end up inside the bundle: a new one that does is a surprise to look at.
-  deps: { onlyBundle: ["zod", "@modelcontextprotocol/server", "@modelcontextprotocol/core"] },
+  deps: {
+    onlyBundle: [
+      "zod",
+      "tldts",
+      "tldts-core",
+      "@modelcontextprotocol/server",
+      "@modelcontextprotocol/core",
+    ],
+  },
 });

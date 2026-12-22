@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A site whose menus build their links when they open</title>
+  </head>
+  <body>
+    <!--
+      Four menus. The links are made when the menu opens, so a reader that does not open anything finds none of them:
+      a <details> (on toggle), a button and a link that say "I open a menu" (on hover, and removed on leave), and a button
+      with no such sign that builds its link on a click. A submit button says it opens a menu too: it must never be pressed.
+    -->
+    <nav>
+      <details id="more">
+        <summary>More</summary>
+        <div id="more-links"></div>
+      </details>
+      <div class="hover-menu" data-href="/menus/on-hover">
+        <button aria-haspopup="true" aria-expanded="false">Docs</button>
+        <ul></ul>
+      </div>
+      <div class="hover-menu" data-href="/menus/products/new">
+        <a href="/menus/products" aria-haspopup="menu" aria-expanded="false">Products</a>
+        <ul></ul>
+      </div>
+      <div>
+        <button id="click-only">Account</button>
+        <ul id="click-links"></ul>
+      </div>
+      <form method="post" action="/menus/post">
+        <button type="submit" aria-haspopup="true" aria-expanded="false">Send</button>
+      </form>
+      <button aria-haspopup="true" aria-expanded="false" style="display: none">Hidden</button>
+    </nav>
+    <main>Menus</main>
+    <script>
+      function link(href) {
+        var a = document.createElement("a");
+        a.setAttribute("href", href);
+        a.textContent = href;
+        var item = document.createElement("li");
+        item.appendChild(a);
+        return item;
+      }
+      document.getElementById("more").addEventListener("toggle", function () {
+        if (this.open) document.getElementById("more-links").appendChild(link("/menus/in-details"));
+      });
+      document.querySelectorAll(".hover-menu").forEach(function (menu) {
+        var list = menu.querySelector("ul");
+        menu.addEventListener("mouseenter", function () {
+          list.appendChild(link(menu.getAttribute("data-href")));
+        });
+        menu.addEventListener("mouseleave", function () {
+          list.textContent = "";
+        });
+      });
+      document.getElementById("click-only").addEventListener("click", function () {
+        document.getElementById("click-links").appendChild(link("/menus/click-only"));
+      });
+    </script>
+  </body>
+</html>

@@ -408,7 +408,7 @@ describe("the AI step", () => {
     expect(ai.peak()).toBe(4);
   });
 
-  it("keeps nothing when the user cancels while the AI is busy", async () => {
+  it("keeps the page and its rules, and nothing of the AI, when the user cancels while the AI is busy", async () => {
     const ai = scriptedAi(
       "subscription",
       (_request, signal) =>
@@ -434,8 +434,44 @@ describe("the AI step", () => {
 
     const run = await storage.runs.get(handle.runId);
     expect(run.status).toBe("cancelled");
-    expect(await storage.findings.byRun(handle.runId)).toEqual([]);
-    expect(typesOf(await collect(handle))).not.toContain("capture_done");
+    // The page was captured and the rules had run: they stay. Nothing of the AI does, and the AI has no score.
+    const kept = await storage.findings.byRun(handle.runId);
+    expect(kept.every((finding) => finding.source.kind === "rule")).toBe(true);
+    const outcome = run.captures?.[0];
+    expect(outcome?.status).toBe("done");
+    expect(outcome?.status === "done" ? outcome.analyzed : []).not.toContain("ux");
+    expect(typesOf(await collect(handle))).toContain("capture_done");
+  });
+
+  it("counts the page as captured after such a cancel, and gives it the score of the rules only", async () => {
+    const ai = scriptedAi(
+      "subscription",
+      (_request, signal) =>
+        new Promise((_resolve, reject) => {
+          signal.addEventListener(
+            "abort",
+            () => reject(new FlawDotError("CANCELLED", "Cancelled.")),
+            {
+              once: true,
+            },
+          );
+        }),
+    );
+    const { kernel } = makeKernel({ input: tiledInput(), aiAnalyzers: [ux], ai: ai.factory });
+
+    const handle = kernel.analyze(plan());
+    while (ai.requests.length === 0) await new Promise<void>((resolve) => setImmediate(resolve));
+    await handle.cancel();
+    const summary = await handle.done;
+    const report = await kernel.report(handle.runId);
+
+    expect(summary.captures).toMatchObject({ total: 1, done: 1, failed: 0, notRun: 0 });
+    expect(report.run.status).toBe("cancelled");
+    expect(report.pages[0]?.status).toBe("done");
+    expect(report.pages[0]?.categories.ux).toBeNull();
+    expect(Object.values(report.pages[0]?.categories ?? {}).some((score) => score !== null)).toBe(
+      true,
+    );
   });
 
   it("drops the finding of the AI that axe made on the same element, and numbers the rest after that", async () => {

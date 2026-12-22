@@ -134,6 +134,27 @@ describe("truncation", () => {
   it("rejects a truncation that says nothing", () => {
     expect(captureTruncationSchema.safeParse({}).success).toBe(false);
   });
+
+  it("accepts iframes that were not all read, alone or with the other cuts", () => {
+    expect(captureTruncationSchema.safeParse({ frames: { found: 25, read: 20 } }).success).toBe(
+      true,
+    );
+    expect(
+      captureTruncationSchema.safeParse({
+        height: { fullHeight: 9000, keptHeight: 6000 },
+        frames: { found: 1, read: 0 },
+      }).success,
+    ).toBe(true);
+  });
+
+  it.each([
+    ["every iframe read", { found: 3, read: 3 }],
+    ["more read than found", { found: 1, read: 2 }],
+    ["a negative count", { found: 2, read: -1 }],
+    ["a count that is not a whole number", { found: 2.5, read: 1 }],
+  ])("rejects an iframe count with %s", (_why, frames) => {
+    expect(captureTruncationSchema.safeParse({ frames }).success).toBe(false);
+  });
 });
 
 describe("the accessibility tree", () => {

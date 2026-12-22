@@ -31,7 +31,7 @@ export function createSharpAnnotator(deps: SharpAnnotatorDeps): Annotator {
   const theme = deps.theme ?? DEFAULT_THEME;
 
   return {
-    async annotate(capture: Capture, findings) {
+    async annotate(capture: Capture, findings, options) {
       const source = capture.screenshot.path;
       const unreadable = (cause: unknown): FlawDotError =>
         new FlawDotError("INTERNAL", `Could not read the screenshot ${basename(source)}.`, {
@@ -59,7 +59,11 @@ export function createSharpAnnotator(deps: SharpAnnotatorDeps): Annotator {
         (finding) =>
           finding.pageUrl === capture.page.url && finding.viewport === capture.viewport.name,
       );
-      const svg = renderMarksSvg(layoutAnnotation(visible, image, theme), image, theme);
+      const svg = renderMarksSvg(
+        layoutAnnotation(visible, image, theme, options?.language),
+        image,
+        theme,
+      );
 
       const out = deps.artifacts.pathFor(capture.runId, "annotated", parse(source).name);
       if (resolve(out) === resolve(source)) {

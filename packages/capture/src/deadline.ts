@@ -5,6 +5,8 @@ export interface Deadline {
   readonly signal: AbortSignal;
   /** Whether it was the time that aborted it (and not the parent). */
   expired(): boolean;
+  /** Stops the timer only: from now on the time no longer aborts it, and the parent still does. */
+  stopTimer(): void;
   /** Stops the timer and lets go of the parent: it must be called when the work is over. */
   dispose(): void;
 }
@@ -28,6 +30,9 @@ export function deadlineSignal(parent: AbortSignalLike, ms: number): Deadline {
   return {
     signal: controller.signal,
     expired: () => expired,
+    stopTimer() {
+      clearTimeout(timer);
+    },
     dispose() {
       clearTimeout(timer);
       parent.removeEventListener("abort", onParentAbort);

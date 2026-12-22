@@ -26,6 +26,7 @@ function fakeCore(close: () => Promise<void> = () => Promise.resolve()) {
   const order: string[] = [];
   const core: CoreGraph = {
     settings: { get: () => Promise.resolve(defaultSettings()) },
+    discoveries: { save: () => Promise.resolve(), load: () => Promise.resolve(undefined) },
     createKernel: () => ({
       analyze: () => ({
         runId: runId(1),
@@ -39,6 +40,7 @@ function fakeCore(close: () => Promise<void> = () => Promise.resolve()) {
       retryCapture: () => {
         throw new Error("no retry here");
       },
+      cancelRun: () => Promise.reject(new Error("no cancel here")),
       discover: () => Promise.reject(new Error("no discovery here")),
       login: () => Promise.reject(new Error("no login here")),
       estimate: () => {

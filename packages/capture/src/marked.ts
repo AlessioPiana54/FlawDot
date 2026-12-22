@@ -3,6 +3,7 @@ import { FlawDotError, type Element, type Tile } from "@flawdot/core-model";
 import type { Guard } from "./guard.js";
 import { addMarkOverlay, removeMarkOverlay } from "./in-page/overlay.js";
 import { pngSize } from "./png.js";
+import { shootRegion } from "./shoot.js";
 import { planTiles } from "./tiles.js";
 
 export interface MarkedInput {
@@ -29,12 +30,10 @@ export async function shootMarked(
   const shoot = async (path: string, top: number, height: number) =>
     pngSize(
       await guard(
-        page.screenshot({
+        shootRegion(page, {
           path,
-          fullPage: true,
           clip: { x: 0, y: top, width: input.width, height },
-          animations: "disabled",
-          scale: "css",
+          pixelRatio: 1,
         }),
       ),
     );

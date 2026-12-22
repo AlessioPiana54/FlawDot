@@ -45,6 +45,8 @@ const NOTE_TEXT: Record<
     "No sitemap and no links were found: the site is one page, or a single-page app whose links only appear in a browser. Only this page is listed.",
   rendered_links: (count) =>
     `The links of the site are built with JavaScript: ${pagesText(count)} were read in a browser to find them.`,
+  login_required: (count) =>
+    `${pagesText(count)} asked for a login, so the pages behind it were not found. Ask the user to log in with flawdot_login, then call flawdot_discover again.`,
   templates_unverified: () =>
     "Some pages were grouped by their address only: the structure of their HTML was not checked.",
   templates_capped: (_count, limit) =>
@@ -270,6 +272,36 @@ export function describeStateChange(input: {
 /** A run saved as running that this server did not start: it cannot be stopped from here. */
 export const describeNotStoppable = (runId: string): string =>
   `Run ${runId} is saved as still running, but it is not going in this server (an earlier session started it, or another FlawDot process has it), so this server cannot stop it. Call flawdot_next with this run id for what was captured so far.`;
+
+/** What a run that another process makes (or that nobody makes any more) has, told after the stop. */
+export interface StoppedCounts {
+  readonly total: number;
+  readonly done: number;
+  readonly failed: number;
+  readonly notRun: number;
+}
+
+const keptText = (counts: StoppedCounts): string =>
+  `Kept: ${String(counts.done)} of ${plural(counts.total, "capture", "captures")} (${String(counts.failed)} failed, ${String(counts.notRun)} not run). What was captured is saved. Call flawdot_next with this run id for the result so far.`;
+
+/**
+ * A run of another process that stopped after the request: the process that makes it ended it as cancelled with what it
+ * had captured.
+ */
+export const describeStoppedElsewhere = (runId: string, counts: StoppedCounts): string =>
+  [`Analysis stopped · run ${runId}`, keptText(counts)].join("\n");
+
+/** A run that nobody made any more: it was closed here as cancelled, with the captures it had. */
+export const describeClosedOrphan = (runId: string, counts: StoppedCounts): string =>
+  [
+    `Analysis closed · run ${runId}`,
+    "The process that started it stopped, so nobody was making it any more: it is now saved as cancelled.",
+    keptText(counts),
+  ].join("\n");
+
+/** The request to stop is written, and the process of the run has not ended it yet. */
+export const describeStopAsked = (runId: string): string =>
+  `A request to stop run ${runId} is written. Another FlawDot process is making it and looks for the request every second: it ends the run as cancelled, keeping what it captured. Call flawdot_next with this run id for the result, or flawdot_cancel again to see if it stopped.`;
 
 /** A run that was already over when it was asked to stop: nothing was touched. */
 export const describeAlreadyOver = (runId: string): string =>

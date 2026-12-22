@@ -305,10 +305,11 @@ export function fakeAnnotator(options: AnnotatorOptions = {}) {
   const calls: {
     capture: AnnotatorCapture;
     findings: readonly { id: string; number: number | null }[];
+    language: string | undefined;
   }[] = [];
   const annotator: Annotator = {
-    annotate: async (capture, findings) => {
-      calls.push({ capture, findings });
+    annotate: async (capture, findings, annotateOptions) => {
+      calls.push({ capture, findings, language: annotateOptions?.language });
       await options.onCall?.();
       const failure = options.fail?.(capture); // a `fail` that gives nothing is a draw that works
       if (failure !== undefined) throw failure;
@@ -344,6 +345,8 @@ export interface KernelOptions {
   discovery?: FlawDotDeps["discovery"];
   /** The login by hand of the kernel; by default one that nobody can use. */
   login?: FlawDotDeps["login"];
+  /** The beat and the look of a run: tests make them fast. */
+  liveness?: FlawDotDeps["liveness"];
   /** Another analysis on the same storage, clock and ids as an earlier kernel. */
   over?: { storage: InMemoryStorage; clock: ManualClock; ids: ReturnType<typeof fakeIds> };
 }
@@ -369,6 +372,7 @@ export function makeKernel(options: KernelOptions = {}) {
     ids,
     ai: options.ai ?? noAnswer,
     limits: options.limits ?? { captures: 1 },
+    ...(options.liveness === undefined ? {} : { liveness: options.liveness }),
     login: options.login ?? { login: () => Promise.reject(new Error("no login here")) },
     discovery: options.discovery ?? {
       discover: () => Promise.reject(new Error("no discovery here")),

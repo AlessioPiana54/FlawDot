@@ -24,6 +24,23 @@ export interface RawElement {
   box: Box;
 }
 
+/** An iframe that the page shows and that can be opened: its selector in the document that holds it, and its content. */
+export interface RawFrame {
+  /** The selector of the `<iframe>` element, in the document that holds it (a shadow host before it makes a path). */
+  selector: string;
+  /**
+   * Where the document of the iframe is drawn: inside its border and padding. CSS pixels, from the start of the
+   * document that holds the iframe (the scroll of that document is added, as for an element).
+   */
+  content: Box;
+  /**
+   * How much bigger a pixel of the document of the iframe is than a pixel of the document that holds it: not 1 when a
+   * transform or a zoom draws the iframe at another size than its own. The content is already in the pixels of the
+   * holder; what is inside the iframe is multiplied by this.
+   */
+  scale: { x: number; y: number };
+}
+
 /** When there is no room for every element, a lower number is kept first. */
 export const KIND_PRIORITY: Readonly<Record<RawKind, number>> = {
   interactive: 0,

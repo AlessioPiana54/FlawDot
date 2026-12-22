@@ -16,6 +16,7 @@ import {
   type ViewportName,
 } from "@flawdot/core-model";
 import { toErrorShape } from "./errors.js";
+import { keptFindings } from "./kept-findings.js";
 import { loadReport } from "./load-report.js";
 import { isIgnored, numberVisible } from "./number-visible.js";
 import type { RunRepositories } from "./run.js";
@@ -80,6 +81,7 @@ async function renumberAndRedraw(
       const { path } = await deps.annotator.annotate(
         { runId: run.id, page, viewport, screenshot: outcome.screenshot },
         visible,
+        { language: run.language },
       );
       if (path !== outcome.annotatedPath) {
         // A picture that failed when the page was captured has no path in the run: now it has one.
@@ -127,7 +129,7 @@ export async function setFindingState(
       "The analysis is still running: try again when it is over.",
     );
   }
-  const own = await deps.repos.findings.byRun(run.id);
+  const own = keptFindings(run, await deps.repos.findings.byRun(run.id));
   if (!own.some((finding) => finding.fingerprint === input.fingerprint)) {
     throw new FlawDotError("INVALID_INPUT", "No such problem in this run.");
   }
@@ -149,7 +151,7 @@ export async function setFindingState(
       if (other.id === run.id || other.status === "running" || deps.isActive?.(other.id) === true) {
         continue;
       }
-      const findings = await deps.repos.findings.byRun(other.id);
+      const findings = keptFindings(other, await deps.repos.findings.byRun(other.id));
       if (findings.some((finding) => finding.fingerprint === input.fingerprint)) {
         targets.push({ run: other, findings });
       }

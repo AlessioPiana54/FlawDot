@@ -46,6 +46,10 @@ export function readRect(value: unknown): ElementRect {
     rect.height < 0 ||
     !isNumber(rect.borderLeft) ||
     !isNumber(rect.borderTop) ||
+    !(rect.paddingLeft === undefined || isNumber(rect.paddingLeft)) ||
+    !(rect.paddingTop === undefined || isNumber(rect.paddingTop)) ||
+    !(rect.scaleX === undefined || (isNumber(rect.scaleX) && rect.scaleX > 0)) ||
+    !(rect.scaleY === undefined || (isNumber(rect.scaleY) && rect.scaleY > 0)) ||
     !isNumber(rect.scrollX) ||
     !isNumber(rect.scrollY)
   ) {
@@ -58,6 +62,10 @@ export function readRect(value: unknown): ElementRect {
     height: rect.height,
     borderLeft: rect.borderLeft,
     borderTop: rect.borderTop,
+    ...(rect.paddingLeft === undefined ? {} : { paddingLeft: rect.paddingLeft }),
+    ...(rect.paddingTop === undefined ? {} : { paddingTop: rect.paddingTop }),
+    ...(rect.scaleX === undefined ? {} : { scaleX: rect.scaleX }),
+    ...(rect.scaleY === undefined ? {} : { scaleY: rect.scaleY }),
     scrollX: rect.scrollX,
     scrollY: rect.scrollY,
   };
@@ -78,6 +86,10 @@ export async function boxOfPath(page: Page, path: ElementPath, guard: Guard): Pr
   // How far the top page is scrolled: the box is of the whole page, not of the window.
   let scrollX = 0;
   let scrollY = 0;
+  // How many pixels of the page make a pixel of the document walked: 1 for the page, other for an iframe that is drawn
+  // at another size (a transform or a zoom).
+  let scaleX = 1;
+  let scaleY = 1;
 
   for (const [index, step] of path.entries()) {
     const handle = await guard(
@@ -93,16 +105,22 @@ export async function boxOfPath(page: Page, path: ElementPath, guard: Guard): Pr
       }
       if (index === path.length - 1) {
         return {
-          x: originX + rect.left + scrollX,
-          y: originY + rect.top + scrollY,
-          width: rect.width,
-          height: rect.height,
+          x: originX + scaleX * rect.left + scrollX,
+          y: originY + scaleY * rect.top + scrollY,
+          width: scaleX * rect.width,
+          height: scaleY * rect.height,
         };
       }
       const inner = await guard(element.contentFrame());
       if (inner === null) return null;
-      originX += rect.left + rect.borderLeft;
-      originY += rect.top + rect.borderTop;
+      // The border and the padding of the iframe are drawn at its own scale; its rectangle is in the pixels of the
+      // document that holds it.
+      const iframeScaleX = rect.scaleX ?? 1;
+      const iframeScaleY = rect.scaleY ?? 1;
+      originX += scaleX * (rect.left + (rect.borderLeft + (rect.paddingLeft ?? 0)) * iframeScaleX);
+      originY += scaleY * (rect.top + (rect.borderTop + (rect.paddingTop ?? 0)) * iframeScaleY);
+      scaleX *= iframeScaleX;
+      scaleY *= iframeScaleY;
       frame = inner;
     } finally {
       await handle.dispose().catch(() => undefined);

@@ -46,7 +46,11 @@ the code with [graphify](https://github.com/safishamsi/graphify), and it is redr
 
 ![Dependency map of the modules of each package, one panel per package, from cli (top) to core-model (bottom); in each panel the entry module is at the top and the foundations are at the bottom](assets/code-map.svg)
 
-You can explore the whole repository the same way. The full knowledge graph is not committed (it is rebuilt locally),
+[`assets/graph-report.md`](assets/graph-report.md) is the report of the same graph, written from the code and the package READMEs:
+the main modules, the surprising connections between them and the questions the graph can answer. Read it first to see
+how the code is put together, and open only the files you need.
+
+You can explore the whole repository the same way. The full interactive graph is not committed (it is rebuilt locally),
 so it only exists after you generate it:
 
 ```bash
@@ -54,8 +58,7 @@ graphify . # builds graphify-out/ with GRAPH_REPORT.md, graph.html and graph.jso
 graphify query "where is the finding fingerprint computed?"
 ```
 
-Read `graphify-out/GRAPH_REPORT.md` first to see the main modules and how they connect, and open only the files you
-need.
+This also writes `graphify-out/GRAPH_REPORT.md`, the same kind of report as the one above, for your own copy.
 
 ## License
 

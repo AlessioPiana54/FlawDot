@@ -18,6 +18,7 @@ import {
 import type { AiSession } from "./ai-session.js";
 import type { EventChannel } from "./event-channel.js";
 import type { Limit } from "./limiter.js";
+import { saveEnd, startMonitor, type Liveness, type Monitor } from "./liveness.js";
 import { loadReport } from "./load-report.js";
 import { summarize } from "./report.js";
 import { runPairs } from "./scheduler.js";
@@ -25,7 +26,17 @@ import type { RunContext, Step, TaskResult } from "./task.js";
 
 export interface RunRepositories {
   readonly projects: Pick<ProjectRepository, "getOrCreate" | "list">;
-  readonly runs: Pick<RunRepository, "save" | "get" | "latestCompleted" | "list">;
+  readonly runs: Pick<
+    RunRepository,
+    | "save"
+    | "get"
+    | "latestCompleted"
+    | "list"
+    | "heartbeat"
+    | "requestCancel"
+    | "cancelRequested"
+    | "saveIfRunning"
+  >;
   readonly findings: Pick<
     FindingRepository,
     "saveAll" | "byRun" | "states" | "setState" | "deleteByCapture"
@@ -111,6 +122,10 @@ export interface ExecuteArgs {
   readonly concurrency: number;
   /** The places for captures in the whole kernel. */
   readonly limit: Limit;
+  /** How often the run says that it is alive, and looks for a request to stop it. */
+  readonly liveness: Liveness;
+  /** Stops the run, as a cancel of its handle does: a request to stop that another process wrote comes here. */
+  readonly stop: () => void;
 }
 
 /**
@@ -125,6 +140,7 @@ export interface ExecuteArgs {
 export async function executeRun(args: ExecuteArgs): Promise<RunSummary> {
   const { plan, runId, repos, signal, events, clock } = args;
   let run: Run | undefined;
+  let monitor: Monitor | undefined;
   try {
     const project = await repos.projects.getOrCreate(plan.projectOrigin);
     const [settings, states] = await Promise.all([
@@ -142,6 +158,7 @@ export async function executeRun(args: ExecuteArgs): Promise<RunSummary> {
       viewports: plan.viewports.map((name) => DEFAULT_VIEWPORTS[name]),
       pages: plan.pages,
       status: "running",
+      heartbeatAt: clock.now().toISOString(),
     };
     await repos.runs.save(started);
     run = started;
@@ -162,9 +179,34 @@ export async function executeRun(args: ExecuteArgs): Promise<RunSummary> {
     );
     ctx.emit({ type: "run_started", runId, total: pairs.length });
 
-    const results = await runPairs(pairs, args.steps, ctx, args.concurrency, args.limit);
+    // What each pair has finished, at its place in the plan: the beat carries it to the repository, so a run whose
+    // process dies still has the captures that were done, and can be ended as cancelled with them.
+    const finishedOutcomes = new Array<CaptureOutcome | undefined>(pairs.length).fill(undefined);
+    monitor = startMonitor({
+      runs: repos.runs,
+      runId,
+      clock,
+      liveness: args.liveness,
+      captures: () => finishedOutcomes.filter((outcome) => outcome !== undefined),
+      onStop: args.stop,
+    });
+    const results = await runPairs(
+      pairs,
+      args.steps,
+      ctx,
+      args.concurrency,
+      args.limit,
+      undefined,
+      (result, index) => {
+        if (result.kind !== "cancelled") finishedOutcomes[index] = result.outcome;
+      },
+    );
+    monitor.stop();
     // Interrupted: a task was cancelled, or the cancel came before one was started. A cancel after the last task is nothing.
-    const interrupted = results.some((r) => r === undefined || r.kind === "cancelled");
+    // A page that kept its rules but lost its AI to the cancel is interrupted too: the run did not do all that it was asked.
+    const interrupted = results.some(
+      (r) => r === undefined || r.kind === "cancelled" || (r.kind === "done" && r.aiCut === true),
+    );
 
     const finished = foldRun(
       started,
@@ -172,11 +214,13 @@ export async function executeRun(args: ExecuteArgs): Promise<RunSummary> {
       interrupted,
       clock.now(),
     );
-    await repos.runs.save(finished);
+    // Saved only if the run is still going: a process that took this one for an orphan has ended it, and its end stands.
+    const status = await saveEnd(repos.runs, finished);
     run = undefined; // saved as it ended: nothing is left to repair
-    ctx.emit({ type: "run_finished", runId, status: finished.status });
+    ctx.emit({ type: "run_finished", runId, status });
     return summarize(await loadReport(repos, runId, { compare: false }));
   } catch (error) {
+    monitor?.stop();
     if (run !== undefined) {
       // Best effort, and never instead of the real error: it is thrown below.
       await repos.runs

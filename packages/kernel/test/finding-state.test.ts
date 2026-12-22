@@ -48,6 +48,21 @@ const ignore = (
   change: { kind: "ignored", reason: "false_positive" } as const,
 });
 
+describe("the language of the legend of the picture", () => {
+  it("is the language of the report, when the picture is drawn in the run and when it is drawn again", async () => {
+    const annotator = fakeAnnotator();
+    const made = makeKernel({ analyzers: [returning(drafts())], annotator });
+    const handle = made.kernel.analyze({ ...makePlan(), language: "it" });
+    await collect(handle);
+    expect(annotator.calls.map((call) => call.language)).toEqual(["it"]);
+
+    const findings = await made.storage.findings.byRun(handle.runId);
+    const critical = findings.find((f) => f.severity === "critical")!;
+    await made.kernel.setFindingState(ignore(handle.runId, critical));
+    expect(annotator.calls.map((call) => call.language)).toEqual(["it", "it"]);
+  });
+});
+
 describe("setFindingState: ignore", () => {
   it("renumbers the rest 1..N, gives the ignored problem no number, and says so in the report", async () => {
     const { kernel, storage, runId: id, by } = await analyzed();

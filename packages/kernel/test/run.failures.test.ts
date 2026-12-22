@@ -328,6 +328,13 @@ describe("the storage that fails", () => {
               ? Promise.reject(new Error("CANARY disk full"))
               : inner.runs.save(run);
           },
+          // The end of a run that was going is saved with this one: it counts, and fails, as the save of the end.
+          saveIfRunning: (run) => {
+            saves += 1;
+            return saves === 2
+              ? Promise.reject(new Error("CANARY disk full"))
+              : inner.runs.saveIfRunning(run);
+          },
         },
       }),
     });
@@ -371,6 +378,10 @@ describe("the storage that fails", () => {
           save: (run) =>
             (saves += 1) === 1
               ? inner.runs.save(run)
+              : Promise.reject(new Error("CANARY disk gone")),
+          saveIfRunning: () =>
+            (saves += 1) === 1
+              ? Promise.reject(new Error("never the first"))
               : Promise.reject(new Error("CANARY disk gone")),
         },
       }),

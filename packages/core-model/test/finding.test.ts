@@ -432,3 +432,83 @@ describe("schemas", () => {
     expect(comparisonSchema.safeParse("changed").success).toBe(false);
   });
 });
+
+describe("fingerprint: an element in a shadow root or an iframe", () => {
+  const at = (selector: string): string =>
+    fingerprint({ ...base, location: { ...elementLocation, selector } });
+
+  it("matches the reference values (computed outside the code, as the ones above)", () => {
+    expect(at("x-card:nth-of-type(2) >>> button.css-1a2b3c.cta")).toBe(
+      "54d7b61f0c4fbd13b89b2c8c93f3772fba2605f53b173a00a50077247e5248b5",
+    );
+    expect(at("iframe |> x-card >>> button.cta")).toBe(
+      "8db035217dfcd23a8c0eb184fa1f7d24d0b8525cdb4a00d19b17d0715d0323c0",
+    );
+  });
+
+  it("takes away the positions and the generated classes of every piece of the path", () => {
+    expect(at("x-card:nth-child(3).css-9f8e7d >>> button.cta")).toBe(at("x-card >>> button.cta"));
+    expect(at("div:nth-of-type(2) >>> x-card:nth-of-type(5) >>> button:nth-child(1)")).toBe(
+      at("div >>> x-card >>> button"),
+    );
+  });
+
+  it("tells apart two elements that differ in the host or in the element inside", () => {
+    expect(at("x-card >>> button")).not.toBe(at("x-list >>> button"));
+    expect(at("x-card >>> button")).not.toBe(at("x-card >>> a"));
+    expect(at("x-card >>> button")).not.toBe(at("button"));
+    expect(at("x-card >>> button")).not.toBe(at("x-card |> button"));
+  });
+
+  it("reads a path that is not well made as the plain selector that it is", () => {
+    expect(at("a>>>b")).toBe(
+      fingerprint({ ...base, location: { ...elementLocation, selector: "a>>>b" } }),
+    );
+    expect(at("a >>> ")).not.toBe(at("a"));
+  });
+
+  it("is the same as before for every selector with no separator", () => {
+    expect(at("main > button.cta")).toBe(
+      "26ca36de30a18293d273aef575cf7a86ec452326d2c06fb02d4f4b44387bc2c4",
+    );
+    expect(at('[title=" >>> "]')).toBe(
+      fingerprint({
+        ...base,
+        location: { ...elementLocation, selector: normalizeSelector('[title=" >>> "]') },
+      }),
+    );
+  });
+});
+
+describe("fingerprint: the id of an iframe that a page generates", () => {
+  const at = (selector: string): string =>
+    fingerprint({ ...base, location: { ...elementLocation, selector } });
+
+  it("is not part of the fingerprint when it looks generated, in the pieces that lead to the element", () => {
+    expect(at("#ad-123456 |> button.buy")).toBe(at("#ad-987654 |> button.buy"));
+    // As the capture writes it, with the slashes of the id escaped.
+    expect(at("#google_ads_iframe_\\/123\\/slot_0 |> #ok")).toBe(
+      at("#google_ads_iframe_\\/987\\/slot_0 |> #ok"),
+    );
+    expect(at("#frame-3f9a1c2d |> #ok")).toBe(at("#frame-77be10aa |> #ok"));
+    expect(at("#h >>> #widget-12345 |> #ok")).toBe(at("#h >>> #widget-99999 |> #ok"));
+  });
+
+  it("keeps an id that is a word, and an id that is not in a piece that leads to the element", () => {
+    expect(at("#facade |> #ok")).not.toBe(at("#decade |> #ok"));
+    expect(at("#checkout |> #ok")).not.toBe(at("#payment |> #ok"));
+    expect(at("#frame |> #field-12345")).not.toBe(at("#frame |> #field-99999"));
+  });
+
+  it("does not change anything for a selector with no iframe in it", () => {
+    expect(at("#field-12345")).not.toBe(at("#field-99999"));
+    expect(at("#h-12345 >>> #b")).not.toBe(at("#h-99999 >>> #b"));
+    expect(at("main > button.cta")).toBe(
+      "26ca36de30a18293d273aef575cf7a86ec452326d2c06fb02d4f4b44387bc2c4",
+    );
+  });
+
+  it("still takes away the positions and generated classes of the pieces", () => {
+    expect(at("#f:nth-of-type(2).css-1a2b3c |> #ok")).toBe(at("#f |> #ok"));
+  });
+});

@@ -5,14 +5,19 @@ import * as z from "zod";
 // part has 48 bits.
 const ULID = /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/;
 
-/** One project per site: a host name, or `localhost-<port>`. Example: "example.com", "localhost-3000". */
+/**
+ * One project per site: the host name, and "~<port>" when the port is not the default one of the scheme. Examples:
+ * "example.com", "localhost~3000", "my_app~8080". A host name can hold "-" and "_" (Docker Compose names its services
+ * with "_") but never "~", so "localhost~3000" (a port) and "localhost-3000" (a host of that name) are two projects.
+ */
 export const projectIdSchema = z
   .string()
   .min(1)
   .max(253)
   .regex(
-    /^[a-z0-9][a-z0-9.-]*$/,
-    "Project ID must be a lowercase host name such as example.com or localhost-3000",
+    // The port is 1 to 65535, written as the URL parser writes it: no zero in front.
+    /^[a-z0-9_][a-z0-9._-]*(?:~(?:[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]))?$/,
+    "Project ID must be a lowercase host name such as example.com, with ~ and the port when it is not the default one, such as localhost~3000",
   )
   .brand<"ProjectId">();
 export type ProjectId = z.infer<typeof projectIdSchema>;

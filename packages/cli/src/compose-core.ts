@@ -17,11 +17,19 @@ import {
   type AiFulfiller,
   type AiMode,
   type Clock,
+  type KeyVault,
   type SettingsRepository,
 } from "@flawdot/core-model";
 import { createFetchHttpClient, createUrlDiscovery } from "@flawdot/discovery";
 import { createFlawDot, createNoAiFulfiller, type FlawDot } from "@flawdot/kernel";
-import { createDirectoryArtifactStore, createSqliteStorage } from "@flawdot/storage";
+import type { DiscoveryStore } from "@flawdot/mcp-server";
+import {
+  createDirectoryArtifactStore,
+  createKeyVault,
+  createPrivateTextFiles,
+  createSqliteStorage,
+} from "@flawdot/storage";
+import { createDiscoveryStore } from "./discovery-store.js";
 import { createIdGenerator, systemClock } from "./system.js";
 
 export interface KernelOptions {
@@ -36,6 +44,8 @@ export interface CoreOptions {
   readonly clock?: Clock;
   /** For a test: how the browser of the login starts, instead of a Chromium with a window. */
   readonly loginLaunch?: LoginSessionDeps["launch"];
+  /** For a test: the key that seals the saved logins, instead of the one in the keyring or the file of the home folder. */
+  readonly keyVault?: KeyVault;
 }
 
 /**
@@ -44,6 +54,8 @@ export interface CoreOptions {
  */
 export interface CoreGraph {
   readonly settings: Pick<SettingsRepository, "get">;
+  /** Where the pages that a discovery found are kept, for the MCP server of a later start. */
+  readonly discoveries: DiscoveryStore;
   /**
    * `ai` says who answers the AI for the mode of a plan. By default nobody does, and then the step of the AI does not
    * run: the AI analyzers are in the kernel all the time, and a plan without AI never asks them.
@@ -59,7 +71,11 @@ export function composeCore(options: CoreOptions): CoreGraph {
   // The runs, the sites and the settings are in the database of the home folder: they outlive the process, and the web
   // app and the MCP server share them. It is opened here, so a folder that cannot hold it stops FlawDot at the start.
   const storage = createSqliteStorage({ home: options.home, clock });
-  const artifacts = createDirectoryArtifactStore(join(options.home, "artifacts"));
+  // The logins are sealed with a key of the keyring (or a file of the home folder). The key is not asked here: it is asked
+  // the first time a login is saved or read, so a start that never uses a login never wakes a locked keychain.
+  const artifacts = createDirectoryArtifactStore(join(options.home, "artifacts"), {
+    keys: options.keyVault ?? createKeyVault({ home: options.home }),
+  });
   const browser = options.browser ?? createChromiumProvider();
   const input = { id: "url" as const, ...createUrlCapture({ browser, artifacts, clock }) };
   // The discovery reads the pages that a script builds in the same browser as the captures: one Chromium, which `close()` closes.
@@ -85,8 +101,15 @@ export function composeCore(options: CoreOptions): CoreGraph {
   const analyzer = createAxeAnalyzer({ catalog: defaultCatalog, wcag: WCAG_CRITERIA });
   const annotator = createSharpAnnotator({ artifacts });
 
+  // What a discovery found is kept next to the logins, in a folder of its own that only the user can open.
+  const discoveries = createDiscoveryStore({
+    files: createPrivateTextFiles({ root: join(options.home, "discoveries") }),
+    clock,
+  });
+
   return {
     settings: storage.settings,
+    discoveries,
     createKernel: (entry, kernelOptions) =>
       createFlawDot({
         entry,

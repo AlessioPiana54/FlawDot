@@ -1,13 +1,18 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FlawDotError } from "@flawdot/core-model";
 import { ManualClock, makeRun } from "@flawdot/test-support";
 import { createSqliteStorage } from "../src/index.js";
 import { openDatabase } from "../src/sqlite/db.js";
 import type { Restrict } from "../src/secrets/restrict.js";
 import { useSqliteHomes } from "./sqlite.support.js";
+
+// These tests start child processes (`node`, `git`, `icacls`), and starting one takes seconds when every core is busy
+// with the browser tests of a full `check:task`. Measured in such a run: the file took 3.9 s for 9 cases, the default limit is 5 s.
+// 30 s is more than twice the worst case seen, so a slow machine does not fail a test that only waits for a process.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 // The database holds the pages that were checked and what was found on them. On Windows a file takes the access list of
 // its folder, and SQLite makes `-wal` and `-shm` itself, so the three files are made, empty, and restricted before it opens.

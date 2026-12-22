@@ -17,9 +17,19 @@ import {
 } from "./find-pages.js";
 import type { HttpClient } from "./http.js";
 import { inspectTemplates, type TemplateGroup } from "./inspect.js";
-import { createRenderSession } from "./rendered.js";
+import { createRenderSession, loginNote } from "./rendered.js";
 
 type Option = DiscoveryResult["options"][number];
+
+/**
+ * The template of a page alone: its path, and the route of a router with a hash after it (`/#/about`, `/app/#/about`),
+ * as `singlePagePlan` of core-model writes it. A route is the only fragment that `normalizeUrl` keeps.
+ */
+function pageTemplate(url: string): string {
+  const path = pathOf(url);
+  const hash = url.indexOf("#");
+  return hash === -1 ? path : `${path === "/" ? "" : path}/${url.slice(hash)}`;
+}
 
 const target = (page: FoundPage, templateKey: string, templateSize: number): PageTarget => ({
   url: page.url,
@@ -77,7 +87,7 @@ export function createUrlDiscovery(deps: {
 
       if (opts.coverage === "page") {
         const [page] = found.pages;
-        const key = pathOf(found.entry);
+        const key = pageTemplate(found.entry);
         return {
           origin: found.origin,
           totalFound: found.totalFound,
@@ -129,6 +139,13 @@ export function createUrlDiscovery(deps: {
           message: `The site has ${String(representatives.length)} templates and the limit is ${String(opts.limit)} pages: the recommended option covers ${String(opts.limit)} of them, the entry page's and the largest.`,
           count: left,
         });
+      }
+      // The pages that the check of the templates read in the browser can ask for a login too.
+      const logins = render?.logins ?? 0;
+      if (logins > 0) {
+        const at = notes.findIndex((n) => n.code === "login_required");
+        if (at === -1) notes.push(loginNote(logins));
+        else notes[at] = loginNote(logins);
       }
       if (inspected.unverified > 0) {
         notes.push({

@@ -21,9 +21,17 @@ It depends on `@flawdot/core-model`, `@axe-core/playwright`, `axe-core` (pinned,
    - otherwise the element is measured on the live page, and the mark with the same box (within 1 px), or the
      smallest mark that holds it, is used (`markForBox` in core-model; axe writes `nth-child` and the capture
      `nth-of-type`, so the selectors rarely match);
-   - an element in an iframe or in a shadow root is measured by its path (`boxOf` takes the path that axe gives), and
-     lands on the smallest mark that holds it: the iframe, which the capture numbers, or the text or control that
-     contains the shadow host;
+   - an element in a shadow root: axe writes its target as `[["#host", "#inside"]]`, which is written `#host >>> #inside`
+     (`formatSelectorPath` of core-model), and capture numbers the elements of an open shadow root with exactly that
+     selector style, so the mark with that selector is used when there is one. The selectors of axe are not always the
+     ones that capture builds (`:nth-child` against `:nth-of-type`), so the shortcut works only sometimes; when it
+     does not, the element is measured and, because the element inside has its own mark, `markForBox` gives that mark
+     (the same box) before the host;
+   - an element in an iframe: axe writes its target as `["#frame", "#field"]`, which is written `#frame |> #field`, and
+     capture numbers the elements of an iframe with that selector style. The shortcut and the fallback are the ones of
+     the shadow roots (the mark with that selector, else the element is measured and lands on the smallest mark that
+     holds it, which is now the element itself). The `html` or `body` of the document in an iframe is about the iframe:
+     it lands on the circle of the iframe;
    - `html` and `body`, an element that cannot be measured, and one that no mark holds, give a finding on the page,
      with no circle.
 5. `axeResultsToDrafts` makes the drafts. It is pure, and it is the part that the browser-free tests exercise.
@@ -39,7 +47,7 @@ up for the appendix of the report.
 | `category`, `source`          | always `accessibility`, and `{ kind: "rule", engine: "axe-core", ruleId }`                                                                                                                                                                                       |
 | `severity`                    | axe impact: critical and serious are Critical, moderate is Medium, minor is Low; except that a `best-practice` rule is always Low and `target-size` is Medium                                                                                                    |
 | `ruleKey`                     | the axe rule id                                                                                                                                                                                                                                                  |
-| `title`, `explanation`, `fix` | the catalog of FlawDot (30 rules, see "The catalog"), else the Italian text of axe in Italian, else the `help`, `description` and failure summary of axe in English                                                                                              |
+| `title`, `explanation`, `fix` | the catalog of FlawDot (91 rules, see "The catalog"), else the Italian text of axe in Italian, else the `help`, `description` and failure summary of axe in English                                                                                              |
 | `evidence`                    | in English or Italian: contrast (`#c9c9c9 on #f7f5ff, 1.53:1 (needs 4.5:1)`), a missing accessible name, a target that is too small, an invalid language code, an unknown ARIA role or attribute, an ARIA attribute that is not allowed; nothing for other rules |
 | `principle`                   | the WCAG criterion from the tags (`wcag143` is 1.4.3, `wcag1411` is 1.4.11), with its name in English or Italian; a best practice has no code                                                                                                                    |
 | `location`                    | the mark's own selector and box, with `count` = the number of elements of the rule; or the page                                                                                                                                                                  |
@@ -52,19 +60,21 @@ elements are measured in one analysis; the rest are left out and only counted in
 
 ## The catalog
 
-`src/catalog/en.json` and `src/catalog/it.json` hold the title, the explanation and the fix of 30 common rules, written
+`src/catalog/en.json` and `src/catalog/it.json` hold the title, the explanation and the fix of the 91 rules that axe runs, written
 by FlawDot. They are loaded by `src/default-catalog.ts` (`defaultCatalog`), which is built when the module loads: a
 file that is wrong (a blank text, a text over the limits of a finding, a key that was not asked for) stops the program
-at start, and the error names the language, never the text. For a rule that is not in the catalog:
+at start, and the error names the language, never the text. For a rule that is not in the catalog (today none of the rules that axe runs with the tags of the analyzer is left out:
+a test says so, so a rule that a new axe adds fails it until it has a text; this holds for the rules that axe does not run
+here, such as the deprecated `duplicate-id`, and for anything that comes from another source):
 
 - in Italian, the title and the explanation are the `help` and the `description` that axe wrote in `locales/it.json`,
-  and the fix is the title (axe has no fix text). If axe has no Italian text for the rule (`aria-tab-name`,
-  `summary-name`), or the entry is not usable, the finding keeps the English text of axe;
+  and the fix is the title (axe has no fix text). If axe has no Italian text for the rule, or the entry is not usable,
+  the finding keeps the English text of axe;
 - in English, the finding keeps the English text of axe, which already ran in English.
 
 The Italian file of axe is the data of a dependency, so what is not usable is skipped instead of failing. To add a rule,
 add the same key to both files; a test checks that both have exactly the rules that the contract lists, that every rule
-is one that axe really runs, that Italian is not a copy of English, and that no text has a marker of unfinished work.
+is one that axe really runs and that every rule that axe runs is there, that no fix is a copy of its title, that Italian is not a copy of English, and that no text has a marker of unfinished work.
 `evidenceFor` and `principleFor` write in the language of the report too.
 
 ## Hostile pages
@@ -83,10 +93,10 @@ the page.
 
 ## Known limits
 
-- A shadow root has no mark of its own: capture numbers the elements of the document, not the ones inside a shadow
-  root, and the host is usually a plain element. A finding about it has a circle only when a mark holds the host
-  (a paragraph or a control that contains it); otherwise it is a finding of the page. A closed shadow root is not
-  reached at all (neither does axe reach into it).
+- A closed shadow root is not reached at all (neither does axe reach into it), and capture reads open ones down to 5
+  levels: a finding below that goes to the smallest mark that holds the host, or to the page.
+- An iframe that capture could not read (more than 20 in a page, more than 3 levels deep, one that does not answer, or
+  one that a CSS transform scales) has its findings on the iframe, as before.
 - A page can have more elements than the budget; the ones beyond it are only counted.
 - axe 4.14 has no rule for duplicate ids, so there is no evidence for them. Evidence exists for the families listed
   above; any other is added one extractor at a time, after checking the shape of the data in a real result.

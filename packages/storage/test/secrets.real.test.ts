@@ -1,8 +1,11 @@
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import type { SecretStore } from "@flawdot/core-model";
 import { afterAll, describe, expect, it } from "vitest";
 import { runSecretStoreContract } from "@flawdot/test-support";
 import { createSecretStore } from "../src/secrets/create.js";
+import { createKeyVault } from "../src/secrets/key-vault.js";
 import { CANARY, makeFolder, noRestrict, removeFolder } from "./secrets.support.js";
 
 // The real keyring of the system, with a service name that no one else uses, always cleaned. It runs where the keyring
@@ -10,6 +13,7 @@ import { CANARY, makeFolder, noRestrict, removeFolder } from "./secrets.support.
 // when its keychain is open (a locked one can ask for a password, and the probe has a timeout), and not on a Linux
 // runner, which has no Secret Service (the file is chosen there, and the other tests prove that).
 
+const service = randomUUID();
 const stores: SecretStore[] = [];
 const folders: string[] = [];
 
@@ -108,5 +112,31 @@ describe.skipIf(!works)("the keyring of the system, where one answers", () => {
     await store.clearApiKey();
 
     expect(await store.getApiKey()).toBeNull();
+  });
+});
+
+// The key that seals the saved logins, in the same real keyring, under a service name of its own.
+describe.skipIf(!works)("the key of the saved logins, in the keyring of the system", () => {
+  it("is made once, found again by a new vault, and forgotten when it is cleared", async () => {
+    const home = makeFolder();
+    folders.push(home);
+    const make = () =>
+      createKeyVault(
+        { home },
+        { service: `flawdot-test-${service}`, probeTimeoutMs: 8000, restrict: noRestrict },
+      );
+    const vault = make();
+    try {
+      expect(await vault.get()).toBeNull();
+      const key = await vault.getOrCreate();
+      expect(key).toHaveLength(32);
+      expect(await make().get()).toEqual(key);
+      expect(existsSync(join(home, "session-key"))).toBe(false); // it is in the keyring, not in a file
+
+      await vault.clear();
+      expect(await make().get()).toBeNull();
+    } finally {
+      await vault.clear().catch(() => undefined);
+    }
   });
 });

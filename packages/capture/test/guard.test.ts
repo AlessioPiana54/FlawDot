@@ -26,4 +26,32 @@ describe("createGuard", () => {
     await guard(Promise.resolve("done"));
     expect(Date.now() - started).toBeLessThan(1000); // a timer left running would also keep the process alive
   });
+
+  it("stops waiting, with CANCELLED, when the signal of the capture aborts", async () => {
+    const controller = new AbortController();
+    const guard = createGuard("https://example.com/", 60_000, controller.signal);
+    const waiting = rejectionOf(guard(never()));
+    controller.abort();
+    expect(await waiting).toMatchObject({ code: "CANCELLED" });
+  });
+
+  it("does not start work on a signal that has already aborted", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const guard = createGuard("https://example.com/", 60_000, controller.signal);
+    expect(await rejectionOf(guard(never()))).toMatchObject({ code: "CANCELLED" });
+  });
+
+  it("lets go of the signal when the work ends, whether it worked or not", async () => {
+    const listeners = new Set<() => void>();
+    const signal = {
+      aborted: false,
+      addEventListener: (_type: "abort", listener: () => void) => listeners.add(listener),
+      removeEventListener: (_type: "abort", listener: () => void) => listeners.delete(listener),
+    };
+    const guard = createGuard("https://example.com/", 60_000, signal);
+    await guard(Promise.resolve(1));
+    await rejectionOf(guard(Promise.reject(new Error("nope"))));
+    expect(listeners.size).toBe(0);
+  });
 });

@@ -2,7 +2,14 @@
 // them. They stay whole: each module that uses one narrows it with `Pick<>` to what it needs. The contract tests
 // that every adapter of a port must pass are in `@flawdot/test-support`; each adapter runs them in its own tests.
 import type { AiAnalysisRequest } from "./ai-request.js";
-import type { Capture, Project, Run, ViewportName } from "./domain.js";
+import type {
+  Capture,
+  CaptureOutcome,
+  Project,
+  ReportLanguage,
+  Run,
+  ViewportName,
+} from "./domain.js";
 import type { Finding, FindingState } from "./finding.js";
 import type { FindingId, ProjectId, RunId } from "./ids.js";
 import type { AiAnalysisResponse } from "./schemas.js";
@@ -73,6 +80,36 @@ export interface RunRepository {
    */
   latestCompleted(projectId: ProjectId, before?: RunId): Promise<Run | null>;
   list(projectId: ProjectId): Promise<Run[]>;
+  /**
+   * Says that the process of a run is alive, and, with `captures`, keeps what the run has captured so far (so a run that
+   * is left running by a process that dies still has its finished captures). True when the run is going and was written;
+   * false, and nothing written, when the run is over or does not exist: the process that beats learns that someone ended
+   * its run. It rewrites only the beat and the captures, never the rest of the run.
+   *
+   * With `ifBeatBefore` the beat is written only if the run has none, or its beat is older than that time: it is how a
+   * process takes a run that nobody makes. Of two processes that take the same run at once, one gets true and the other
+   * false (the run is alive now), because the check and the write are one step.
+   */
+  heartbeat(
+    runId: RunId,
+    at: Date,
+    captures?: readonly CaptureOutcome[],
+    ifBeatBefore?: Date,
+  ): Promise<boolean>;
+  /**
+   * Asks the process that makes the run to stop it, from any process that shares the repository. True when the request is
+   * recorded (a run that is going; asking twice is the same request); false when the run is over, with nothing recorded.
+   * A run that does not exist is INVALID_INPUT. The request is taken away when the run is saved as over.
+   */
+  requestCancel(runId: RunId): Promise<boolean>;
+  /** Whether a stop was asked for the run and the run is still going. False for a run that does not exist. */
+  cancelRequested(runId: RunId): Promise<boolean>;
+  /**
+   * Saves `run` only if the stored run is still "running": the way to close a run whose process is gone without
+   * overwriting the end that a process that is alive may be saving at the same moment. True when it was saved. False
+   * when the run is over or does not exist. A run under another project is INVALID_INPUT, as in `save`.
+   */
+  saveIfRunning(run: Run): Promise<boolean>;
 }
 
 export interface FindingRepository {
@@ -104,6 +141,20 @@ export interface SecretStore {
 }
 
 /**
+ * The 32-byte key that seals the saved logins of the user, one per FlawDot home, made the first time a login is saved.
+ * It is not the API key: another entry, another format. Every failure of the store that holds it is a `FlawDotError`
+ * with the code `INTERNAL` and a fixed message (no path, no value, no text of the system).
+ */
+export interface KeyVault {
+  /** The key, or `null` when there is none (or what is stored is not a key). Rejects when the store cannot answer. */
+  get(): Promise<Uint8Array | null>;
+  /** The key, made and kept if there was none. Two callers, in one process or in two, get the same key. */
+  getOrCreate(): Promise<Uint8Array>;
+  /** Removes the key. A login that was sealed with it can no longer be read: the user logs in again. */
+  clear(): Promise<void>;
+}
+
+/**
  * What the annotator reads of a capture: where the picture is and which page and viewport it shows. A whole `Capture`
  * fits, and so does one built from a saved run, which is how a picture is drawn again after a problem is ignored.
  */
@@ -111,7 +162,12 @@ export type AnnotatorCapture = Pick<Capture, "runId" | "page" | "viewport" | "sc
 
 /** Draws the numbered circles on the screenshot. Findings that are ignored or have no number get no circle. */
 export interface Annotator {
-  annotate(capture: AnnotatorCapture, findings: readonly Finding[]): Promise<{ path: string }>;
+  /** `options.language` is the language of the legend (English if not given): the language of the report. */
+  annotate(
+    capture: AnnotatorCapture,
+    findings: readonly Finding[],
+    options?: { readonly language?: ReportLanguage },
+  ): Promise<{ path: string }>;
 }
 
 /**
@@ -137,8 +193,9 @@ export interface ArtifactStore {
   sessionPath(projectId: ProjectId): string;
   clearSession(projectId: ProjectId): Promise<void>;
   /**
-   * Saves the login of a project, replacing the one that was there. The file is private to the user and is never written
-   * half: a reader sees the old login or the new one. A state that is not valid is refused and nothing is written. Every
+   * Saves the login of a project, replacing the one that was there. The file is private to the user, is sealed with the
+   * key of a `KeyVault` (what is in it is not readable without that key), and is never written half: a reader sees the
+   * old login or the new one. A state that is not valid is refused and nothing is written. Every
    * error has a fixed message that names no path and no value.
    */
   saveSession(projectId: ProjectId, state: SessionState): Promise<void>;

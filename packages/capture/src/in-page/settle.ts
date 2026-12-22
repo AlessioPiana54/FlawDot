@@ -31,6 +31,11 @@ export function scrollToTop(): void {
   window.scrollTo(0, 0);
 }
 
+/** The height of the window of the document, in CSS pixels: the step of the scroll that loads what is lazy. */
+export function viewportHeight(): number {
+  return window.innerHeight;
+}
+
 /**
  * Scrolls through the page, one screen at a time, so that what loads when it comes into view does (lazy images,
  * content that an observer fills in), and waits for the images that were started. The page is left wherever the

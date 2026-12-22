@@ -1,4 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { listenOnSafePort } from "./listen.js";
 
 export interface TestServer {
   /** "http://127.0.0.1:<port>": the system chooses the port, and nothing but this machine can reach it. */
@@ -22,7 +23,7 @@ export async function startServer(handler: Handler): Promise<TestServer> {
     });
     handler(request, response, origin);
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenOnSafePort(server);
   const address = server.address();
   if (address === null || typeof address === "string") throw new Error("no port");
   origin = `http://127.0.0.1:${String(address.port)}`;

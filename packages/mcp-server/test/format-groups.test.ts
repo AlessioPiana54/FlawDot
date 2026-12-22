@@ -61,6 +61,16 @@ describe("selectorTail", () => {
     );
   });
 
+  it("leaves the path of an element in a shadow root as it is, and keeps the end of it when it is cut", () => {
+    expect(selectorTail("#card >>> #inner >>> a:nth-of-type(1)", 80)).toBe(
+      "#card >>> #inner >>> a:nth-of-type(1)",
+    );
+    const long = `${"x-card >>> ".repeat(20)}#inner >>> a.go`;
+    const tail = selectorTail(long, 40);
+    expect(tail.endsWith("#inner >>> a.go")).toBe(true);
+    expect(Array.from(tail).length).toBeLessThanOrEqual(41);
+  });
+
   it("puts one space where the page has lines, tabs or several spaces", () => {
     expect(selectorTail("ul\n  >\tli   a", 80)).toBe("ul > li a");
   });

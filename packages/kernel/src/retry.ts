@@ -17,6 +17,7 @@ import { loadReport } from "./load-report.js";
 import { summarize } from "./report.js";
 import { foldOutcomes, type RunRepositories } from "./run.js";
 import { runPairs, type Pair } from "./scheduler.js";
+import { isOrphan, saveEnd, startMonitor, type Liveness, type Monitor } from "./liveness.js";
 import { newTask, type RunContext, type Step } from "./task.js";
 
 export interface RetryArgs {
@@ -32,6 +33,10 @@ export interface RetryArgs {
   readonly events: EventChannel;
   readonly concurrency: number;
   readonly limit: Limit;
+  /** To tell a run that another process is making from one whose process is gone. */
+  readonly liveness: Liveness;
+  /** Stops the retry, as a cancel of its handle does: a request to stop that another process wrote comes here. */
+  readonly stop: () => void;
 }
 
 const refuse = (message: string): never => {
@@ -71,9 +76,36 @@ function resolvePair(
  */
 export async function executeRetry(args: RetryArgs): Promise<RunSummary> {
   const { runId, repos, events, clock } = args;
+  let monitor: Monitor | undefined;
   try {
     const run = await repos.runs.get(runId);
+    // A run that is going, in this process or in another, is not made again under its feet. One that nobody makes any
+    // more (no beat for a while) is: the capture ends it as partial.
+    if (run.status === "running" && !isOrphan(run, clock.now(), args.liveness.orphanAfterMs)) {
+      refuse("That analysis is still going on in another process.");
+    }
     const { pair } = resolvePair(run, args.url, args.viewport);
+    // A run that nobody makes is taken by this retry: it beats, so that nobody else takes it or closes it as an orphan, and
+    // it can be asked to stop. The taking is one step in the repository: of two retries that start together, one gets the
+    // run and the other is told that it is going. A run that is over has no beat and nothing to stop.
+    if (run.status === "running") {
+      const now = clock.now();
+      const taken = await repos.runs.heartbeat(
+        runId,
+        now,
+        undefined,
+        new Date(now.getTime() - args.liveness.orphanAfterMs),
+      );
+      if (!taken) refuse("That analysis is still going on in another process.");
+      monitor = startMonitor({
+        runs: repos.runs,
+        runId,
+        clock,
+        liveness: args.liveness,
+        captures: () => [],
+        onStop: args.stop,
+      });
+    }
     const [settings, states] = await Promise.all([
       repos.settings.get(),
       repos.findings.states(run.projectId),
@@ -94,11 +126,16 @@ export async function executeRetry(args: RetryArgs): Promise<RunSummary> {
     const [result] = await runPairs([pair], args.steps, ctx, args.concurrency, args.limit, (p) =>
       newTask(p.target, p.viewport, { replacing: true }),
     );
+    monitor?.stop();
     if (result === undefined || result.kind === "cancelled") {
       // A run that was left "running" by a process that died is partial, and is saved so: nothing else will end it.
-      const status = run.status === "running" ? "partial" : run.status;
+      let status = run.status === "running" ? "partial" : run.status;
       if (status !== run.status) {
-        await repos.runs.save({ ...run, status, finishedAt: clock.now().toISOString() });
+        status = await saveEnd(repos.runs, {
+          ...run,
+          status,
+          finishedAt: clock.now().toISOString(),
+        });
       }
       ctx.emit({ type: "run_finished", runId, status });
       return summarize(await loadReport(repos, runId, { compare: false }));
@@ -130,10 +167,14 @@ export async function executeRetry(args: RetryArgs): Promise<RunSummary> {
       { interrupted: missing > 0 && latest.status === "cancelled", incomplete: missing > 0 },
       clock.now(),
     );
-    await repos.runs.save(finished);
-    ctx.emit({ type: "run_finished", runId, status: finished.status });
+    const status =
+      latest.status === "running"
+        ? await saveEnd(repos.runs, finished)
+        : (await repos.runs.save(finished), finished.status);
+    ctx.emit({ type: "run_finished", runId, status });
     return summarize(await loadReport(repos, runId, { compare: false }));
   } catch (error) {
+    monitor?.stop();
     throw error instanceof FlawDotError
       ? error
       : new FlawDotError(

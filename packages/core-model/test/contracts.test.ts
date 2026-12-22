@@ -211,6 +211,10 @@ describe("the ports towards the infrastructure", () => {
       get: async () => run,
       latestCompleted: async () => null,
       list: async () => [run],
+      heartbeat: async () => true,
+      requestCancel: async () => true,
+      cancelRequested: async () => false,
+      saveIfRunning: async () => true,
     } satisfies RunRepository;
     const findings = {
       saveAll: async () => undefined,

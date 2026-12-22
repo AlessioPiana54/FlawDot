@@ -1,6 +1,7 @@
 import type { AbortSignalLike } from "@flawdot/core-model";
 import type { FoundPage, SearchTrace } from "./find-pages.js";
 import { cancelled, type HttpClient } from "./http.js";
+import { isRoutedAddress } from "./normalize.js";
 import { templatePatterns } from "./pattern.js";
 import { CONCURRENCY, mapLimit } from "./pool.js";
 import type { RenderSession } from "./rendered.js";
@@ -81,7 +82,10 @@ export async function inspectTemplates(input: InspectInput): Promise<Inspected> 
     const plan: string[] = [];
     for (const members of largestFirst) {
       if (members.length < 2) continue;
-      const missing = pickSamples(members).filter((url) => !have(url) && !tried.has(url));
+      // The text of a page of a router with a hash is the text of the entry: only a browser shows its structure.
+      const missing = pickSamples(members).filter(
+        (url) => !have(url) && !tried.has(url) && (browser !== undefined || !isRoutedAddress(url)),
+      );
       if (missing.length > budget) continue;
       plan.push(...missing);
       budget -= missing.length;

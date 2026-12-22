@@ -8,7 +8,7 @@ import it from "./catalog/it.json" with { type: "json" };
 const axeItalian: unknown = createRequire(import.meta.url)("axe-core/locales/it.json");
 
 /**
- * The catalog that FlawDot ships: 30 rules in English and in Italian, then the Italian of axe. It is built when the
+ * The catalog that FlawDot ships: 91 rules in English and in Italian, then the Italian of axe. It is built when the
  * module is loaded, so a catalog that is wrong stops the program at start, never in the middle of an analysis.
  */
 export const defaultCatalog: RuleCatalog = createRuleCatalog({ own: { en, it }, axeItalian });

@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "tldts": "7.6.6",
     "zod": "4.6.7"
   }
 }

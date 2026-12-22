@@ -84,15 +84,35 @@ export function pathOf(url: string): string {
 }
 
 /**
+ * The fragment of an address when it is the path of a router with a hash (`#/blog/a`, `#!/blog/a`), with no slash at the
+ * end of that path; "" for any other fragment (a place in the page) and for the root of the router (`#/`, `#!/`), which is
+ * the page itself. The same rule as the one of discovery, so that the pages it finds are the pages that are analyzed.
+ */
+function routeOf(hash: string): string {
+  const marker = hash.startsWith("#!/") ? "#!" : hash.startsWith("#/") ? "#" : "";
+  if (marker === "") return "";
+  const rest = hash.slice(marker.length);
+  const query = rest.indexOf("?");
+  const path = query === -1 ? rest : rest.slice(0, query);
+  let end = path.length;
+  while (end > 1 && path.charCodeAt(end - 1) === 47) end -= 1;
+  const trimmed = path.slice(0, end);
+  const search = query === -1 ? "" : rest.slice(query);
+  return trimmed === "/" && (search === "" || search === "?") ? "" : marker + trimmed + search;
+}
+
+/**
  * An address with its spelling made the same: the host in lower case, the default port and the empty path written
- * out, and no fragment (the part after "#" is not sent to the server, so it is not another page). Two addresses that
+ * out, and no fragment (the part after "#" is not sent to the server, so it is not another page), except the path of a
+ * router with a hash (`#/pricing`, `#!/pricing`), which a browser draws as another page of the site. Two addresses that
  * give the same answer from this are one page. An address that cannot be read is given back as it is.
  */
 export function canonicalAddress(url: string): string {
   if (!URL.canParse(url)) return url;
   const address = new URL(url);
+  const route = routeOf(address.hash);
   address.hash = "";
-  return address.href;
+  return address.href + route;
 }
 
 export function isFlawDotError(value: unknown): value is FlawDotError {

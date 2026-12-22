@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { rejectionOf } from "@flawdot/test-support";
@@ -396,5 +396,152 @@ describe("one key through several runs of the program", () => {
 
     expect(await third.store.getApiKey()).toBe(`${CANARY}-1`); // the key that was there, not a mix of the two
     expect(keyring.value).toBe(`${CANARY}-1`);
+  });
+});
+
+// The web app and Claude Code are two processes: one can move the key while the other sets a new one. Here the two are two
+// stores of one process over the same folder and the same keyring, and the order is forced; `secrets.race.e2e.ts` starts
+// real processes.
+describe("two programs that change the key at the same time", () => {
+  const lockedStart = (home: string, keyring: FakeKeyring, lockTimeoutMs = 5000) =>
+    createSecretStore(
+      { home },
+      {
+        loadKeyring: keyringModule(keyring),
+        restrict: noRestrict,
+        probeTimeoutMs: 200,
+        operationTimeoutMs: 5000,
+        lockTimeoutMs,
+      },
+    );
+
+  /** The first write into the keyring waits until `release` is called; `reached` says that it has begun. */
+  function holdFirstWrite(keyring: FakeKeyring) {
+    const set = keyring.setPassword.bind(keyring);
+    let release = (): void => undefined;
+    let reached = (): void => undefined;
+    const begun = new Promise<void>((resolve) => (reached = resolve));
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    let first = true;
+    keyring.setPassword = async (password) => {
+      if (first) {
+        first = false;
+        reached();
+        await gate;
+      }
+      return set(password);
+    };
+    return { begun, release };
+  }
+
+  it("does not let a move write over a key that the other program set after it", async () => {
+    const home = newFolder();
+    const keyring = fakeKeyring();
+    await createFileSecretStore(join(home, "secret"), noRestrict).setApiKey(`${CANARY}-old`);
+    const { begun, release } = holdFirstWrite(keyring);
+
+    const mover = lockedStart(home, keyring); // moves the old key, and stops inside the write
+    await begun;
+    const setter = (async () => {
+      const { store } = await lockedStart(home, keyring);
+      await store.setApiKey(`${CANARY}-new`);
+    })();
+    setTimeout(release, 100);
+    await Promise.all([mover, setter]);
+
+    expect(keyring.value).toBe(`${CANARY}-new`);
+    expect(existsSync(join(home, "secret"))).toBe(false);
+    expect(await (await lockedStart(home, keyring)).store.getApiKey()).toBe(`${CANARY}-new`);
+    expect(existsSync(join(home, "secret.lock"))).toBe(false);
+  });
+
+  it("waits for the other program to finish, then sets the key", async () => {
+    const home = newFolder();
+    const keyring = fakeKeyring();
+    const { store } = await lockedStart(home, keyring);
+    writeFileSync(join(home, "secret.lock"), "another process");
+    setTimeout(() => rmSync(join(home, "secret.lock")), 150);
+    const started = Date.now();
+
+    await store.setApiKey(CANARY);
+
+    expect(Date.now() - started).toBeGreaterThanOrEqual(100);
+    expect(keyring.value).toBe(CANARY);
+  });
+
+  it("says that another program is changing the key when the lock stays with it, and changes nothing", async () => {
+    const home = newFolder();
+    const keyring = fakeKeyring(`${CANARY}-old`);
+    const { store } = await lockedStart(home, keyring, 100);
+    writeFileSync(join(home, "secret.lock"), "another process");
+
+    const set = await rejectionOf(() => store.setApiKey(`${CANARY}-new`));
+    const clear = await rejectionOf(() => store.clearApiKey());
+
+    for (const error of [set, clear]) {
+      expect(error).toMatchObject({
+        code: "INTERNAL",
+        message: "The API key is being changed by another process",
+      });
+    }
+    expect(keyring.value).toBe(`${CANARY}-old`);
+  });
+
+  it("leaves the file, which still wins, when another program holds the lock at the start", async () => {
+    const home = newFolder();
+    const keyring = fakeKeyring(`${CANARY}-old`);
+    await createFileSecretStore(join(home, "secret"), noRestrict).setApiKey(`${CANARY}-new`);
+    writeFileSync(join(home, "secret.lock"), "another process");
+
+    const { store, backend } = await lockedStart(home, keyring, 100);
+
+    expect(backend).toBe("keyring");
+    expect(keyring.value).toBe(`${CANARY}-old`); // not moved now
+    expect(await store.getApiKey()).toBe(`${CANARY}-new`); // and still the key
+  });
+
+  it("locks the file of a system with no keyring too", async () => {
+    const home = newFolder();
+    const { store, backend } = await createSecretStore(
+      { home },
+      {
+        loadKeyring: () => Promise.reject(new Error("nothing")),
+        restrict: noRestrict,
+        lockTimeoutMs: 100,
+      },
+    );
+    writeFileSync(join(home, "secret.lock"), "another process");
+
+    const error = await rejectionOf(() => store.setApiKey(CANARY));
+
+    expect(backend).toBe("file");
+    expect(error.message).toBe("The API key is being changed by another process");
+    expect(existsSync(join(home, "secret"))).toBe(false);
+  });
+
+  it("says that the lock could not be made when the data folder is not a folder, and never says the path", async () => {
+    const parent = newFolder();
+    const home = join(parent, "home");
+    const { store } = await createSecretStore(
+      { home },
+      { loadKeyring: () => Promise.reject(new Error("nothing")), restrict: noRestrict },
+    );
+    writeFileSync(home, "a file where the folder should be");
+
+    const error = await rejectionOf(() => store.setApiKey(CANARY));
+
+    expect(error).toMatchObject({
+      code: "INTERNAL",
+      message: "The lock of the API key could not be made",
+    });
+    expect(shown(error)).not.toContain(parent);
+  });
+
+  it("refuses a key that is not valid before it asks for the lock", async () => {
+    const home = newFolder();
+    const { store } = await lockedStart(home, fakeKeyring(), 100);
+    writeFileSync(join(home, "secret.lock"), "another process");
+
+    expect((await rejectionOf(() => store.setApiKey(" "))).code).toBe("INVALID_INPUT");
   });
 });

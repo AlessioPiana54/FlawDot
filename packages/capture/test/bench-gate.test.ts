@@ -3,7 +3,12 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// These tests start child processes (`node`, `git`, `icacls`), and starting one takes seconds when every core is busy
+// with the browser tests of a full `check:task`. Measured in such a run: the file took 7.4 s for 18 cases, the default limit is 5 s.
+// 30 s is more than twice the worst case seen, so a slow machine does not fail a test that only waits for a process.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 // The gate of the benchmarks lives in scripts/, which is not a package; the tests of scripts live here, with the
 // first benchmark (B3) that it judges.

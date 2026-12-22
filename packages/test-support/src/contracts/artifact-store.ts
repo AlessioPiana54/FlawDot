@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
-import { basename, dirname, isAbsolute, relative } from "node:path";
+import { basename, dirname, isAbsolute, join, relative } from "node:path";
 import { SESSION_LIMITS, type RunId, type SessionState } from "@flawdot/core-model";
 import { describe, expect, it } from "vitest";
 import { rejectionOf, throwOf } from "../errors.js";
@@ -89,6 +89,45 @@ export function runArtifactStoreContract(factory: ArtifactStoreFactory): void {
 
     it("rejects the name of an export that has no extension", () => {
       expect(throwOf(() => store().pathFor(run, "export", "report")).code).toBe("INVALID_INPUT");
+    });
+
+    // Windows and macOS keep "Report.pdf" and "report.pdf" as one file: the second would overwrite the first there.
+    it("refuses an export whose name differs from another only in letter case, and hands out the same name again", () => {
+      const first = store().pathFor(run, "export", "Report.pdf");
+
+      expect(throwOf(() => store().pathFor(run, "export", "report.pdf")).code).toBe(
+        "INVALID_INPUT",
+      );
+      expect(throwOf(() => store().pathFor(run, "export", "REPORT.PDF")).code).toBe(
+        "INVALID_INPUT",
+      );
+      expect(store().pathFor(run, "export", "Report.pdf")).toBe(first);
+      expect(basename(first)).toBe("Report.pdf");
+    });
+
+    it("refuses a name that differs only in letter case from a file that is already in the folder", () => {
+      const exports = dirname(store().pathFor(run, "export", "other.pdf"));
+      writeFileSync(join(exports, "Summary.md"), "x");
+      const pages = dirname(store().pathFor(run, "screenshot", "page"));
+      writeFileSync(join(pages, "Home.png"), "x");
+
+      const error = throwOf(() => store().pathFor(run, "export", "summary.md"));
+
+      expect(error.code).toBe("INVALID_INPUT");
+      expect(error.message).not.toContain("summary");
+      expect(throwOf(() => store().pathFor(run, "screenshot", "home")).code).toBe("INVALID_INPUT");
+      expect(basename(store().pathFor(run, "export", "Summary.md"))).toBe("Summary.md");
+    });
+
+    it("keeps names in letter case apart across runs and kinds: they are different files", () => {
+      const paths = [
+        store().pathFor(run, "export", "Report.pdf"),
+        store().pathFor(runId(2), "export", "report.pdf"),
+        store().pathFor(run, "screenshot", "Page"),
+        store().pathFor(run, "marked", "page"),
+      ];
+
+      expect(new Set(paths.map((path) => path.toLowerCase())).size).toBe(paths.length);
     });
 
     it.each([

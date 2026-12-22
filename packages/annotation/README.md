@@ -28,8 +28,11 @@ only through the `Annotator` port of core-model.
 Sizes are in CSS pixels and are multiplied by `screenshot.width / viewport.width`, so a capture at a pixel ratio of 2 gets
 marks twice as big in the file: they take the same share of the picture. The numbers inside the circles are drawn
 from outlines of Atkinson Hyperlegible Bold, each digit in a cell of the same width; a number wider than its disc is
-made smaller. The legend (the second code of severity, next to the size of the disc) is in the bottom right corner and
-is left out when there is no circle or the picture is too small.
+made smaller. The legend (the second code of severity, next to the size of the disc) is in the bottom right corner unless
+that covers the frame of an element; then it goes to the bottom left, the top right, the top left, or the middle of the
+bottom or top edge, the first that covers nothing (the one that covers least if none is free). It is in the language of the
+report (`annotate(capture, findings, { language })`, English if not given: "Critical, Medium, Low" or "Critica, Media,
+Bassa"), and is left out when there is no circle or the picture is too small.
 
 Boxes that are not tidy are handled: an element partly outside the picture is framed where it is in the picture, an
 element wholly outside gets no circle, and an element with no size is framed as a small square.
@@ -61,9 +64,9 @@ above 1000 ms).
 
 ## Known limits
 
-- The legend sits in the bottom right corner, so an element there can be under it. The layout keeps circles off the legend,
-  not the elements.
-- On a page with very many findings in a small area, circles can overlap when no free place is left; the arrows stay at 45
-  or 90 degrees.
-- The legend is in English; the labels are outlines of a few letters.
+- A line holds one circle (the arrow of a farther circle would run through a nearer one), so after the five usual lines
+  more circles on the same element go on three more straight lines and on other points of the edges of the frame
+  (4 slots on each of 8 directions). Ten problems on an element of the usual size, on a wide one and on a small one stay
+  apart, each with its own arrow. An element that is small and at a corner of the picture has fewer lines that fit: past
+  them the circles overlap, because an arrow that points at the element cannot be told apart otherwise.
 - A finding in a shadow root or an iframe is drawn on the box that the capture measured for it (the host, or the iframe).

@@ -4,7 +4,7 @@ import { useFixture, withSecondInstance, type RepositoriesFactory } from "../har
 
 /**
  * What every `ProjectRepository` must do. A project is one site: the id comes from the origin (a host name,
- * and "-<port>" when the port is not the default of the scheme), so the same site is always the same project.
+ * and "~<port>" when the port is not the default of the scheme), so the same site is always the same project.
  */
 export function runProjectRepositoryContract(factory: RepositoriesFactory<"projects">): void {
   describe("ProjectRepository contract", () => {
@@ -24,23 +24,23 @@ export function runProjectRepositoryContract(factory: RepositoriesFactory<"proje
     it("names a project of localhost after its port", async () => {
       const project = await projects().getOrCreate("http://localhost:3000");
 
-      expect(project.id).toBe("localhost-3000");
+      expect(project.id).toBe("localhost~3000");
       expect(project.origin).toBe("http://localhost:3000");
     });
 
     it("names a project of any host after its port when the port is not the default one", async () => {
       expect((await projects().getOrCreate("https://example.com:8443")).id).toBe(
-        "example.com-8443",
+        "example.com~8443",
       );
-      expect((await projects().getOrCreate("http://example.com:8080")).id).toBe("example.com-8080");
+      expect((await projects().getOrCreate("http://example.com:8080")).id).toBe("example.com~8080");
     });
 
     it.each([
       ["a default port that is written out", "http://example.com:80", "example.com"],
       ["the default port of https that is written out", "https://example.com:443", "example.com"],
-      ["a dot at the end of the host", "http://localhost.:3000", "localhost-3000"],
-      ["capital letters in the host", "http://LocalHost:3000", "localhost-3000"],
-      ["an IPv4 address", "http://127.0.0.1:8080", "127.0.0.1-8080"],
+      ["a dot at the end of the host", "http://localhost.:3000", "localhost~3000"],
+      ["capital letters in the host", "http://LocalHost:3000", "localhost~3000"],
+      ["an IPv4 address", "http://127.0.0.1:8080", "127.0.0.1~8080"],
       ["a host in other letters than ASCII", "https://bücher.example", "xn--bcher-kva.example"],
     ])("reads the id of a project from %s", async (_label, origin, id) => {
       expect((await projects().getOrCreate(origin)).id).toBe(id);
@@ -64,6 +64,20 @@ export function runProjectRepositoryContract(factory: RepositoriesFactory<"proje
 
       expect(second.origin).toBe("http://example.com");
       expect(second.createdAt).toBe("2026-01-01T00:00:00.000Z");
+    });
+
+    it("tells a port of localhost apart from a host whose name ends with a dash and the same digits", async () => {
+      const port = await projects().getOrCreate("http://localhost:3000");
+      const host = await projects().getOrCreate("http://localhost-3000");
+
+      expect(port.id).toBe("localhost~3000");
+      expect(host.id).toBe("localhost-3000");
+      expect(await projects().list()).toHaveLength(2);
+    });
+
+    it("accepts a host with an underscore, as Docker Compose names its services", async () => {
+      expect((await projects().getOrCreate("http://my_app:3000")).id).toBe("my_app~3000");
+      expect((await projects().getOrCreate("http://my_app")).id).toBe("my_app");
     });
 
     it("tells two ports of one host apart", async () => {

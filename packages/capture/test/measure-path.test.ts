@@ -83,3 +83,63 @@ describe("readRect: what the page script returns for an element", () => {
     );
   });
 });
+
+describe("readRect: the padding of an element", () => {
+  const rect = {
+    left: 1,
+    top: 2,
+    width: 30,
+    height: 40,
+    borderLeft: 1,
+    borderTop: 1,
+    scrollX: 0,
+    scrollY: 0,
+  };
+
+  it("keeps it when the page gives it, and leaves it out when it does not", () => {
+    expect(readRect({ ...rect, paddingLeft: 7, paddingTop: 5 })).toEqual({
+      ...rect,
+      paddingLeft: 7,
+      paddingTop: 5,
+    });
+    expect("paddingLeft" in readRect(rect)).toBe(false);
+  });
+
+  it.each([
+    ["a padding that is not a number", { paddingLeft: "7" }],
+    ["a padding that is not finite", { paddingTop: Infinity }],
+  ])("refuses %s", (_name, extra) => {
+    expect(() => readRect({ ...rect, ...extra })).toThrow(/could not be read/);
+  });
+});
+
+describe("readRect: the scale of an element", () => {
+  const rect = {
+    left: 1,
+    top: 2,
+    width: 30,
+    height: 40,
+    borderLeft: 1,
+    borderTop: 1,
+    scrollX: 0,
+    scrollY: 0,
+  };
+
+  it("keeps it when the page gives it, and leaves it out when it does not", () => {
+    expect(readRect({ ...rect, scaleX: 0.5, scaleY: 2 })).toEqual({
+      ...rect,
+      scaleX: 0.5,
+      scaleY: 2,
+    });
+    expect("scaleX" in readRect(rect)).toBe(false);
+  });
+
+  it.each([
+    ["a scale that is not a number", { scaleX: "1" }],
+    ["a scale of zero", { scaleY: 0 }],
+    ["a negative scale", { scaleX: -1 }],
+    ["a scale that is not finite", { scaleY: Infinity }],
+  ])("refuses %s", (_name, extra) => {
+    expect(() => readRect({ ...rect, ...extra })).toThrow(/could not be read/);
+  });
+});

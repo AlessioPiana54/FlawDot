@@ -285,6 +285,16 @@ describe("flawdot_discover: the notes", () => {
     expect(text).toContain(expected);
   });
 
+  it("says to log in and search again when pages asked for a login", async () => {
+    const c = await start({ kernel: { discover: scripted(withNote(note("login_required", 2))) } });
+
+    const text = textOf(await discover(c));
+
+    expect(text).toContain("2 pages asked for a login");
+    expect(text).toContain("flawdot_login");
+    expect(text).toContain("flawdot_discover again");
+  });
+
   it("gives the count of the pages that a note is about", async () => {
     const c = await start({ kernel: { discover: scripted(withNote(note("rendered_links", 7))) } });
 

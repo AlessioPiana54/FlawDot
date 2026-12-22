@@ -37,7 +37,7 @@ if (font.unitsPerEm !== EXPECTED_UNITS_PER_EM) {
 }
 
 const DIGITS = "0123456789";
-const LEGEND = "Critical Medium Low";
+const LEGEND = "Critical Medium Low Critica Media Bassa";
 const characters = Array.from(new Set((DIGITS + LEGEND).split(""))).sort();
 
 const glyphs = {};

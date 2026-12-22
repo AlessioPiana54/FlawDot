@@ -26,6 +26,8 @@ import { groupByRule, suggestionLists } from "./report-groups.js";
 
 export interface ReportInput {
   readonly run: Run;
+  /** For a run that is going: whether its process is alive. Left out for a run that is over. */
+  readonly liveness?: "alive" | "orphaned";
   /** The findings saved for the run. */
   readonly findings: readonly Finding[];
   /** The "ignore" states of the project, by fingerprint. */
@@ -176,6 +178,7 @@ export function buildReport(input: ReportInput): ReportData {
       language: run.language,
       startedAt: run.startedAt,
       finishedAt: run.finishedAt,
+      ...(input.liveness === undefined ? {} : { liveness: input.liveness }),
     },
     weights,
     ...(previous === undefined || comparison === undefined

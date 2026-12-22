@@ -64,3 +64,6 @@ jobs:
       # The built file of the cli (`flawdot mcp`), started as a real process over real pipes with a real Chromium.
       - name: Built cli
         run: pnpm --filter @flawdot/cli test:dist
+      # The slow tests of storage: real processes that start together and change the API key at the same time.
+      - name: Storage races
+        run: pnpm --filter @flawdot/storage test:e2e

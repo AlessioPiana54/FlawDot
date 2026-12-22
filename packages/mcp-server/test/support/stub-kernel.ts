@@ -4,7 +4,7 @@ import type { FlawDot } from "@flawdot/kernel";
 /** The parts of the kernel that a test does not script. */
 export type UnscriptedKernel = Pick<
   FlawDot,
-  "estimate" | "discover" | "login" | "history" | "projects" | "setFindingState"
+  "estimate" | "discover" | "login" | "history" | "projects" | "setFindingState" | "cancelRun"
 >;
 
 const notScripted = (name: string) =>
@@ -23,4 +23,5 @@ export const stubKernel = (): UnscriptedKernel => ({
   history: notScripted("history"),
   projects: notScripted("projects"),
   setFindingState: notScripted("setFindingState"),
+  cancelRun: notScripted("cancelRun"),
 });

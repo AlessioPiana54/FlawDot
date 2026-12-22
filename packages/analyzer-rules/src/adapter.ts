@@ -3,6 +3,7 @@ import {
   FIX_MAX,
   SELECTOR_MAX,
   TITLE_MAX,
+  formatSelectorPath,
   markForBox,
   type Box,
   type Capture,
@@ -52,6 +53,20 @@ interface Placed {
   placement: Placement;
 }
 
+const isDocumentRoot = (selector: unknown): boolean =>
+  typeof selector === "string" && ["html", "body"].includes(selector.trim().toLowerCase());
+
+/**
+ * What a finding about the `html` or the `body` of a document in an iframe is about: the iframe, which is the
+ * element of the page that holds that document and the only one that can have a circle for it. Any other target is
+ * its own. (`html` and `body` of the page itself, a target of one step, are the page: see `place`.)
+ */
+function ownerOfDocument(target: ElementPath): ElementPath {
+  return target.length > 1 && isDocumentRoot(target[target.length - 1])
+    ? target.slice(0, -1)
+    : target;
+}
+
 /**
  * For each rule, the elements that are looked at and where each one goes; what is to be measured is known from this.
  * Deterministic, so the targets to measure and the drafts agree. An element beyond the 50 of its rule is left out. An
@@ -66,14 +81,17 @@ function plan(results: ParsedAxeResults, elements: readonly Element[]): Placed[]
   const wanted = new Set<string>();
 
   const place = (node: ParsedNode): Placement => {
-    const { target } = node;
-    // One selector of the page: `html` and `body` are the page, and a mark may have the same selector.
+    const target = ownerOfDocument(node.target);
+    // One selector of the page: `html` and `body` are the page.
     const only = target.length === 1 && typeof target[0] === "string" ? target[0] : undefined;
-    if (only !== undefined) {
-      if (["html", "body"].includes(only.trim().toLowerCase())) return { kind: "page" };
-      const same = bySelector.get(only);
-      if (same !== undefined) return { kind: "element", element: same };
+    if (only !== undefined && ["html", "body"].includes(only.trim().toLowerCase())) {
+      return { kind: "page" };
     }
+    // A mark may have the same selector: for an element in a shadow root the capture wrote it as `#host >>> #inside`,
+    // which is the text of the path of axe. Not every selector of axe is one of ours, so this is a shortcut that works
+    // sometimes; when it does not, the element is measured and lands on the smallest mark that holds it.
+    const same = bySelector.get(formatSelectorPath(target));
+    if (same !== undefined) return { kind: "element", element: same };
     if (target.flat().some((selector) => selector.length > SELECTOR_MAX)) return { kind: "page" };
     const key = targetKey(target);
     if (!wanted.has(key) && wanted.size >= TARGETS_MEASURED_MAX) return { kind: "page" };

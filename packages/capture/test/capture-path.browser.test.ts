@@ -165,3 +165,18 @@ describe("an iframe is a mark of the capture", () => {
     expect(frame).toMatchObject({ tag: "iframe", box: at(50, 100, 310, 210) });
   });
 });
+
+describe("the elements in an iframe are marks of the capture, with the box that boxOf measures for them", () => {
+  it.each([
+    ["#frame |> #inner", at(95, 135, 80, 24)],
+    ["#frame |> #deeper", at(65, 175, 150, 60)],
+    ["#frame |> #deeper |> #deepest", at(72, 180, 30, 12)],
+  ])("numbers %s", (selector, expected) => {
+    const found = host.capture.elements.find((entry) => entry.selector === selector);
+    expect(found?.box).toEqual(expected);
+  });
+
+  it("does not say that an iframe was left out when all were read", () => {
+    expect(host.capture.truncation?.frames).toBeUndefined();
+  });
+});

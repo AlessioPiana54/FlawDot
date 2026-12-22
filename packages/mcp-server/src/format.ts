@@ -154,6 +154,19 @@ const STATUS_TEXT = {
 const UNFINISHED_TEXT =
   "not finished here (saved as running: the server that started it stopped, or another FlawDot process is working on it; what is below was captured so far)";
 
+// The same, when the kernel can tell whether the process of the run is alive: a run that another process makes, or one that nobody makes any more.
+const OTHER_PROCESS_TEXT =
+  "going on in another FlawDot process (not followed by this server; what is below was captured so far: call flawdot_next again later, or flawdot_cancel to stop it)";
+const ORPHANED_TEXT =
+  "not finished, and nobody is making it: the process that started it stopped (what is below was captured before; flawdot_cancel closes it as cancelled)";
+
+const unfinishedText = (liveness: "alive" | "orphaned" | undefined): string =>
+  liveness === "alive"
+    ? OTHER_PROCESS_TEXT
+    : liveness === "orphaned"
+      ? ORPHANED_TEXT
+      : UNFINISHED_TEXT;
+
 export interface DescribedReport {
   readonly text: string;
   /** The files of the annotated pictures that go with the text, in the order the text calls them image 1, 2, … */
@@ -385,7 +398,7 @@ export function describeReport(
       ? "Site score: — (nothing was analyzed)"
       : `Site score: ${String(site.score)}/100 (${BAND_LABEL[site.band]})`;
   const head = [
-    `FlawDot analysis ${options.unfinished === true && run.status === "running" ? UNFINISHED_TEXT : STATUS_TEXT[run.status]} · run ${run.id}`,
+    `FlawDot analysis ${options.unfinished === true && run.status === "running" ? unfinishedText(run.liveness) : STATUS_TEXT[run.status]} · run ${run.id}`,
     `${siteScore} · ${String(site.pagesAnalyzed)} of ${String(site.pagesTotal)} captures analyzed`,
   ];
   // A category that does not apply on any page that was captured is not a gap: each page says "n/a" for it.

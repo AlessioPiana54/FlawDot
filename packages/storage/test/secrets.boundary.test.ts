@@ -42,13 +42,13 @@ describe("the native keyring", () => {
     expect(sources.map(rel)).toEqual(["packages/storage/src/secrets/create.ts"]);
   });
 
-  // The cli will declare it too, as a dependency of the published package, when it composes the store: add its
-  // package.json here then.
-  it("is a dependency of the storage package only", () => {
+  // The cli declares it too, as a dependency of the published package: the bundle cannot hold a native module, so `npx flawdot`
+  // installs it beside the bundle.
+  it("is a dependency of the storage package and of the cli, which is published", () => {
     const owners = all
       .filter((path) => path.endsWith(`${sep}package.json`) && !path.includes("node_modules"))
       .filter((path) => NAMED.test(readFileSync(path, "utf8")))
       .map(rel);
-    expect(owners).toEqual(["packages/storage/package.json"]);
+    expect(owners).toEqual(["packages/cli/package.json", "packages/storage/package.json"]);
   });
 });

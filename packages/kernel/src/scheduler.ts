@@ -61,6 +61,7 @@ export async function runTask(
       ...(Object.keys(task.promptVersions).length > 0
         ? { promptVersions: task.promptVersions }
         : {}),
+      ...(task.aiCut === true ? { aiCut: true as const } : {}),
     };
   } catch (error) {
     // Once the user has cancelled, whatever the work throws is that: the browser is closed under it.
@@ -101,14 +102,18 @@ export function runPairs(
   concurrency: number,
   limit: Limit,
   task: (pair: Pair) => TaskState = (pair) => newTask(pair.target, pair.viewport),
+  /** Told the result of each task as it ends, with the place of its pair: a run keeps what is finished while it goes. */
+  onResult?: (result: TaskResult, index: number) => void,
 ): Promise<(TaskResult | undefined)[]> {
   return mapPool(
     pairs,
     concurrency,
-    (pair) =>
+    (pair, index) =>
       limit(async (): Promise<TaskResult> => {
         if (ctx.signal.aborted) return { kind: "cancelled" };
-        return runTask(steps, task(pair), ctx);
+        const result = await runTask(steps, task(pair), ctx);
+        onResult?.(result, index);
+        return result;
       }, ctx.signal).catch((error: unknown): TaskResult => {
         // Left the queue because of the cancel: it never had a place, and it is a cancelled pair, not a failure.
         if (ctx.signal.aborted && error instanceof FlawDotError && error.code === "CANCELLED") {

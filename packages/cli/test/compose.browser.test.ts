@@ -8,6 +8,7 @@ import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { composeCore } from "../src/compose-core.js";
 import { composeMcp } from "../src/compose-mcp.js";
+import { listenOnSafePort } from "@flawdot/test-support";
 
 // The one test of the whole chain with a real browser: Chromium, axe, the picture with its circles, the shrunk picture
 // in the result of the tool. `pnpm browsers` installs Chromium once per machine.
@@ -31,7 +32,7 @@ beforeEach(async () => {
     response.setHeader("content-type", "text/html");
     response.end(PAGE);
   });
-  await new Promise<void>((resolve) => web.listen(0, "127.0.0.1", resolve));
+  await listenOnSafePort(web);
   const address = web.address();
   url = `http://127.0.0.1:${String(typeof address === "object" && address !== null ? address.port : 0)}/`;
 });
@@ -149,7 +150,7 @@ describe("discover, with the browser of the composition", () => {
       response.setHeader("content-type", "text/html");
       response.end(request.url === "/" ? SPA : "<!doctype html><title>Page</title><p>Hello</p>");
     });
-    await new Promise<void>((resolve) => app.listen(0, "127.0.0.1", resolve));
+    await listenOnSafePort(app);
     const address = app.address();
     const origin = `http://127.0.0.1:${String(typeof address === "object" && address !== null ? address.port : 0)}`;
     const core = composeCore({ home });

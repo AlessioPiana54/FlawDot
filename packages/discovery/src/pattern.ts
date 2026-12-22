@@ -1,3 +1,5 @@
+import { languageForms } from "./languages.js";
+
 const NUMBER = /^\d+$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** A Mongo id and a ULID have a digit in them in practice, and a word of the same length does not need to be read as one. */
@@ -17,33 +19,45 @@ const isId = (segment: string): boolean =>
   NUMBER.test(segment) || UUID.test(segment) || OBJECT_ID.test(segment) || ULID.test(segment);
 
 /**
- * Whether a first segment is a language. With the languages that the pages declare, it is one when it is a declared
- * code or the language of a declared code (`pt-br` and `pt` for `pt-BR`), in any case: `/ai` is a folder on a site that
- * says it is in `en` and `it`. With none declared, it is the shape of a language.
+ * Whether a first segment is a language. With the languages that the pages declare, it is one when it is a way of
+ * writing a declared code ({@link languageForms}: `pt-br` and `pt` for `pt-BR`; `zh-hant-tw`, `zh-hant`, `zh-tw` and `zh`
+ * for `zh-Hant-TW`), in any case: `/ai` is a folder on a site that says it is in `en` and `it`. With none declared, it
+ * is the shape of a language.
  */
 function languageTest(declared: ReadonlySet<string> | undefined): (segment: string) => boolean {
   if (declared === undefined || declared.size === 0) return (segment) => LANGUAGE.test(segment);
   const known = new Set<string>();
-  for (const code of declared) {
-    const lower = code.toLowerCase();
-    known.add(lower);
-    known.add(lower.split("-")[0] ?? lower);
-  }
+  for (const code of declared) for (const form of languageForms(code)) known.add(form);
   return (segment) => known.has(segment.toLowerCase());
 }
 
 /**
- * The root of the site for the pages: `/` itself, and `/en` when the first segment is a language. The pages that are
- * directly in it (`/about`, `/contact`, `/en/pricing`) are separate templates, however many there are.
+ * The segment that stands for the start of the path of a router with a hash (`#/` or `#!/`): a path segment can never
+ * be one, because a `#` in a path is written `%23`.
  */
-const isRootLike = (prefix: readonly string[], isLanguage: (segment: string) => boolean): boolean =>
-  prefix.length === 0 || (prefix.length === 1 && isLanguage(prefix[0] ?? ""));
+const isMarker = (segment: string): boolean => segment === "#" || segment === "#!";
+
+/**
+ * The root of the site for the pages: `/` itself, and `/en` when the first segment is a language; and the root of a
+ * router with a hash (`/#`, `/#/en`), which is a site of its own. The pages that are directly in it (`/about`,
+ * `/contact`, `/en/pricing`, `/#/pricing`) are separate templates, however many there are.
+ */
+function isRootLike(prefix: readonly string[], isLanguage: (segment: string) => boolean): boolean {
+  const rest = prefix.slice(prefix.findLastIndex(isMarker) + 1);
+  return rest.length === 0 || (rest.length === 1 && isLanguage(rest[0] ?? ""));
+}
 
 interface Parsed {
   readonly url: string;
   readonly segments: string[];
   readonly query: string;
 }
+
+const segmentsOf = (path: string): string[] =>
+  path
+    .split("/")
+    .filter(Boolean)
+    .map((segment) => (isId(segment) ? ID : segment));
 
 function parse(url: string): Parsed | null {
   let parsed: URL;
@@ -52,14 +66,19 @@ function parse(url: string): Parsed | null {
   } catch {
     return null;
   }
-  const names = [...new Set(parsed.searchParams.keys())].sort();
+  const names = new Set(parsed.searchParams.keys());
+  const segments = segmentsOf(parsed.pathname);
+  // The path of a router with a hash goes on the path of the page: `/#/blog/a` is `/`, `#`, `blog`, `a`.
+  const route = /^(#!?)(\/[^?]*)(?:\?(.*))?$/.exec(parsed.hash);
+  if (route !== null) {
+    segments.push(route[1] ?? "#", ...segmentsOf(route[2] ?? ""));
+    for (const name of new URLSearchParams(route[3] ?? "").keys()) names.add(name);
+  }
+  const sorted = [...names].sort();
   return {
     url,
-    segments: parsed.pathname
-      .split("/")
-      .filter(Boolean)
-      .map((segment) => (isId(segment) ? ID : segment)),
-    query: names.length === 0 ? "" : `?${names.join("&")}`,
+    segments,
+    query: sorted.length === 0 ? "" : `?${sorted.join("&")}`,
   };
 }
 
@@ -90,14 +109,21 @@ export function templatePatterns(
       groups.set(key, [...(groups.get(key) ?? []), index]);
     });
     for (const members of groups.values()) {
-      const children = new Set(members.map((index) => pages[index]?.segments[level]));
+      // The start of the path of a router with a hash is no child of a folder: it stays, and does not make one collapse.
+      const children = new Set(
+        members.flatMap((index) => {
+          const child = pages[index]?.segments[level];
+          return child === undefined || isMarker(child) ? [] : [child];
+        }),
+      );
       const prefix = written[members[0] ?? 0] ?? [];
       const collapse =
         !isRootLike(prefix, isLanguage) &&
         children.size >= 2 &&
         [...children].some((child) => child !== ID);
       for (const index of members) {
-        written[index]?.push(collapse ? SLUG : (pages[index]?.segments[level] ?? ""));
+        const segment = pages[index]?.segments[level] ?? "";
+        written[index]?.push(collapse && !isMarker(segment) ? SLUG : segment);
       }
     }
   }

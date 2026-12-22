@@ -1,6 +1,8 @@
 import { join } from "node:path";
-import type { SecretStore } from "@flawdot/core-model";
+import { FlawDotError, type SecretStore } from "@flawdot/core-model";
 import { assertApiKey } from "./api-key.js";
+import { secretError } from "./errors.js";
+import { LockBusyError, withFileLock, type FileLockOptions } from "./file-lock.js";
 import { createFileSecretStore, type FileSecretStore } from "./file.js";
 import {
   KEYRING_ACCOUNT,
@@ -21,6 +23,9 @@ export interface SecretStoreOptions {
 
 const PROBE_TIMEOUT_MS = 3000;
 const OPERATION_TIMEOUT_MS = 15000;
+const LOCK_TIMEOUT_MS = 5000;
+// More than two calls of the keyring at their longest (a move is a write and a read back), as for the login key.
+const LOCK_STALE_MS = 45_000;
 
 /** What the tests can replace. `loadKeyring` is the only place that names `@napi-rs/keyring`. */
 export interface SecretStoreInternals {
@@ -31,6 +36,10 @@ export interface SecretStoreInternals {
   /** How long each later call has to answer. Default 15000. */
   readonly operationTimeoutMs?: number;
   readonly restrict?: Restrict;
+  /** How long to wait for another process that is changing the key. Default 5000. */
+  readonly lockTimeoutMs?: number;
+  /** A lock older than this is the lock of a process that is gone. Default 45000. */
+  readonly staleLockMs?: number;
 }
 
 export interface KeyringModule {
@@ -42,7 +51,7 @@ export interface KeyringModule {
 }
 
 /** Loaded here and nowhere else (`secrets.boundary.test.ts`). A platform with no native binary makes this import reject. */
-const loadNativeKeyring = (): Promise<KeyringModule> => import("@napi-rs/keyring");
+export const loadNativeKeyring = (): Promise<KeyringModule> => import("@napi-rs/keyring");
 
 /**
  * The key goes in the keyring of the system when there is one that answers, and in a file only the user can read when
@@ -53,21 +62,63 @@ const loadNativeKeyring = (): Promise<KeyringModule> => import("@napi-rs/keyring
  *
  * The file is written only while the keyring cannot be used, so a key in it is newer than the one in the keyring: it
  * wins, and is moved into the keyring (written, read back, and only then removed).
+ *
+ * The web app and Claude Code are two processes, and both can start, move the key, set it or clear it at the same time.
+ * Every change (the move, a set, a clear) is made under the lock file `<home>/secret.lock` (see `withFileLock`), so a move
+ * never writes into the keyring a key that a set of another process has just replaced, and never removes a file that
+ * another process has just written. Reads take no lock: the file is replaced in one rename.
  */
 export async function createSecretStore(
   options: SecretStoreOptions,
   internals: SecretStoreInternals = {},
 ): Promise<{ store: SecretStore; backend: SecretBackend }> {
-  const file = createFileSecretStore(join(options.home, "secret"), internals.restrict);
+  const path = join(options.home, "secret");
+  const file = createFileSecretStore(path, internals.restrict);
+  const lock = {
+    path: `${path}.lock`,
+    timeoutMs: internals.lockTimeoutMs ?? LOCK_TIMEOUT_MS,
+    staleMs: internals.staleLockMs ?? LOCK_STALE_MS,
+  };
   const connection = await connect(internals);
   if (connection === null) {
-    return { store: file, backend: "file" };
+    return { store: locked(file, lock), backend: "file" };
   }
   const entry = bounded(connection.entry, internals.operationTimeoutMs ?? OPERATION_TIMEOUT_MS);
   if (file.exists()) {
-    await migrate(file, entry, connection.key);
+    await migrate(file, entry, connection.key, lock);
   }
-  return { store: fileFirst(createKeyringSecretStore(entry), file), backend: "keyring" };
+  return {
+    store: locked(fileFirst(createKeyringSecretStore(entry), file), lock),
+    backend: "keyring",
+  };
+}
+
+type SecretLock = FileLockOptions & { readonly path: string };
+
+/** Runs `work` under the lock of the key. A lock that stays with another process, or cannot be made, is a fixed message. */
+function underLock<T>(lock: SecretLock, work: () => Promise<T>): Promise<T> {
+  return withFileLock(lock.path, lock, work).catch((error: unknown) => {
+    if (error instanceof FlawDotError) {
+      throw error;
+    }
+    throw secretError(
+      error instanceof LockBusyError
+        ? "The API key is being changed by another process"
+        : "The lock of the API key could not be made",
+    );
+  });
+}
+
+/** The same store, with every change under the lock. A key that is refused is refused before the lock is asked. */
+function locked(store: SecretStore, lock: SecretLock): SecretStore {
+  return {
+    getApiKey: () => store.getApiKey(),
+    setApiKey: async (key) => {
+      assertApiKey(key); // a rejected promise, as from any other store
+      await underLock(lock, () => store.setApiKey(key));
+    },
+    clearApiKey: () => underLock(lock, () => store.clearApiKey()),
+  };
 }
 
 /** The entry, and what it holds, if it can be made and answers a first read in time; otherwise `null`: use the file. */
@@ -91,27 +142,32 @@ async function connect(
 
 /**
  * Best effort: anything that goes wrong leaves the file as it was, and `fileFirst` still finds the key in it. `current`
- * is what the keyring holds: a keyring that gives back something other than what it was given is emptied, so that
- * what it holds cannot be taken for the key.
+ * is what the keyring held at the first read: a keyring that gives back something other than what it was given is emptied,
+ * so that what it holds cannot be taken for the key. Under the lock, the file is read again: a process that moved it or set
+ * a new key meanwhile has removed it, and then there is nothing to move. A lock that stays with another process is that
+ * process moving the same key: the file stays and wins until the next start.
  */
 async function migrate(
   file: FileSecretStore,
   entry: KeyringEntry,
   current: string | null,
+  lock: SecretLock,
 ): Promise<void> {
   try {
-    const key = await file.getApiKey();
-    if (key === null) {
-      return;
-    }
-    if (key !== current) {
-      await entry.setPassword(key);
-      if ((await entry.getPassword()) !== key) {
-        await entry.deletePassword().catch(() => undefined);
+    await underLock(lock, async () => {
+      const key = await file.getApiKey(); // null when a process moved it or set a key meanwhile
+      if (key === null) {
         return;
       }
-    }
-    await file.clearApiKey();
+      if (key !== current) {
+        await entry.setPassword(key);
+        if ((await entry.getPassword()) !== key) {
+          await entry.deletePassword().catch(() => undefined);
+          return;
+        }
+      }
+      await file.clearApiKey();
+    });
   } catch {
     // not moved
   }

@@ -148,5 +148,310 @@
     "title": "Zoom is blocked on the page",
     "explanation": "Blocking pinch zoom, with user-scalable=no or a maximum-scale below 2, stops people with low vision from enlarging the text.",
     "fix": "Remove user-scalable=no and any maximum-scale below 2 from the viewport meta tag (a maximum-scale of 5 or more is better still): <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">."
+  },
+  "accesskeys": {
+    "title": "Two elements share the same accesskey",
+    "explanation": "An accesskey is a keyboard shortcut. When two elements use the same one, the browser picks one of them and the other cannot be reached with its shortcut, which confuses keyboard and screen reader users.",
+    "fix": "Give every accesskey a different value, or remove the ones you do not need: shortcuts also clash with those of browsers and assistive technologies."
+  },
+  "area-alt": {
+    "title": "Clickable area of an image map has no text alternative",
+    "explanation": "Each <area> of an image map works like a link. Without alt, a screen reader cannot say where it leads.",
+    "fix": "Add an alt to every <area> that says where it goes, for example alt=\"Contact page\". Better, replace the image map with real links."
+  },
+  "aria-allowed-role": {
+    "title": "ARIA role does not suit this element",
+    "explanation": "A role that does not fit the element (for example role=\"button\" on a heading) replaces its real meaning, and people using assistive technology lose it.",
+    "fix": "Use the native element that has the behavior you need, or put the role on a wrapper or an element where it is allowed."
+  },
+  "aria-braille-equivalent": {
+    "title": "Braille label has no matching text label",
+    "explanation": "aria-braillelabel and aria-brailleroledescription only change what a braille display shows. Without a normal label (aria-label or visible text), everybody else gets nothing.",
+    "fix": "Add the regular accessible name or role description first, then the braille version only if it needs to be different."
+  },
+  "aria-conditional-attr": {
+    "title": "ARIA attribute conflicts with the state of the element",
+    "explanation": "Some attributes are only valid in certain situations: for example aria-checked on a native checkbox can contradict its real checked state, and a screen reader announces the wrong one.",
+    "fix": "Remove the attribute and let the native element report its own state, or use a custom element with the full role and keep the attribute up to date."
+  },
+  "aria-deprecated-role": {
+    "title": "Element uses a deprecated ARIA role",
+    "explanation": "A deprecated role is removed from the standard, and assistive technology may stop supporting it.",
+    "fix": "Replace the role with the current one or with a native element that does the same job, and remove the old role."
+  },
+  "aria-dialog-name": {
+    "title": "Dialog has no accessible name",
+    "explanation": "When a dialog opens, a screen reader announces its name to say what it is about. Without one, it only says \"dialog\".",
+    "fix": "Add aria-labelledby that points to the title of the dialog, or an aria-label, for example aria-label=\"Sign in\"."
+  },
+  "aria-hidden-body": {
+    "title": "The whole page is hidden from assistive technology",
+    "explanation": "aria-hidden=\"true\" on <body> removes everything from the accessibility tree, so a screen reader finds an empty page.",
+    "fix": "Remove aria-hidden from <body>. If you only need to hide a part of the page (for example behind a modal), put aria-hidden or inert on that part."
+  },
+  "aria-meter-name": {
+    "title": "Meter has no accessible name",
+    "explanation": "A meter shows a value in a range (disk space, a score). Without a name, a screen reader announces only the number and nobody knows what it measures.",
+    "fix": "Add aria-label or aria-labelledby that says what is measured, for example aria-label=\"Disk space used\"."
+  },
+  "aria-progressbar-name": {
+    "title": "Progress bar has no accessible name",
+    "explanation": "A progress bar without a name is read as a bare percentage, so nobody knows what is in progress.",
+    "fix": "Add aria-label or aria-labelledby that says what is loading, for example aria-label=\"Uploading photos\"."
+  },
+  "aria-prohibited-attr": {
+    "title": "ARIA attribute is prohibited for this role or element",
+    "explanation": "Some elements and roles cannot take every ARIA attribute: for example aria-label on a <div> or <span> with no role is ignored by many screen readers.",
+    "fix": "Move the attribute to an element that can use it, give the element a suitable role, or put the text in visible content instead."
+  },
+  "aria-required-parent": {
+    "title": "Element is outside the parent that its role needs",
+    "explanation": "Some roles only make sense inside another one (a listitem inside a list, a tab inside a tablist). Outside it, assistive technology cannot tell how the element relates to the rest.",
+    "fix": "Put the element inside an element with the required parent role, or use the native elements that already work together, such as <ul> and <li>."
+  },
+  "aria-tab-name": {
+    "title": "Tab has no accessible name",
+    "explanation": "A tab without a name is announced as \"tab\", so people who cannot see it do not know what each tab opens.",
+    "fix": "Write the name of the tab as visible text inside it, or add aria-label or aria-labelledby."
+  },
+  "aria-text": {
+    "title": "Element with role text contains focusable elements",
+    "explanation": "role=\"text\" makes a screen reader read everything in the element as one piece of text, so a link or button inside it cannot be found or used.",
+    "fix": "Remove role=\"text\" from elements that hold links or controls, or take the controls out of the element."
+  },
+  "aria-toggle-field-name": {
+    "title": "Checkbox, radio or switch has no accessible name",
+    "explanation": "A control that can be turned on and off, with no name, is announced as just \"checkbox\" or \"switch\" and nobody knows what it changes.",
+    "fix": "Add a visible label tied to the control, or an aria-label or aria-labelledby that says what it changes."
+  },
+  "aria-tooltip-name": {
+    "title": "Tooltip has no accessible name",
+    "explanation": "A tooltip that has no text content cannot be read by a screen reader.",
+    "fix": "Put the text of the tooltip inside the element with role=\"tooltip\", or give it an aria-label."
+  },
+  "aria-treeitem-name": {
+    "title": "Tree item has no accessible name",
+    "explanation": "An item of a tree with no name is announced as \"tree item\", so nobody knows which node they are on.",
+    "fix": "Put the text of the item inside the element, or add aria-label or aria-labelledby."
+  },
+  "aria-valid-attr": {
+    "title": "ARIA attribute does not exist",
+    "explanation": "An aria- attribute with a misspelled or invented name does nothing, so the meaning you wanted to give the element never reaches assistive technology.",
+    "fix": "Fix the name of the attribute (for example aria-labelledby, not aria-labeledby) or remove it. The valid ones are in the WAI-ARIA specification."
+  },
+  "autocomplete-valid": {
+    "title": "autocomplete value is not valid",
+    "explanation": "A valid autocomplete value lets the browser fill a field and lets assistive technology show the kind of data that is asked for. An invented value does nothing.",
+    "fix": "Use a value from the list of the HTML standard (for example email, given-name, postal-code, current-password) in the autocomplete attribute."
+  },
+  "avoid-inline-spacing": {
+    "title": "Text spacing is fixed and cannot be changed",
+    "explanation": "Letter, word and line spacing set with !important in the style attribute cannot be overridden by people who need larger spacing to read.",
+    "fix": "Remove !important from letter-spacing, word-spacing and line-height in inline styles, or move them to a style sheet where they can be changed."
+  },
+  "blink": {
+    "title": "Page uses the blink element",
+    "explanation": "Blinking text is hard to read and can cause problems for people with attention or seizure conditions. The element is also no longer supported.",
+    "fix": "Remove <blink>. If the text must stand out, use bold or a color with enough contrast, with no blinking."
+  },
+  "bypass": {
+    "title": "Page has no way to skip the repeated blocks",
+    "explanation": "Without a shortcut to the main content, keyboard and screen reader users have to go through the whole menu on every page before they reach what they came for.",
+    "fix": "Add a \"Skip to main content\" link as the first focusable element, or give the page headings and a <main> landmark that let people jump."
+  },
+  "definition-list": {
+    "title": "Definition list holds elements it should not",
+    "explanation": "A <dl> should only hold <dt> and <dd> (in groups, possibly in <div>). Other children confuse the way a screen reader counts the terms.",
+    "fix": "Keep only <dt> and <dd> (optionally in <div> groups) directly inside <dl>, and move anything else out of it."
+  },
+  "dlitem": {
+    "title": "Term or definition is outside a definition list",
+    "explanation": "A <dt> or <dd> that is not inside a <dl> is not recognized as a term or a definition.",
+    "fix": "Put every <dt> and <dd> inside a <dl> (or in a <div> that is inside a <dl>)."
+  },
+  "duplicate-id-aria": {
+    "title": "An id used by ARIA is not unique",
+    "explanation": "aria-labelledby, aria-describedby and similar attributes point to an id. If two elements have the same id, the browser picks one of them and the label or description can be the wrong one.",
+    "fix": "Give every element that is referred to by ARIA or by a label its own id, and make sure no other element repeats it."
+  },
+  "empty-table-header": {
+    "title": "Table header cell has no text",
+    "explanation": "A screen reader reads the header of a column or a row before each cell. A header with no text leaves those cells with no context.",
+    "fix": "Write the name of the column or row in the <th>. If the cell is only a corner, give it a short text, even a hidden one."
+  },
+  "form-field-multiple-labels": {
+    "title": "Form field has more than one label",
+    "explanation": "When several labels point to the same field, some screen readers read only one of them, so part of the information is lost.",
+    "fix": "Use a single <label> for the field. Put extra help in aria-describedby."
+  },
+  "frame-focusable-content": {
+    "title": "Frame has focusable content but tabindex=\"-1\"",
+    "explanation": "A frame with tabindex=\"-1\" is skipped by the tab key, but if it holds a link or a field, the keyboard cannot reach it.",
+    "fix": "Remove tabindex=\"-1\" from the frame, or take the interactive content out of it."
+  },
+  "frame-tested": {
+    "title": "A frame could not be checked",
+    "explanation": "The check could not look inside this frame, so a problem inside it may not be listed. This is a gap in the check, not a problem of the page.",
+    "fix": "Check the page that the frame shows on its own, or load it from the same site, and run the check again."
+  },
+  "frame-title-unique": {
+    "title": "Several frames share the same title",
+    "explanation": "The title of a frame tells people what is in it. Two frames with the same title cannot be told apart in a list of frames.",
+    "fix": "Give every <iframe> or <frame> a title that says what it holds, different from the others."
+  },
+  "html-lang-valid": {
+    "title": "The language of the page is not a valid code",
+    "explanation": "A wrong lang value (for example lang=\"english\") is ignored, so the screen reader falls back to a voice that is not the right one.",
+    "fix": "Use a valid language code in <html lang>, such as en, it or pt-BR."
+  },
+  "html-xml-lang-mismatch": {
+    "title": "lang and xml:lang of the page disagree",
+    "explanation": "When both attributes are set and say different languages, tools cannot know which one to trust.",
+    "fix": "Give lang and xml:lang the same language, or keep only lang."
+  },
+  "image-redundant-alt": {
+    "title": "Alt text of an image repeats the text next to it",
+    "explanation": "If the image sits in a link or button that already has the same text, a screen reader reads it twice.",
+    "fix": "Use an empty alt (alt=\"\") on the image when the text next to it says the same thing."
+  },
+  "label-content-name-mismatch": {
+    "title": "Accessible name does not contain the visible text",
+    "explanation": "People who control the page by voice say the words they see on the control. If the accessible name is different, the command does not work.",
+    "fix": "Make the aria-label start with, or contain, the visible text of the control, for example aria-label=\"Search products\" for a button that shows \"Search\"."
+  },
+  "label-title-only": {
+    "title": "Field has no visible label, only a title or a description",
+    "explanation": "A title is not shown until the mouse is over it, and a description is read only after the field is announced, so touch and keyboard users miss them and many screen readers read them unreliably. The field needs a label that everyone can see.",
+    "fix": "Add a visible <label> to the field. Keep title for extra hints only."
+  },
+  "landmark-banner-is-top-level": {
+    "title": "Banner landmark is inside another landmark",
+    "explanation": "The banner (page header) should be at the top level, so a screen reader can jump straight to it from the list of landmarks.",
+    "fix": "Move the <header> that works as the page banner out of <main>, <nav>, <section> and similar, or use a header there that is not the page banner."
+  },
+  "landmark-contentinfo-is-top-level": {
+    "title": "Footer landmark is inside another landmark",
+    "explanation": "The contentinfo landmark (page footer) should be at the top level so it can be found from the list of landmarks.",
+    "fix": "Move the page <footer> out of <main>, <article>, <section> and similar, so that it is a direct part of the page."
+  },
+  "landmark-main-is-top-level": {
+    "title": "Main landmark is inside another landmark",
+    "explanation": "The main landmark should not be inside another one, or the structure of the page is confusing to people who navigate by landmarks.",
+    "fix": "Move <main> out of <article>, <aside>, <nav>, <section> and similar."
+  },
+  "landmark-no-duplicate-banner": {
+    "title": "More than one banner landmark",
+    "explanation": "A page has one banner. Two of them make the list of landmarks confusing, because nobody knows which is the real header.",
+    "fix": "Keep one page-level <header> (or role=\"banner\"). A <header> inside <article> or <section> is fine."
+  },
+  "landmark-no-duplicate-contentinfo": {
+    "title": "More than one footer landmark",
+    "explanation": "A page has one contentinfo (the footer). Two of them make the list of landmarks confusing.",
+    "fix": "Keep one page-level <footer> (or role=\"contentinfo\"). A <footer> inside <article> or <section> is fine."
+  },
+  "landmark-no-duplicate-main": {
+    "title": "More than one main landmark",
+    "explanation": "A page has a single main content. Two <main> make it hard to know where the content starts.",
+    "fix": "Keep only one <main> (or role=\"main\") on the page."
+  },
+  "landmark-unique": {
+    "title": "Landmarks of the same type cannot be told apart",
+    "explanation": "If a page has two <nav>, a screen reader lists both as \"navigation\" and nobody knows which is which.",
+    "fix": "Give every landmark of the same type a different name with aria-label or aria-labelledby, for example aria-label=\"Main\" and aria-label=\"Footer\"."
+  },
+  "link-in-text-block": {
+    "title": "Link in a block of text is told apart only by color",
+    "explanation": "People who do not see colors well cannot tell a link from the text around it if only the color is different.",
+    "fix": "Underline the links in the text. Or, if you keep them without an underline, make the link color differ from the surrounding text by a contrast of at least 3:1."
+  },
+  "marquee": {
+    "title": "Page uses the marquee element",
+    "explanation": "Text that scrolls by itself cannot be read at your own pace, and the element is no longer part of the standard.",
+    "fix": "Remove <marquee> and show the text still. If you need movement, give a button that stops it."
+  },
+  "meta-refresh": {
+    "title": "Page refreshes or redirects after a timer",
+    "explanation": "A page that moves or reloads by itself surprises people who need more time to read, and a screen reader loses its place.",
+    "fix": "Remove the <meta http-equiv=\"refresh\"> and use a redirect on the server, or let the person choose when to go on."
+  },
+  "meta-viewport-large": {
+    "title": "Page cannot be zoomed enough",
+    "explanation": "A maximum-scale below 5 prevents people with low vision from zooming in to a size they can read.",
+    "fix": "Remove maximum-scale and user-scalable=no from the viewport meta, or set maximum-scale to at least 5."
+  },
+  "nested-interactive": {
+    "title": "Interactive controls are nested",
+    "explanation": "A button or link inside another control (a role=\"button\" that holds a link, for example) is often not announced or cannot be focused with a screen reader.",
+    "fix": "Do not put one interactive element inside another: make them siblings, or keep only one of them."
+  },
+  "no-autoplay-audio": {
+    "title": "Audio starts by itself and lasts more than 3 seconds",
+    "explanation": "Sound that starts without a request covers the voice of a screen reader and is a problem for anyone who cannot stop it.",
+    "fix": "Do not autoplay audio. If you must, stop it in 3 seconds or give a visible control to pause or mute it near the top of the page."
+  },
+  "object-alt": {
+    "title": "Embedded object has no text alternative",
+    "explanation": "An <object> that shows an image, a plugin or a document is invisible to a screen reader unless it has a text that says what it holds.",
+    "fix": "Add an aria-label, an aria-labelledby or a title that says what the object holds, or give it role=\"presentation\" if it is only decoration."
+  },
+  "presentation-role-conflict": {
+    "title": "Element marked as decoration still has a meaning",
+    "explanation": "role=\"presentation\" or \"none\" says an element is only layout, but a global ARIA attribute or a tabindex on it makes the browser ignore that, so the element is announced anyway.",
+    "fix": "Remove the global ARIA attributes and the tabindex from the element, or remove the presentation role if it has a meaning."
+  },
+  "scope-attr-valid": {
+    "title": "scope attribute is used in the wrong place or with a wrong value",
+    "explanation": "scope tells whether a header covers a column or a row. A wrong value, or a scope on a <td>, can make a screen reader read the wrong headers.",
+    "fix": "Use scope only on <th>, with one of col, row, colgroup or rowgroup."
+  },
+  "scrollable-region-focusable": {
+    "title": "Scrollable area cannot be reached with the keyboard",
+    "explanation": "A box that scrolls but has nothing focusable inside cannot be scrolled with the keyboard, so its content is out of reach for those who cannot use a mouse.",
+    "fix": "Add tabindex=\"0\" to the scrolling element (and a role and a name if it is a region), or make sure it holds a focusable element."
+  },
+  "server-side-image-map": {
+    "title": "Image map is handled by the server",
+    "explanation": "A server-side image map (ismap) sends the position of the click to the server. A keyboard cannot give a position, so keyboard users cannot use it.",
+    "fix": "Replace it with a client-side image map using <area> with alt, or with real links."
+  },
+  "skip-link": {
+    "title": "Skip link does not lead to a place on the page",
+    "explanation": "A link like #main that points to an id that does not exist, or to an element that cannot be reached, does not skip anything.",
+    "fix": "Make sure the target of the skip link exists, has the id of the link, and is the start of the main content (for example <main id=\"main\">)."
+  },
+  "summary-name": {
+    "title": "Summary of an expandable section has no accessible name",
+    "explanation": "The <summary> is what a person reads and presses to open a <details>. Without text, a screen reader announces a button with no name and nobody knows what it opens.",
+    "fix": "Write a short visible text inside <summary>, for example <summary>Delivery times</summary>, or add an aria-label if it only holds an icon."
+  },
+  "tabindex": {
+    "title": "tabindex is higher than 0",
+    "explanation": "A positive tabindex puts the element before all the others in the tab order, and the order of the page becomes hard to predict for people who use the keyboard.",
+    "fix": "Use tabindex=\"0\" to make an element focusable in its natural place, or tabindex=\"-1\" for focus by script, and let the order of the HTML give the order of the tab key."
+  },
+  "table-duplicate-name": {
+    "title": "Table caption and summary say the same thing",
+    "explanation": "When the <caption> and the summary attribute are identical, one of them is useless and screen readers read the same text twice.",
+    "fix": "Keep the <caption> for the name of the table and use the summary only if it adds something. Usually the summary can go."
+  },
+  "td-headers-attr": {
+    "title": "headers attribute does not refer to header cells of the same table",
+    "explanation": "The headers attribute of a cell lists the ids of the headers it belongs to. An id that is not in the same table, or is the cell itself, gives wrong information.",
+    "fix": "Make each id in headers the id of a header cell in the same table, and not of the cell itself."
+  },
+  "th-has-data-cells": {
+    "title": "Table header has no data cells to describe",
+    "explanation": "A <th> that does not head any cell does nothing for a screen reader, and may show that the table is built wrongly.",
+    "fix": "Make sure each <th> is the header of at least one data cell (check scope, headers, and the layout), or use <td> if it is not a header."
+  },
+  "valid-lang": {
+    "title": "An element has a lang that is not a valid code",
+    "explanation": "A passage in another language needs a valid lang so a screen reader switches voice. An invalid code is ignored.",
+    "fix": "Use a valid code in the lang attribute of the element that holds the text in another language, for example lang=\"fr\"."
+  },
+  "video-caption": {
+    "title": "Video has no captions",
+    "explanation": "Deaf and hard-of-hearing people, and anyone who watches without sound, miss the speech of a video that has no captions.",
+    "fix": "Add a <track kind=\"captions\"> with a WebVTT file with the speech and the important sounds."
   }
 }

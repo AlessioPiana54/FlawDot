@@ -15,7 +15,7 @@
     "browsers": "pnpm --filter @flawdot/capture exec playwright-core install chromium",
     "test": "vitest run",
     "bench": "vitest bench --run && node scripts/bench-gate.mjs",
-    "check:fast": "pnpm typecheck && pnpm lint && pnpm format:check",
+    "check:fast": "node scripts/check-fast.mjs",
     "check:task": "node scripts/check-task.mjs",
     "check:full": "pnpm check:task"
   },

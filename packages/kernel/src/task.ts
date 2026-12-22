@@ -65,6 +65,8 @@ export interface TaskState {
   /** The visible name of the element of each finding, by mark as text: set when the findings are numbered. */
   names: Record<string, string>;
   annotatedPath: string | null;
+  /** The user cancelled while the AI was busy (or before it started): the page is kept, without the findings of the AI. */
+  aiCut?: true;
   /** This capture is made again: the findings of the first attempt are removed when the new ones are saved. */
   readonly replacing?: true;
 }
@@ -119,6 +121,8 @@ export type TaskResult =
       readonly outcome: Extract<CaptureOutcome, { status: "done" }>;
       /** What the run keeps of `TaskState.promptVersions`: set only when an AI analyzer was asked. */
       readonly promptVersions?: Readonly<Record<string, string>>;
+      /** The user cancelled before the AI was done with this page: it is kept with the rules only, and the run is cancelled. */
+      readonly aiCut?: true;
     }
   | { readonly kind: "failed"; readonly outcome: Extract<CaptureOutcome, { status: "failed" }> }
   | { readonly kind: "cancelled" };

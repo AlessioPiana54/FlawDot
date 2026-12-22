@@ -14,6 +14,20 @@ export function languageCode(raw: string | undefined): string | null {
   return code.length > MAX_CODE_LENGTH || !CODE.test(code) ? null : code;
 }
 
+/**
+ * The ways a site may write a language in its addresses, in lower case: the code whole, the code cut after each of its
+ * subtags, and the primary language with each of its other subtags. `zh-Hant-TW` is `zh-hant-tw`, `zh`, `zh-hant` and
+ * `zh-tw`; `pt-BR` is `pt-br` and `pt`.
+ */
+export function languageForms(code: string): string[] {
+  const parts = code.toLowerCase().split("-");
+  const [primary = ""] = parts;
+  const forms = new Set<string>();
+  for (let end = 1; end <= parts.length; end += 1) forms.add(parts.slice(0, end).join("-"));
+  for (const part of parts.slice(1)) forms.add(`${primary}-${part}`);
+  return [...forms];
+}
+
 function add(into: Set<string>, raw: string | undefined): void {
   if (into.size >= MAX_LANGUAGES) return;
   const code = languageCode(raw);

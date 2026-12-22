@@ -3,7 +3,12 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// These tests start child processes (`node`, `git`, `icacls`), and starting one takes seconds when every core is busy
+// with the browser tests of a full `check:task`. Measured in such a run: the slowest case took 13 s, the default limit
+// is 5 s. 30 s is twice the worst case seen, so a slow machine does not fail a test that only waits for a process.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 // The runner of `pnpm check:task` lives in scripts/, which is not a package; its tests live here, next to those of the
 // benchmark gate. They give it phases of their own (a few lines of Node that sleep) and limits of fractions of a second.
@@ -33,7 +38,10 @@ interface Options {
   env?: Record<string, string>;
 }
 
-function check({ phases, limits = { warnSeconds: 5, failSeconds: 10 }, timings, env }: Options) {
+// The limits that a test does not give are far off: a case about something else (the order of the phases, a summary) must not
+// fail because starting its few processes took long when every core was busy (a full run of this file took 12 s once).
+// The cases about time give their own limits.
+function check({ phases, limits = { warnSeconds: 600, failSeconds: 900 }, timings, env }: Options) {
   const args = [SCRIPT];
   const write = (name: string, value: unknown): string => {
     const file = join(folder, name);

@@ -94,10 +94,7 @@ export function createAnalyzeTool(deps: ToolDeps) {
       }
 
       const site = originOf(parseOrThrow(httpUrlSchema, args.url, { what: "site address" }));
-      const plan = pagesPlan(
-        args.pages.map((page) => deps.discoveries.target(page)),
-        options,
-      );
+      const plan = pagesPlan(await deps.discoveries.resolve(site, args.pages), options);
       if (plan.projectOrigin !== site) {
         throw new FlawDotError(
           "INVALID_INPUT",

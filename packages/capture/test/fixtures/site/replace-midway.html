@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Leaving</title>
+    <style>
+      body {
+        margin: 0;
+        height: 2000px;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      A page that replaces itself by another (a full navigation, not a route of history) while the capture scrolls it
+      to load what is lazy: the page that was being settled is gone in the middle of a call. `?to=<path>` says where it
+      goes (the account page if nothing is said), `?loop` sends it to itself again and again.
+    -->
+    <h1>Leaving</h1>
+    <button id="stay">Stay</button>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const to = params.get("to") ?? (params.has("loop") ? location.href : "/account.html");
+      window.addEventListener("scroll", () => location.replace(to), { once: true });
+    </script>
+  </body>
+</html>

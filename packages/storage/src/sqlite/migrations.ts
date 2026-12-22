@@ -67,7 +67,61 @@ const initial: Migration = {
     `),
 };
 
-export const MIGRATIONS: readonly Migration[] = [initial];
+/**
+ * Version 2 (Task 24a, 2026-12): the port of a project is written after "~", no longer after "-" ("localhost-3000" becomes
+ * "localhost~3000"), so a host called "localhost-3000" is not the same project as port 3000 of localhost. The rule is read
+ * from the origin that the project row keeps, never guessed from the id: an id moves only when its origin has a port and
+ * the id ends with "-" and that port, so a host whose name ends with "-<digits>" and has no port keeps its id. Written
+ * here and not called from `projectFromOrigin`, because a migration must not change when that function does. The runs and
+ * the ignored problems of the project follow it; `data_json` of a run holds the id too.
+ */
+const projectPortSeparator: Migration = {
+  version: 2,
+  name: "project port separator",
+  up: (db) => {
+    const rows = db.prepare("SELECT id, origin FROM projects").all() as {
+      id: string;
+      origin: string;
+    }[];
+    for (const { id, origin } of rows) {
+      const port = new URL(origin).port;
+      if (port === "" || !id.endsWith(`-${port}`)) {
+        continue;
+      }
+      const moved = `${id.slice(0, -(port.length + 1))}~${port}`;
+      // The new row first, then the rows that point to the project, then the old row: the foreign keys hold at each step.
+      db.prepare(
+        "INSERT INTO projects(id, origin, created_at) SELECT ?, origin, created_at FROM projects WHERE id = ?",
+      ).run(moved, id);
+      db.prepare(
+        "UPDATE runs SET project_id = ?1, data_json = json_set(data_json, '$.projectId', ?1) WHERE project_id = ?2",
+      ).run(moved, id);
+      db.prepare("UPDATE finding_states SET project_id = ? WHERE project_id = ?").run(moved, id);
+      db.prepare("DELETE FROM projects WHERE id = ?").run(id);
+    }
+  },
+};
+
+/**
+ * Version 3: a run says that its process is alive, and another process can ask it to stop. `heartbeat_at` is a column
+ * apart from `data_json` because it is written every few seconds and a beat must not rewrite the run; a run that
+ * is already stored has none. `cancel_requests` has a row for a stop that was asked and not yet seen, and nothing else:
+ * the rows go when the run ends. Nothing that is stored is touched.
+ */
+const runLiveness: Migration = {
+  version: 3,
+  name: "run-liveness",
+  up: (db) =>
+    db.exec(`
+      ALTER TABLE runs ADD COLUMN heartbeat_at TEXT;
+      CREATE TABLE cancel_requests (
+        run_id TEXT PRIMARY KEY REFERENCES runs(id),
+        requested_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+      ) STRICT;
+    `),
+};
+
+export const MIGRATIONS: readonly Migration[] = [initial, projectPortSeparator, runLiveness];
 
 /** The versions must be 1, 2, 3 with no gap, no repeat and no other order: a list that is not is a bug in the code. */
 export function assertMigrationList(list: readonly Migration[]): void {

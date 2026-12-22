@@ -1,4 +1,4 @@
-import type { Severity } from "@flawdot/core-model";
+import type { ReportLanguage, Severity } from "@flawdot/core-model";
 
 /**
  * How the marks look. Every length is in CSS pixels and is multiplied by the scale of the image (a screenshot at a
@@ -45,7 +45,7 @@ export interface MarkTheme {
     readonly itemGap: number;
     readonly plate: string;
     readonly plateStroke: string;
-    readonly labels: Readonly<Record<Severity, string>>;
+    readonly labels: Readonly<Record<ReportLanguage, Readonly<Record<Severity, string>>>>;
   };
 }
 
@@ -78,6 +78,9 @@ export const DEFAULT_THEME: MarkTheme = Object.freeze({
     itemGap: 14,
     plate: "#ffffff",
     plateStroke: "#cfd8d2",
-    labels: { critical: "Critical", medium: "Medium", low: "Low" },
+    labels: {
+      en: { critical: "Critical", medium: "Medium", low: "Low" },
+      it: { critical: "Critica", medium: "Media", low: "Bassa" },
+    },
   },
 });

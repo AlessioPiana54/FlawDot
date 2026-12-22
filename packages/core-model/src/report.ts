@@ -119,6 +119,11 @@ export const reportDataSchema = z.object({
     language: reportLanguageSchema,
     startedAt: z.iso.datetime(),
     finishedAt: z.iso.datetime().nullable(),
+    /**
+     * For a run that is going: whether its process says that it is alive, or has said nothing for too long (an orphan:
+     * nobody makes the run any more). Absent for a run that is over.
+     */
+    liveness: z.enum(["alive", "orphaned"]).optional(),
   }),
   /** The weights in force when the report was built: changing them changes every score, history included. */
   weights: categoryWeightsSchema,

@@ -5,6 +5,8 @@ import {
   type SessionState,
   type Viewport,
 } from "@flawdot/core-model";
+import { restoreSessionStorage } from "./in-page/session-storage.js";
+import { forPlaywright, sessionStorageToRestore } from "./session-storage.js";
 import { contextOptionsFor } from "./viewports.js";
 
 /**
@@ -22,7 +24,7 @@ export async function withContext<T>(
 ): Promise<T> {
   const context = await browser.newContext({
     ...contextOptionsFor(viewport),
-    ...(login === undefined ? {} : { storageState: login }),
+    ...(login === undefined ? {} : { storageState: forPlaywright(login) }),
     colorScheme: "light",
     reducedMotion: "reduce",
     serviceWorkers: "block",
@@ -39,6 +41,9 @@ export async function withContext<T>(
   try {
     // A signal that fired while the browser was starting reached no listener, so look again now that one is set.
     if (signal.aborted) throw new FlawDotError("CANCELLED", "The capture was cancelled.");
+    // The session storage is not in what Playwright restores: a script puts it back before the page starts.
+    const sessionItems = login === undefined ? [] : sessionStorageToRestore(login);
+    if (sessionItems.length > 0) await context.addInitScript(restoreSessionStorage, sessionItems);
     return await work(context);
   } finally {
     signal.removeEventListener("abort", closeOnAbort);

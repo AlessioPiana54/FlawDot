@@ -36,7 +36,10 @@ refused, and says which run to follow.
 
 **A whole site is two steps.** `flawdot_discover` lists the pages and remembers them for the session, with the template that
 discovery gave each, because the template is part of the identity of a problem: a page that discovery did not find is
-refused by `flawdot_analyze`, which says to search first (this is why the list is lost when the server restarts). Then
+refused by `flawdot_analyze`, which says to search first. The pages are also kept in the home folder (the port
+`DiscoveryStore`, given by whoever builds the server), so a server that is started again reads them back the first time a
+page of that site is asked for; a record that is too old, too large, damaged or of another site is not used, and the
+answer is the same as for a page that was never found. Then
 `flawdot_analyze` takes `url` (the site) and `pages`. More than one page needs the user's yes to the estimate of the pages
 that were chosen: the server asks through the client (MCP elicitation, a form with one box); a client that cannot be asked, or
 fails to show it, gets the estimate as text and nothing starts until the call is made again with `confirmed: true`.
@@ -71,5 +74,8 @@ any other error gives a fixed sentence, and its detail goes to the log only, bec
   refused.
 - **Runs of earlier sessions.** The runs, the sites and the "ignore" states are in the database of the home folder.
   `flawdot_next` gives the saved result of a run that is not of this session (a run saved as still running is told as "not
-  finished here": its server stopped, or another FlawDot process has it); `flawdot_cancel` says that such a run is over, or that
-  this server cannot stop it. An id that is not saved is "unknown".
+  finished here": its server stopped, or another FlawDot process has it; when the kernel can tell, it says which: "going on
+  in another FlawDot process", or "nobody is making it"). `flawdot_cancel` stops such a run: the run of another process
+  gets a request in the database and the tool waits up to four seconds for that process to end it (it says what was kept, or
+  that the request is written); a run whose process is gone (no beat for 30 s) is closed as cancelled with the captures it had.
+  An id that is not saved is "unknown".

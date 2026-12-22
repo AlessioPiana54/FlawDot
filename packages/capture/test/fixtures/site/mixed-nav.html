@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A shop with a menu that a script builds</title>
+  </head>
+  <body>
+    <!--
+      The links of the footer are written in the page (two of them in an svg, with xlink:href and with href); the menu is built by the script a moment after the load, with a
+      page of a router with a hash. A reader of the text sees only the footer.
+    -->
+    <nav id="menu"></nav>
+    <main>Shop</main>
+    <footer>
+      <a href="/privacy">Privacy</a>
+      <svg width="40" height="20">
+        <a xlink:href="/map"><text x="0" y="15">Map</text></a>
+        <a href="/legal" xlink:href="/not-this"><text x="20" y="15">Legal</text></a>
+      </svg>
+    </footer>
+    <script>
+      window.addEventListener("DOMContentLoaded", function () {
+        setTimeout(function () {
+          var menu = document.getElementById("menu");
+          [
+            ["/products", "Products"],
+            ["/about", "About"],
+            ["#/cart", "Cart"],
+          ].forEach(function (item) {
+            var a = document.createElement("a");
+            a.setAttribute("href", item[0]);
+            a.textContent = item[1];
+            menu.appendChild(a);
+          });
+        }, 80);
+      });
+    </script>
+  </body>
+</html>

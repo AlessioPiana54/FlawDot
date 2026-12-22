@@ -41,7 +41,10 @@ describe("openDatabase", () => {
     const db = openDatabase(home());
     expect(readVersion(db)).toBe(MIGRATIONS.length);
     const tables = db.prepare("PRAGMA table_list").all() as { name: string; strict: number }[];
-    const mine = tables.filter((t) => !t.name.startsWith("sqlite_"));
+    const all = tables.filter((t) => !t.name.startsWith("sqlite_"));
+    // The table of the requests to stop a run (version 3) is checked on its own, below.
+    const mine = all.filter((t) => t.name !== "cancel_requests");
+    expect(all.map((t) => t.name)).toContain("cancel_requests");
     expect(mine.map((t) => t.name).sort()).toEqual([
       "finding_states",
       "findings",
@@ -50,6 +53,7 @@ describe("openDatabase", () => {
       "settings",
     ]);
     expect(mine.every((t) => t.strict === 1)).toBe(true);
+    expect(all.every((t) => t.strict === 1)).toBe(true);
     db.close();
   });
 
@@ -58,7 +62,9 @@ describe("openDatabase", () => {
     openDatabase(file).close();
     let ran = 0;
     const spy: Migration = { version: 1, name: "spy", up: () => void (ran += 1) };
-    openDatabase(file, { migrations: [spy] }).close();
+    // As many as the real list, so that the file is not newer than the list.
+    const spies = MIGRATIONS.map((migration) => ({ ...spy, version: migration.version }));
+    openDatabase(file, { migrations: spies }).close();
     expect(ran).toBe(0);
   });
 

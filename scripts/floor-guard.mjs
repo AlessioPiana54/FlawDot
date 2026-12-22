@@ -120,22 +120,104 @@ const scan = (baseRef) => {
   }
 
   for (const f of deleted) if (isTest(f)) flag("test-deleted", f, "file deleted");
-  // Assertions that were removed with the user's ok (docs/CONSTRAINTS.md section 7, E4): the exact file and the exact
-  // line. Anything else that is removed is still a violation. The entry goes when the branch is merged.
+  // Assertions that were removed with the user's ok (docs/CONSTRAINTS.md section 7): the exact file and the exact
+  // line. Anything else that is removed is still a violation. An entry goes when its branch is merged.
   const APPROVED_REMOVED_ASSERTIONS = [
     {
-      file: "packages/discovery/test/find-pages.test.ts",
-      text: 'expect(fake.paths()).not.toContain("/s.xml.gz");', // E4: a compressed sitemap is read now
+      file: "packages/storage/test/secrets.restrict.test.ts",
+      // E6: the limit of whoami and icacls goes from 5 s to 30 s (the same line, with the new number)
+      text: 'expect(call.options).toEqual({ windowsHide: true, encoding: "utf8", timeout: 5000 }); // no `shell`',
+    },
+    {
+      file: "packages/storage/test/secrets.boundary.test.ts",
+      // E7: the cli, which is published, declares the native keyring too (the list of the packages that name it grows by one)
+      text: 'expect(owners).toEqual(["packages/storage/package.json"]);',
+    },
+    {
+      file: "packages/capture/test/capture-navigation.browser.test.ts",
+      // E8: a font that never arrives no longer makes the picture fail (the capture succeeds): no error, no message
+      text: 'expect((error as Error).message).toContain("font");',
+    },
+    {
+      file: "packages/capture/test/capture-navigation.browser.test.ts",
+      // E8: the same test, the message of the error that is no longer there
+      text: "expect((error as Error).message).toContain(harness.server.origin);",
+    },
+    {
+      file: "packages/capture/test/rendered-links.browser.test.ts",
+      // E9: the <a> of an svg is a link of the drawn page now (it is added to the list just above, and is no longer absent)
+      text: 'for (const absent of ["frag", "dl", "in-closed", "in-template", "in-svg"]) {',
+    },
+    {
+      file: "packages/kernel/test/ai-step.test.ts",
+      // E11 (Task 30c): a cancel while the AI is busy keeps the page and its rules, so the findings are not empty
+      text: "expect(await storage.findings.byRun(handle.runId)).toEqual([]);",
+    },
+    {
+      file: "packages/kernel/test/ai-step.test.ts",
+      // E11: the same test, the page is told done (capture_done) and no longer missing
+      text: 'expect(typesOf(await collect(handle))).not.toContain("capture_done");',
+    },
+    {
+      file: "packages/analyzer-rules/test/adapter-language.test.ts",
+      // E10: the rule of the test is a rule that stays outside the catalog (accesskeys now has a text of its own)
+      text: 'expect(draft?.explanation).toBe("Description of accesskeys");',
+    },
+    {
+      file: "packages/analyzer-rules/test/adapter-language.test.ts",
+      // E10: the same, in Italian
+      text: 'expect(draft?.explanation).not.toBe("Description of accesskeys");',
+    },
+    {
+      file: "packages/analyzer-rules/test/default-catalog.test.ts",
+      // E10: the catalog has the 91 rules that axe runs, no longer 30
+      text: "expect(CATALOG_RULES).toHaveLength(30);",
+    },
+    {
+      file: "packages/analyzer-rules/test/default-catalog.test.ts",
+      // E10: accesskeys has a text of its own: the fallback is tried on duplicate-id
+      text: 'expect(defaultCatalog.lookup("accesskeys", "en")).toBeUndefined();',
+    },
+    {
+      file: "packages/analyzer-rules/test/default-catalog.test.ts",
+      // E10: aria-tab-name has a text of its own: the fallback is tried on an id that axe does not have
+      text: 'expect(defaultCatalog.lookup("aria-tab-name", "it")).toBeUndefined();',
+    },
+    {
+      file: "packages/analyzer-rules/test/default-catalog.test.ts",
+      // E10: summary-name has a text of its own: the fallback is tried on an id that axe does not have
+      text: 'expect(defaultCatalog.lookup("summary-name", "it")).toBeUndefined();',
     },
   ];
   const isApprovedRemoval = (f, text) =>
     APPROVED_REMOVED_ASSERTIONS.some((a) => a.file === f && a.text === text.trim());
+  // A line that moved to ANOTHER test file in the same diff (a test file split in two) is not a lowered bar: each
+  // removed assertion uses up one identical added line of a different test file, so a copy that is missing still shows.
+  // An `import { expect } from "vitest"` names the word but asserts nothing.
+  const isAssertionLine = (text) =>
+    /\b(expect|assert)\b/.test(text) && !/^\s*import[\s{]/.test(text);
+  // The new home may be a test file or a helper under test/support (an `expectBox` helper moved out of a test).
+  const isTestHome = (f) => isTest(f) || /(^|\/)test\/support\/[^/]+\.[cm]?[jt]sx?$/.test(f);
+  const movedIn = new Map();
+  for (const { file: f, text } of added) {
+    if (!isTestHome(f) || !isAssertionLine(text)) continue;
+    const key = text.trim();
+    movedIn.set(key, [...(movedIn.get(key) ?? []), f]);
+  }
+  const isMoved = (f, text) => {
+    const homes = movedIn.get(text.trim()) ?? [];
+    const at = homes.findIndex((home) => home !== f);
+    if (at === -1) return false;
+    homes.splice(at, 1);
+    return true;
+  };
   for (const { file: f, text } of removed) {
     if (
       isTest(f) &&
       !deleted.includes(f) &&
-      /\b(expect|assert)\b/.test(text) &&
-      !isApprovedRemoval(f, text)
+      isAssertionLine(text) &&
+      !isApprovedRemoval(f, text) &&
+      !isMoved(f, text)
     ) {
       flag("assertion-removed", f, text);
     }
@@ -237,7 +319,7 @@ const scan = (baseRef) => {
       tokens: ["- name:", "gitleaks", "osv-scanner", "semgrep", "pnpm bench"],
     },
     {
-      test: /^scripts\/(quality-gate|diff-coverage|bench-gate|check-task)\.mjs$/,
+      test: /^scripts\/(quality-gate|diff-coverage|bench-gate|check-task|check-fast)\.mjs$/,
       tokens: ["process.exit", "exitCode"],
     },
     {

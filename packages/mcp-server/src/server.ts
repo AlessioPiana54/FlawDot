@@ -46,7 +46,10 @@ export function createMcpServer(deps: McpServerDeps): McpServerHandle {
     inbox: deps.inbox,
     log: deps.log,
     runs,
-    discoveries: createDiscoveryMemory(),
+    discoveries: createDiscoveryMemory({
+      ...(deps.discoveryStore === undefined ? {} : { store: deps.discoveryStore }),
+      log: deps.log,
+    }),
     logins,
     waitMs: deps.nextWaitMs ?? NEXT_WAIT_MS,
   });
