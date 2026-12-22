@@ -111,6 +111,23 @@ describe("buildTruncation", () => {
     });
   });
 
+  it("records iframes that were not all read, and nothing when all were", () => {
+    expect(buildTruncation({ ...whole, frames: { found: 25, read: 20 } })).toEqual({
+      frames: { found: 25, read: 20 },
+    });
+    expect(buildTruncation({ ...whole, frames: { found: 3, read: 3 } })).toBeUndefined();
+    expect(buildTruncation({ ...whole, frames: { found: 0, read: 0 } })).toBeUndefined();
+  });
+
+  it("records the iframes next to the other cuts", () => {
+    expect(
+      buildTruncation({ ...whole, found: 50, kept: 20, frames: { found: 2, read: 1 } }),
+    ).toEqual({
+      elements: { found: 50, kept: 20, scanStopped: false },
+      frames: { found: 2, read: 1 },
+    });
+  });
+
   it("records both when both happened", () => {
     expect(
       buildTruncation({

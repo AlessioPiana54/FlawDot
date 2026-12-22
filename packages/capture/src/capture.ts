@@ -40,7 +40,10 @@ import {
 import { loginForSite } from "./session-use.js";
 import { pngSize } from "./png.js";
 import { shootRegion } from "./shoot.js";
-import { RAW_MAX, parsePageMetrics, parseRawPage } from "./raw.js";
+import { RAW_MAX, parseFrames, parsePageMetrics, parseRawPage } from "./raw.js";
+import { readFrames, untilStill, type FrameLimits } from "./frames.js";
+import { watchFrames } from "./frame-watch.js";
+import { playwrightFrameReader } from "./playwright-frame.js";
 import { dropOutsideCut, numberElements, usableElements } from "./set-of-marks.js";
 import { QUIET_NETWORK_MS, stabilize, type StabilizeOptions } from "./stabilize.js";
 import { buildTruncation, maxCutHeight, maxCutWidth } from "./tiles.js";
@@ -55,6 +58,8 @@ export interface UrlCaptureDeps {
   quietNetworkMs?: number;
   /** How long the whole capture may take, up to the analyzers. Only tests change it, to see it end without waiting. */
   captureTimeoutMs?: number;
+  /** The limits of the reading of the iframes (how many, how deep, how long). Only tests change them. */
+  frameLimits?: Partial<FrameLimits>;
 }
 
 /**
@@ -179,6 +184,7 @@ export function createUrlCapture(deps: UrlCaptureDeps): Pick<InputPlugin, "captu
             browserContext.setDefaultTimeout(timeout);
             const page = await browserContext.newPage();
             const documents = watchDocuments(page);
+            const frameWatch = watchFrames(page);
             // The picture is never taller than the user allows, nor than the browser can draw at this pixel ratio.
             const maxCut = maxCutHeight(ctx.limits, viewport.deviceScaleFactor);
             const reported = await settleAndRead({
@@ -202,40 +208,80 @@ export function createUrlCapture(deps: UrlCaptureDeps): Pick<InputPlugin, "captu
             const metrics = parsePageMetrics(reported);
             const keptHeight = Math.min(metrics.height, maxCut);
             const width = Math.min(metrics.width, maxCutWidth(viewport.deviceScaleFactor));
-            // What the picture does not show gets no number, and takes no place of the cap.
-            const inPicture = dropOutsideCut(found.elements, { width, height: keptHeight });
-            const elements = numberElements(inPicture, ctx.limits.maxElements);
-            const truncation = buildTruncation({
-              found: usableElements(inPicture).length,
-              kept: elements.length,
-              scanStopped: metrics.scanStopped,
-              fullHeight: metrics.height,
-              keptHeight,
-            });
+            // The iframes are documents of their own: what is in them is read one by one, with the budget that the
+            // page left, and put in the coordinates of the page. An iframe that cannot be read is left out.
+            const said = parseFrames(reported);
+            // What depends on the iframes: they are read, the elements are numbered, the pictures are taken. If an
+            // iframe is attached, replaced or removed while the pictures are taken, the elements and the pictures
+            // are of two states of it: all is done again, a few times at most, and the last one is kept.
+            const readAndShoot = async () => {
+              phase = "measuring";
+              const inFrames = await readFrames(
+                {
+                  reader: playwrightFrameReader(page.mainFrame()),
+                  frames: said.frames,
+                  total: said.total,
+                  visited: said.visited,
+                  rawCount: found.elements.length,
+                  cut: { width, height: keptHeight },
+                },
+                {
+                  url,
+                  signal: deadline.signal,
+                  ...(deps.frameLimits === undefined ? {} : { limits: deps.frameLimits }),
+                },
+              );
+              // What the picture does not show gets no number, and takes no place of the cap.
+              const inPicture = dropOutsideCut([...found.elements, ...inFrames.elements], {
+                width,
+                height: keptHeight,
+              });
+              const elements = numberElements(inPicture, ctx.limits.maxElements);
+              const truncation = buildTruncation({
+                found: usableElements(inPicture).length,
+                kept: elements.length,
+                scanStopped: metrics.scanStopped || inFrames.scanStopped,
+                fullHeight: metrics.height,
+                keptHeight,
+                frames: { found: inFrames.found, read: inFrames.read },
+              });
 
-            const name = fileNameFor(url, viewport);
-            const screenshotPath = deps.artifacts.pathFor(ctx.runId, "screenshot", name);
-            phase = "picture";
-            const picture = await guard(
-              shootRegion(page, {
-                path: screenshotPath,
-                clip: { x: 0, y: 0, width, height: keptHeight },
-                pixelRatio: viewport.deviceScaleFactor,
-              }),
-            );
-            const size = pngSize(picture);
+              const name = fileNameFor(url, viewport);
+              const screenshotPath = deps.artifacts.pathFor(ctx.runId, "screenshot", name);
+              phase = "picture";
+              const picture = await guard(
+                shootRegion(page, {
+                  path: screenshotPath,
+                  clip: { x: 0, y: 0, width, height: keptHeight },
+                  pixelRatio: viewport.deviceScaleFactor,
+                }),
+              );
+              const size = pngSize(picture);
 
-            const { marked, tiles } = await shootMarked(page, {
-              elements,
-              width,
-              keptHeight,
-              screenHeight: viewport.height,
-              markedPath: deps.artifacts.pathFor(ctx.runId, "marked", name),
-              tilePathFor: (index) =>
-                deps.artifacts.pathFor(ctx.runId, "tile", `${name}__t${String(index)}`),
-              guard,
-            });
-            const ariaSnapshot = await readAriaSnapshot(page, timeout);
+              const { marked, tiles } = await shootMarked(page, {
+                elements,
+                width,
+                keptHeight,
+                screenHeight: viewport.height,
+                markedPath: deps.artifacts.pathFor(ctx.runId, "marked", name),
+                tilePathFor: (index) =>
+                  deps.artifacts.pathFor(ctx.runId, "tile", `${name}__t${String(index)}`),
+                guard,
+              });
+              const ariaSnapshot = await readAriaSnapshot(page, timeout);
+              return {
+                elements,
+                truncation,
+                screenshotPath,
+                size,
+                marked,
+                tiles,
+                ariaSnapshot,
+              };
+            };
+            const shot = await untilStill(readAndShoot, () => frameWatch.changes());
+            const { elements, truncation, screenshotPath, size, marked, tiles, ariaSnapshot } =
+              shot;
             // A login can come up over the page, or a route can move to one, at any time: the last look is after the
             // pictures, so that a capture never gives the picture of a page that asks for a login.
             await checkArrival(page, null, url, guard);

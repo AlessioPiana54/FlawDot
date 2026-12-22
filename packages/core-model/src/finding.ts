@@ -164,6 +164,28 @@ export function normalizeSelector(selector: string): string {
     .trim();
 }
 
+// An id that a page generates: an ad slot, a widget that numbers itself. It changes between two visits to the same
+// page, so in the pieces of a path that lead to an element in an iframe it is not part of the identity of the element.
+const ID_TOKEN = /#((?:\\.|[A-Za-z0-9_-])+)/g;
+const GENERATED_ID = [
+  // Three digits in a row: "ad-123456", "widget-12345", "slot_0042".
+  /\d{3,}/,
+  // A hash, with a digit so that a word made of the letters a to f ("facade", "decade") is kept.
+  /^(?=.*\d)[0-9a-f]{6,}$/i,
+  /[-_](?=[0-9a-f]*\d)[0-9a-f]{6,}$/i,
+];
+
+function normalizeFramePiece(piece: string): string {
+  return normalizeSelector(
+    piece.replace(ID_TOKEN, (token, name: string) =>
+      name.length <= GENERATED_CLASS_MAX_LENGTH &&
+      GENERATED_ID.some((pattern) => pattern.test(name))
+        ? "#*"
+        : token,
+    ),
+  );
+}
+
 /** What the fingerprint is built from. Derived from the schema, so the two cannot drift apart. */
 export type FingerprintInput = Pick<
   Finding,
@@ -184,7 +206,9 @@ export function fingerprint(input: FingerprintInput): string {
   // A path (a shadow root, an iframe) is normalized piece by piece; a plain selector is normalized as it always was.
   const selector =
     input.location.kind === "element"
-      ? mapSelectorPath(input.location.selector, normalizeSelector)
+      ? mapSelectorPath(input.location.selector, (piece, role) =>
+          role === "frame" ? normalizeFramePiece(piece) : normalizeSelector(piece),
+        )
       : "";
   // "e" or "p" keeps an element with no useful selector apart from a problem of the whole page.
   const parts = [

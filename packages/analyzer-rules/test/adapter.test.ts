@@ -239,6 +239,47 @@ describe("axeResultsToDrafts: where an element goes", () => {
       expect(targetsToMeasure(parsed, { elements: frame })).toEqual([["iframe", "iframe"]]);
     });
 
+    describe("the html and the body of the document in an iframe", () => {
+      const frameMark = [element(2, "#frame", box(50, 100, 310, 210))];
+
+      it("go to the circle of the iframe, which is the element of the page that holds that document", () => {
+        const parsed = results(
+          rule("document-title", [node(["#frame", "html"])]),
+          rule("html-has-lang", [node(["#frame", "BODY"])]),
+        );
+        expect(targetsToMeasure(parsed, { elements: frameMark })).toEqual([]);
+        expect(marksOf(convert(parsed, frameMark))).toEqual([2, 2]);
+      });
+
+      it("go to the iframe that is measured when no mark has the selector that axe wrote", () => {
+        const owner = ["iframe.promo"];
+        const parsed = results(rule("document-title", [node([...owner, "html"])]));
+        expect(targetsToMeasure(parsed, { elements: frameMark })).toEqual([owner]);
+        const boxes = new Map([[targetKey(owner), box(50, 100, 310, 210)]]);
+        expect(marksOf(convert(parsed, frameMark, boxes))).toEqual([2]);
+      });
+
+      it("work through an iframe in an iframe, and an iframe behind a shadow host", () => {
+        expect(
+          targetsToMeasure(results(rule("a", [node(["#a", "#b", "html"])])), {
+            elements: frameMark,
+          }),
+        ).toEqual([["#a", "#b"]]);
+        const nested = [element(3, "#h >>> #f", box(10, 10, 100, 100))];
+        const parsed = results(rule("a", [node([["#h", "#f"], "html"])]));
+        expect(marksOf(convert(parsed, nested))).toEqual([3]);
+      });
+
+      it("are the page, as before, for the document of the page itself, and an html in the middle is not one", () => {
+        expect(marksOf(convert(results(rule("a", [node(["html"])])), frameMark))).toEqual(["page"]);
+        expect(
+          targetsToMeasure(results(rule("a", [node(["#f", "html", "#x"])])), {
+            elements: frameMark,
+          }),
+        ).toEqual([["#f", "html", "#x"]]);
+      });
+    });
+
     describe("that the capture numbered, with the selector 'host >>> inside'", () => {
       const host = element(2, "#host", box(20, 400, 200, 60));
       const inside = element(3, "#host >>> #button", box(28, 404, 50, 20));

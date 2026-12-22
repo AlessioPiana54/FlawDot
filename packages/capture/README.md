@@ -40,8 +40,8 @@ an element, in CSS pixels of the whole page: a string is a selector of the page;
 walked one step at a time, adding the position of each iframe. A string with a separator (`#host >>> #button`, the
 selector that capture writes for an element in a shadow root, see below) is read as the path that it stands for. It
 gives `null` when nothing is there (no match, a selector that is not valid, a closed shadow root, a step that is not an
-iframe). The elements that capture numbers include the `<iframe>` of a page, as it does an image, so that a finding
-about what is inside has a circle to sit on; what is inside an iframe is not numbered.
+iframe). The elements that capture numbers include the `<iframe>` of a page, as it does an image, and also what is
+inside it: see below.
 
 ## Shadow roots
 
@@ -56,6 +56,36 @@ page; the accessible name of an element is looked up in its own root. The text o
 are in `element-path.ts` of core-model; `in-page/collect.ts` cannot import it, so it repeats the separator, and the test of
 the shadow page builds the selectors it expects with the constant of core-model, so the two have to agree. A closed shadow root is not reached (axe does not reach it either). The scan stops at 50 000
 elements and says so in `truncation.elements.scanStopped`.
+
+## Iframes
+
+What is inside the iframes of a page is numbered too. Each iframe is a document of its own, read by the same script as
+the page, from outside, by Playwright (`frame.evaluate`): a script in the page cannot enter an iframe of another site
+(`contentDocument` is `null`), and Playwright can, also for one that lives in another process, for a `sandbox` iframe
+and for an `srcdoc` one. The selector of an element in an iframe is the one of the `<iframe>` in the document that holds
+it, `|>`, and the one inside: `#frame |> #inner`, `#frame |> #deeper |> #deepest`, `#h >>> #f |> #x` (an iframe in a
+shadow root). The box is moved to where the document of the iframe is drawn (inside its border and its padding), so it
+is in CSS pixels of the whole page and is the box that `boxOf` measures for the same path. An element that the iframe
+does not show (the iframe is scrolled, or the element is below its height) is left out, and what is kept keeps its whole
+box.
+
+An iframe is opened when it is visible, at least 2 px in each direction, and has a selector of its own. One that a
+transform or a zoom draws at another size is read with its scale (the width and height of the drawing over the ones of
+the layout, taken together with the ones of the iframes around it), so its boxes are in the pixels of the page; one that
+is rotated or skewed is counted and not read, because its content cannot be put in the page by a scale and a shift. One that is in a link or a button is opened too
+(it has no circle of its own, its content has). Limits: 20 iframes read in a page, 3 levels, 5 s for one iframe and 20 s
+for all of them; an iframe that is gone, closed, replaced, does not answer or answers with something that is not a
+result is skipped, and never fails the capture (only a cancellation does). The elements of all the iframes share the
+budget of the page (5000 records, 50 000 elements looked at, the cap of 300 numbers), and `truncation.frames` says how
+many iframes were seen (`found`) and how many were read (`read`) when some were not; `found` is a lower bound when
+some were not read, because the iframes inside an iframe that was not read cannot be counted without reading it, and
+the notice is there whenever `read < found`. An iframe is got ready as the page is (`stabilizeFrame`): its animations are
+stopped, the banners of consent are hidden (the style of known tools, and the rule of a fixed box that asks for
+cookies), what loads on scroll is loaded (for 1.5 s at most) and it is scrolled back to the top, all inside the 5 s
+of the iframe. If an iframe was attached, replaced or removed while the iframes were read (an advertisement that
+rotates, a widget that loads late), they are read again, three readings at most, and the last one is kept: one that
+never stays still cannot be read better. If one is attached, replaced or removed while the pictures are taken, the elements and the pictures are of two states
+of it, and the reading and the pictures are done again (three times at most, the last is kept).
 
 ## Pages for discovery
 

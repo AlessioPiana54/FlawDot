@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-import type { RawElement, RawKind } from "../set-of-marks.js";
+import type { RawElement, RawFrame, RawKind } from "../set-of-marks.js";
 
 // This function runs INSIDE the page: Playwright sends its source text to the browser. So it must not use an import
 // (except of types, which disappear), a name from outside its body, or a syntax that the compiler rewrites into a
@@ -12,6 +12,8 @@ export interface CollectArgument {
   max: number;
   /** A selector longer than this is of no use; the Node side drops it, so there is no point in finishing it. */
   selectorMax: number;
+  /** Look at no more than this many elements (the rest of a budget that the iframes of a page share). */
+  visitMax?: number;
 }
 
 export interface CollectResult {
@@ -22,6 +24,12 @@ export interface CollectResult {
   pageHeight: number;
   /** True when the scan stopped at `max` before it had looked at every element of the page. */
   reachedMax: boolean;
+  /** How many elements were looked at, which is the share of the budget that this document used. */
+  visited: number;
+  /** The iframes of this document that can be opened, in the order of the document. */
+  frames: RawFrame[];
+  /** How many iframes this document shows, also the ones that are not listed or cannot be opened. */
+  framesTotal: number;
 }
 
 export function collectCandidates(argument: CollectArgument): CollectResult {
@@ -64,7 +72,9 @@ export function collectCandidates(argument: CollectArgument): CollectResult {
   // page builds the selectors it expects with that constant.
   const SHADOW_SEPARATOR = " >>> ";
   // The most elements looked at, shadow roots included: a page cannot make the scan as long as it wants.
-  const VISIT_MAX = 50_000;
+  const VISIT_MAX = Math.min(argument.visitMax ?? 50_000, 50_000);
+  // The most iframes listed by one document; the Node side reads no more than that.
+  const FRAMES_LISTED_MAX = 50;
 
   type Root = Document | ShadowRoot;
   // A page can replace methods and properties by naming an element after them (`<img name="querySelectorAll">`) or by
@@ -360,6 +370,83 @@ export function collectCandidates(argument: CollectArgument): CollectResult {
       continue;
     }
   }
+  // The iframes that the Node side may open: visible, at least 2 px, with a selector of their own. They are looked for
+  // among everything that was looked at, whether or not the element is numbered (an iframe in a link has no circle
+  // but its content has). One that a transform scales is listed with its scale; one that is rotated or skewed is counted
+  // and not listed: its content cannot be put in the page by a scale and a shift.
+  const frames: RawFrame[] = [];
+  let framesTotal = 0;
+  const numberOf = (element: Element, name: string): number => {
+    const value =
+      protoGet(Element.prototype, name, element) ?? protoGet(HTMLElement.prototype, name, element);
+    return typeof value === "number" ? value : Number.NaN;
+  };
+  const isTurned = (element: Element): boolean => {
+    // The transforms of the iframe and of everything around it, from the inside out (through the host of a shadow root
+    // too): the product tells if the drawing turns, skews or flips what is in the iframe. A scale that is not
+    // negative is not a problem: the size that is drawn says it. The shifts do not matter (the rectangle says where
+    // the iframe is). The individual properties `rotate` and `scale` are not part of `transform`, so they are asked.
+    let total = new DOMMatrix();
+    let node: Element | null = element;
+    while (node !== null) {
+      const style = window.getComputedStyle(node);
+      if (style.transform !== "none" && style.transform !== "") {
+        total = new DOMMatrix(style.transform).multiply(total);
+      }
+      if (style.rotate !== "none" && style.rotate !== "") return true;
+      if (style.scale.includes("-")) return true;
+      const root = rootOf(node);
+      node = node.parentElement ?? (root instanceof ShadowRoot ? hostOf(root) : null);
+    }
+    return (
+      !total.is2D ||
+      total.a <= 0 ||
+      total.d <= 0 ||
+      Math.abs(total.b) > 0.001 ||
+      Math.abs(total.c) > 0.001
+    );
+  };
+  for (const { element, root: holder, prefix } of entries) {
+    if (element.localName !== "iframe") continue;
+    try {
+      if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      const rect = element.getBoundingClientRect();
+      if (rect.width < 2 || rect.height < 2) continue;
+      framesTotal += 1;
+      if (frames.length >= FRAMES_LISTED_MAX) continue;
+      const inside = selectorFor(element, holder);
+      if (inside === "" || (prefix + inside).length > argument.selectorMax) continue;
+      // The size that the iframe has, and the size it is drawn at: the document inside is drawn at the same scale.
+      // A size that the layout rounds to a whole number is not a scale: 1 when the two are within one percent.
+      const snap = (value: number): number => (Math.abs(value - 1) < 0.01 ? 1 : value);
+      const scaleX = snap(rect.width / numberOf(element, "offsetWidth"));
+      const scaleY = snap(rect.height / numberOf(element, "offsetHeight"));
+      if (!(scaleX > 0 && scaleY > 0 && Number.isFinite(scaleX) && Number.isFinite(scaleY)))
+        continue;
+      if (isTurned(element)) continue;
+      const style = window.getComputedStyle(element);
+      const left = Number.parseFloat(style.paddingLeft) || 0;
+      const top = Number.parseFloat(style.paddingTop) || 0;
+      const right = Number.parseFloat(style.paddingRight) || 0;
+      const bottom = Number.parseFloat(style.paddingBottom) || 0;
+      // `clientWidth` is the inside of the border, padding included: the document is drawn inside the padding.
+      const width = (numberOf(element, "clientWidth") - left - right) * scaleX;
+      const height = (numberOf(element, "clientHeight") - top - bottom) * scaleY;
+      if (!(width >= 2 && height >= 2)) continue;
+      frames.push({
+        selector: prefix + inside,
+        content: {
+          x: rect.left + window.scrollX + (numberOf(element, "clientLeft") + left) * scaleX,
+          y: rect.top + window.scrollY + (numberOf(element, "clientTop") + top) * scaleY,
+          width,
+          height,
+        },
+        scale: { x: scaleX, y: scaleY },
+      });
+    } catch {
+      continue; // a page that breaks what is called here: the iframe is not opened
+    }
+  }
   // `document.title` can be covered by an element named "title", so the getter comes from the prototype.
   const titleOf = (): string => {
     const value = protoGet(Document.prototype, "title", document);
@@ -374,5 +461,8 @@ export function collectCandidates(argument: CollectArgument): CollectResult {
     pageWidth: root?.scrollWidth ?? 0,
     pageHeight: root?.scrollHeight ?? 0,
     reachedMax,
+    visited: entries.length,
+    frames,
+    framesTotal,
   };
 }

@@ -146,3 +146,31 @@ describe("mapSelectorPath: a function applied to every piece", () => {
     expect(mapSelectorPath("a >>> b", (piece) => (piece === "a" ? "" : piece))).toBe(" >>> b");
   });
 });
+
+describe("mapSelectorPath: the role of each piece", () => {
+  const roles: string[] = [];
+  const spy = (piece: string, role?: string): string => {
+    roles.push(`${piece}:${role ?? "-"}`);
+    return piece;
+  };
+  const run = (text: string): string[] => {
+    roles.length = 0;
+    mapSelectorPath(text, spy);
+    return [...roles];
+  };
+
+  it("gives no role to a plain selector, as before", () => {
+    expect(run("main > button")).toEqual(["main > button:-"]);
+  });
+
+  it("calls every piece of a path in a shadow root the element, as there is no iframe", () => {
+    expect(run("#h >>> #b")).toEqual(["#h:element", "#b:element"]);
+  });
+
+  it("calls the pieces that lead to the last document frame, and the last ones element", () => {
+    expect(run("#f |> #x")).toEqual(["#f:frame", "#x:element"]);
+    expect(run("#f |> #h >>> #x")).toEqual(["#f:frame", "#h:element", "#x:element"]);
+    expect(run("#h >>> #f |> #x")).toEqual(["#h:frame", "#f:frame", "#x:element"]);
+    expect(run("#a |> #b |> #c")).toEqual(["#a:frame", "#b:frame", "#c:element"]);
+  });
+});

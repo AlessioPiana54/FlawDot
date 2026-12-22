@@ -93,15 +93,29 @@ export function formatSelectorPath(path: ElementPath): string {
     .join(SELECTOR_FRAME_SEPARATOR);
 }
 
+/** What a piece of a path is for: a step on the way to the document of the element, or the element itself. */
+export type PieceRole = "frame" | "element";
+
 /**
  * `change` applied to each selector of a path, and the results joined by the separators. For a text that is one plain
  * selector the result is exactly `change(selector)`, so what is done to a selector with no path is not changed at all.
+ * Otherwise `change` also says the role of the piece: "frame" for the selectors of every step before the last (the
+ * iframes, and the shadow hosts, that lead to the document of the element), "element" for the ones of the last step.
  */
-export function mapSelectorPath(selector: string, change: (piece: string) => string): string {
+export function mapSelectorPath(
+  selector: string,
+  change: (piece: string, role?: PieceRole) => string,
+): string {
   const path = parseSelectorPath(selector);
   const [first] = path;
   if (path.length === 1 && typeof first === "string") return change(selector);
+  const last = path.length - 1;
   return formatSelectorPath(
-    path.map((step) => (typeof step === "string" ? change(step) : step.map(change))),
+    path.map((step, index) => {
+      const role: PieceRole = index < last ? "frame" : "element";
+      return typeof step === "string"
+        ? change(step, role)
+        : step.map((piece) => change(piece, role));
+    }),
   );
 }

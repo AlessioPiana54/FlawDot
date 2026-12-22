@@ -52,6 +52,8 @@ export function buildTruncation(counts: {
   scanStopped: boolean;
   fullHeight: number;
   keptHeight: number;
+  /** How many iframes were seen and how many were read; left out when there were none. */
+  frames?: { found: number; read: number };
 }): CaptureTruncation | undefined {
   const height =
     counts.keptHeight < counts.fullHeight
@@ -61,9 +63,14 @@ export function buildTruncation(counts: {
     counts.kept < counts.found || counts.scanStopped
       ? { found: counts.found, kept: counts.kept, scanStopped: counts.scanStopped }
       : undefined;
-  if (height === undefined && elements === undefined) return undefined;
+  const frames =
+    counts.frames !== undefined && counts.frames.read < counts.frames.found
+      ? { found: counts.frames.found, read: counts.frames.read }
+      : undefined;
+  if (height === undefined && elements === undefined && frames === undefined) return undefined;
   return {
     ...(height === undefined ? {} : { height }),
     ...(elements === undefined ? {} : { elements }),
+    ...(frames === undefined ? {} : { frames }),
   };
 }

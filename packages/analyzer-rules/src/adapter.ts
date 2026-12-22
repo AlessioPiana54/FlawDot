@@ -53,6 +53,20 @@ interface Placed {
   placement: Placement;
 }
 
+const isDocumentRoot = (selector: unknown): boolean =>
+  typeof selector === "string" && ["html", "body"].includes(selector.trim().toLowerCase());
+
+/**
+ * What a finding about the `html` or the `body` of a document in an iframe is about: the iframe, which is the
+ * element of the page that holds that document and the only one that can have a circle for it. Any other target is
+ * its own. (`html` and `body` of the page itself, a target of one step, are the page: see `place`.)
+ */
+function ownerOfDocument(target: ElementPath): ElementPath {
+  return target.length > 1 && isDocumentRoot(target[target.length - 1])
+    ? target.slice(0, -1)
+    : target;
+}
+
 /**
  * For each rule, the elements that are looked at and where each one goes; what is to be measured is known from this.
  * Deterministic, so the targets to measure and the drafts agree. An element beyond the 50 of its rule is left out. An
@@ -67,7 +81,7 @@ function plan(results: ParsedAxeResults, elements: readonly Element[]): Placed[]
   const wanted = new Set<string>();
 
   const place = (node: ParsedNode): Placement => {
-    const { target } = node;
+    const target = ownerOfDocument(node.target);
     // One selector of the page: `html` and `body` are the page.
     const only = target.length === 1 && typeof target[0] === "string" ? target[0] : undefined;
     if (only !== undefined && ["html", "body"].includes(only.trim().toLowerCase())) {

@@ -1,5 +1,5 @@
 import { FlawDotError, SELECTOR_MAX } from "@flawdot/core-model";
-import { KIND_PRIORITY, type RawElement, type RawKind } from "./set-of-marks.js";
+import { KIND_PRIORITY, type RawElement, type RawFrame, type RawKind } from "./set-of-marks.js";
 
 // The page runs our script, but the page is not ours: it can replace built-in functions before the script runs, so
 // what comes back is checked here as if a stranger had written it. A record that is not what we expect is dropped,
@@ -15,6 +15,10 @@ export const ROLE_MAX = 64;
 /** The longest raw name kept. The Node side cuts it further, to what an element may hold. */
 export const NAME_RAW_MAX = 1000;
 export const TITLE_MAX = 500;
+/** The most iframes listed by one document. The script stops earlier; this is the limit that does not depend on it. */
+export const FRAMES_LISTED_MAX = 50;
+/** The most elements looked at in all the documents of a page together (the limit of the scan of one document). */
+export const VISIT_TOTAL_MAX = 50_000;
 
 export interface RawPage {
   elements: RawElement[];
@@ -121,4 +125,78 @@ export function parseRawPage(input: unknown): RawPage {
   const title = input["title"];
   const cleanTitle = typeof title === "string" ? title.trim().slice(0, TITLE_MAX) : "";
   return { elements, title: cleanTitle === "" ? null : cleanTitle };
+}
+
+/** The iframes that one document says it holds, how many there were, and how many elements it looked at. */
+export interface RawFrames {
+  frames: RawFrame[];
+  /** At least the number of iframes listed: the ones the document saw, also those it could not list or open. */
+  total: number;
+  visited: number;
+}
+
+const isScale = (value: unknown): value is number => isNumber(value) && value > 0;
+
+function parseFrame(value: unknown): RawFrame | null {
+  if (!isRecord(value)) return null;
+  const { selector, content, scale } = value;
+  // A script that does not say the scale means 1; one that says something else than a pair of positive numbers is wrong.
+  const factor = scale === undefined ? { x: 1, y: 1 } : isRecord(scale) ? scale : null;
+  if (factor === null) return null;
+  const scaleX = factor["x"];
+  const scaleY = factor["y"];
+  if (!isScale(scaleX) || !isScale(scaleY)) return null;
+  if (
+    !(typeof selector === "string" && selector !== "" && selector.length <= SELECTOR_MAX) ||
+    !isRecord(content) ||
+    !isNumber(content["x"]) ||
+    !isNumber(content["y"]) ||
+    !isNumber(content["width"]) ||
+    !isNumber(content["height"]) ||
+    content["width"] < 2 ||
+    content["height"] < 2
+  ) {
+    return null;
+  }
+  // The object is built key by key, so a key the page added is not carried along.
+  return {
+    selector,
+    content: {
+      x: content["x"],
+      y: content["y"],
+      width: content["width"],
+      height: content["height"],
+    },
+    scale: { x: scaleX, y: scaleY },
+  };
+}
+
+/** What a script said about the iframes of its document, checked as if a stranger had written it. */
+export function parseFrames(result: unknown): RawFrames {
+  if (!isRecord(result)) return { frames: [], total: 0, visited: 0 };
+  const list: unknown = result["frames"];
+  const frames: RawFrame[] = [];
+  if (Array.isArray(list)) {
+    for (const entry of list) {
+      if (frames.length >= FRAMES_LISTED_MAX) break;
+      const frame = parseFrame(entry);
+      if (frame !== null) frames.push(frame);
+    }
+  }
+  const total: unknown = result["framesTotal"];
+  const visited: unknown = result["visited"];
+  return {
+    frames,
+    total:
+      typeof total === "number" && Number.isInteger(total) && total >= frames.length
+        ? total
+        : frames.length,
+    visited:
+      typeof visited === "number" &&
+      Number.isInteger(visited) &&
+      visited >= 0 &&
+      visited <= VISIT_TOTAL_MAX
+        ? visited
+        : 0,
+  };
 }

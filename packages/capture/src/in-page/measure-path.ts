@@ -46,12 +46,33 @@ export interface ElementRect {
   /** The border of the element (an iframe's content starts inside it), and how far the window is scrolled. */
   borderLeft: number;
   borderTop: number;
+  /** The padding of the element: an iframe draws its document inside its border and its padding. */
+  paddingLeft?: number;
+  paddingTop?: number;
+  /**
+   * How much bigger the element is drawn than its own size (a transform or a zoom): the width that it has on the page
+   * over the width that it has in its layout. An iframe that is drawn at another size draws its document at that size.
+   */
+  scaleX?: number;
+  scaleY?: number;
   scrollX: number;
   scrollY: number;
 }
 
 export function rectOf(element: Element): ElementRect {
   const rect = Element.prototype.getBoundingClientRect.call(element);
+  const style = window.getComputedStyle(element);
+  const own = (name: string): number => {
+    const value: unknown = Object.getOwnPropertyDescriptor(HTMLElement.prototype, name)?.get?.call(
+      element,
+    );
+    return typeof value === "number" ? value : 0;
+  };
+  // A size that the layout rounds to a whole number is not a scale: 1 when the two are within one percent.
+  const ratio = (drawn: number, layout: number): number => {
+    const value = layout > 0 && drawn > 0 ? drawn / layout : 1;
+    return Math.abs(value - 1) < 0.01 ? 1 : value;
+  };
   return {
     left: rect.left,
     top: rect.top,
@@ -63,6 +84,10 @@ export function rectOf(element: Element): ElementRect {
     borderTop: Number(
       Object.getOwnPropertyDescriptor(Element.prototype, "clientTop")?.get?.call(element) ?? 0,
     ),
+    paddingLeft: Number.parseFloat(style.paddingLeft) || 0,
+    paddingTop: Number.parseFloat(style.paddingTop) || 0,
+    scaleX: ratio(rect.width, own("offsetWidth")),
+    scaleY: ratio(rect.height, own("offsetHeight")),
     scrollX: window.scrollX,
     scrollY: window.scrollY,
   };

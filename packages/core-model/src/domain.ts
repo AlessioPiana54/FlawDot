@@ -231,7 +231,7 @@ export function truncateElementName(name: string): string {
 
 export const elementSchema = z.object({
   mark: markIdSchema,
-  selector: nonEmpty.max(SELECTOR_MAX), // unique CSS selector in its own root, or a path "host >>> inner" (element-path.ts)
+  selector: nonEmpty.max(SELECTOR_MAX), // unique CSS selector in its own root, or a path: "host >>> inner" (shadow root), "iframe |> inner" (iframe); see element-path.ts
   box: boxSchema,
   tag: nonEmpty,
   role: z.string().nullable(), // computed ARIA role
@@ -257,7 +257,10 @@ export type Tile = z.infer<typeof tileSchema>;
 /**
  * What a capture left out, so a report can say so. `height`: the page was taller than the limit and was cut.
  * `elements`: more elements were found than the cap keeps, or the scan stopped before the end of the page, in
- * which case `found` is only "at least". A capture that left nothing out has no truncation at all.
+ * which case `found` is only "at least". `frames`: some iframes of the page were not read (more than the cap, too deep,
+ * or one that did not answer): `found` of them were seen and `read` read. `found` is a lower bound (the iframes inside
+ * one that was not read cannot be counted), and the record is there whenever any iframe was not read. A capture that
+ * left nothing out has no truncation at all.
  */
 export const captureTruncationSchema = z
   .object({
@@ -282,10 +285,20 @@ export const captureTruncationSchema = z
         },
       )
       .optional(),
+    frames: z
+      .object({ found: z.int().nonnegative(), read: z.int().nonnegative() })
+      .refine((counts) => counts.read < counts.found, {
+        message: "Iframes are recorded as cut only when some were not read",
+      })
+      .optional(),
   })
-  .refine((truncation) => truncation.height !== undefined || truncation.elements !== undefined, {
-    message: "A truncation that cut nothing is not recorded",
-  });
+  .refine(
+    (truncation) =>
+      truncation.height !== undefined ||
+      truncation.elements !== undefined ||
+      truncation.frames !== undefined,
+    { message: "A truncation that cut nothing is not recorded" },
+  );
 export type CaptureTruncation = z.infer<typeof captureTruncationSchema>;
 
 export const captureSchema = z

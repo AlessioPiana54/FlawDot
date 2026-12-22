@@ -27,8 +27,11 @@ It depends on `@flawdot/core-model`, `@axe-core/playwright`, `axe-core` (pinned,
      ones that capture builds (`:nth-child` against `:nth-of-type`), so the shortcut works only sometimes; when it
      does not, the element is measured and, because the element inside has its own mark, `markForBox` gives that mark
      (the same box) before the host;
-   - an element in an iframe is measured by its path (`boxOf` takes the path that axe gives), and lands on the
-     smallest mark that holds it: the iframe, which the capture numbers, or the text or control that contains it;
+   - an element in an iframe: axe writes its target as `["#frame", "#field"]`, which is written `#frame |> #field`, and
+     capture numbers the elements of an iframe with that selector style. The shortcut and the fallback are the ones of
+     the shadow roots (the mark with that selector, else the element is measured and lands on the smallest mark that
+     holds it, which is now the element itself). The `html` or `body` of the document in an iframe is about the iframe:
+     it lands on the circle of the iframe;
    - `html` and `body`, an element that cannot be measured, and one that no mark holds, give a finding on the page,
      with no circle.
 5. `axeResultsToDrafts` makes the drafts. It is pure, and it is the part that the browser-free tests exercise.
@@ -92,7 +95,8 @@ the page.
 
 - A closed shadow root is not reached at all (neither does axe reach into it), and capture reads open ones down to 5
   levels: a finding below that goes to the smallest mark that holds the host, or to the page.
-- An element inside an iframe has no circle of its own (the circle is the iframe's): it is the Task 12b.
+- An iframe that capture could not read (more than 20 in a page, more than 3 levels deep, one that does not answer, or
+  one that a CSS transform scales) has its findings on the iframe, as before.
 - A page can have more elements than the budget; the ones beyond it are only counted.
 - axe 4.14 has no rule for duplicate ids, so there is no evidence for them. Evidence exists for the families listed
   above; any other is added one extractor at a time, after checking the shape of the data in a real result.
