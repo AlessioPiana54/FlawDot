@@ -52,26 +52,26 @@ describe("the findings of a page recorded from the real engine, with the catalog
 
 describe("a rule that is not in the catalog", () => {
   const outside = (): ParsedAxeResults => ({
-    violations: [rule("accesskeys", [node("#a")], { help: "English help of axe" })],
+    violations: [rule("duplicate-id", [node("#a")], { help: "English help of axe" })],
     needsReview: 0,
   });
 
   it("keeps the English text of axe in English", () => {
     const [draft] = convert(outside(), "en");
     expect(draft?.title).toBe("English help of axe");
-    expect(draft?.explanation).toBe("Description of accesskeys");
+    expect(draft?.explanation).toBe("Description of duplicate-id");
   });
 
   it("uses the Italian text of axe in Italian, with the title as the fix", () => {
     const [draft] = convert(outside(), "it");
     expect(draft?.title).not.toBe("English help of axe");
     expect(draft?.fix).toBe(draft?.title);
-    expect(draft?.explanation).not.toBe("Description of accesskeys");
+    expect(draft?.explanation).not.toBe("Description of duplicate-id");
   });
 
   it("keeps the English text of axe in Italian when axe has no Italian text for the rule", () => {
     const missing: ParsedAxeResults = {
-      violations: [rule("aria-tab-name", [node("#a")], { help: "English help of axe" })],
+      violations: [rule("not-a-rule-of-axe", [node("#a")], { help: "English help of axe" })],
       needsReview: 0,
     };
     expect(convert(missing, "it")[0]?.title).toBe("English help of axe");

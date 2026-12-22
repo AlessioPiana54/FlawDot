@@ -39,7 +39,7 @@ up for the appendix of the report.
 | `category`, `source`          | always `accessibility`, and `{ kind: "rule", engine: "axe-core", ruleId }`                                                                                                                                                                                       |
 | `severity`                    | axe impact: critical and serious are Critical, moderate is Medium, minor is Low; except that a `best-practice` rule is always Low and `target-size` is Medium                                                                                                    |
 | `ruleKey`                     | the axe rule id                                                                                                                                                                                                                                                  |
-| `title`, `explanation`, `fix` | the catalog of FlawDot (30 rules, see "The catalog"), else the Italian text of axe in Italian, else the `help`, `description` and failure summary of axe in English                                                                                              |
+| `title`, `explanation`, `fix` | the catalog of FlawDot (91 rules, see "The catalog"), else the Italian text of axe in Italian, else the `help`, `description` and failure summary of axe in English                                                                                              |
 | `evidence`                    | in English or Italian: contrast (`#c9c9c9 on #f7f5ff, 1.53:1 (needs 4.5:1)`), a missing accessible name, a target that is too small, an invalid language code, an unknown ARIA role or attribute, an ARIA attribute that is not allowed; nothing for other rules |
 | `principle`                   | the WCAG criterion from the tags (`wcag143` is 1.4.3, `wcag1411` is 1.4.11), with its name in English or Italian; a best practice has no code                                                                                                                    |
 | `location`                    | the mark's own selector and box, with `count` = the number of elements of the rule; or the page                                                                                                                                                                  |
@@ -52,19 +52,21 @@ elements are measured in one analysis; the rest are left out and only counted in
 
 ## The catalog
 
-`src/catalog/en.json` and `src/catalog/it.json` hold the title, the explanation and the fix of 30 common rules, written
+`src/catalog/en.json` and `src/catalog/it.json` hold the title, the explanation and the fix of the 91 rules that axe runs, written
 by FlawDot. They are loaded by `src/default-catalog.ts` (`defaultCatalog`), which is built when the module loads: a
 file that is wrong (a blank text, a text over the limits of a finding, a key that was not asked for) stops the program
-at start, and the error names the language, never the text. For a rule that is not in the catalog:
+at start, and the error names the language, never the text. For a rule that is not in the catalog (today none of the rules that axe runs with the tags of the analyzer is left out:
+a test says so, so a rule that a new axe adds fails it until it has a text; this holds for the rules that axe does not run
+here, such as the deprecated `duplicate-id`, and for anything that comes from another source):
 
 - in Italian, the title and the explanation are the `help` and the `description` that axe wrote in `locales/it.json`,
-  and the fix is the title (axe has no fix text). If axe has no Italian text for the rule (`aria-tab-name`,
-  `summary-name`), or the entry is not usable, the finding keeps the English text of axe;
+  and the fix is the title (axe has no fix text). If axe has no Italian text for the rule, or the entry is not usable,
+  the finding keeps the English text of axe;
 - in English, the finding keeps the English text of axe, which already ran in English.
 
 The Italian file of axe is the data of a dependency, so what is not usable is skipped instead of failing. To add a rule,
 add the same key to both files; a test checks that both have exactly the rules that the contract lists, that every rule
-is one that axe really runs, that Italian is not a copy of English, and that no text has a marker of unfinished work.
+is one that axe really runs and that every rule that axe runs is there, that no fix is a copy of its title, that Italian is not a copy of English, and that no text has a marker of unfinished work.
 `evidenceFor` and `principleFor` write in the language of the report too.
 
 ## Hostile pages

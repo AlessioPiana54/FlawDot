@@ -148,5 +148,310 @@
     "title": "Lo zoom è bloccato nella pagina",
     "explanation": "Bloccare lo zoom con due dita, con user-scalable=no o con un maximum-scale inferiore a 2, impedisce a chi ha una vista ridotta di ingrandire il testo.",
     "fix": "Togli user-scalable=no e ogni maximum-scale inferiore a 2 dal meta viewport (un maximum-scale di 5 o più è ancora meglio): <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">."
+  },
+  "accesskeys": {
+    "title": "Due elementi hanno lo stesso accesskey",
+    "explanation": "Un accesskey è una scorciatoia da tastiera. Quando due elementi usano la stessa, il browser ne sceglie uno e l'altro non si raggiunge con la sua scorciatoia, il che confonde chi usa tastiera e screen reader.",
+    "fix": "Dai a ogni accesskey un valore diverso, oppure togli quelli che non servono: le scorciatoie entrano in conflitto anche con quelle dei browser e delle tecnologie assistive."
+  },
+  "area-alt": {
+    "title": "L'area cliccabile di una mappa immagine non ha un testo alternativo",
+    "explanation": "Ogni <area> di una mappa immagine funziona come un link. Senza alt, lo screen reader non può dire dove porta.",
+    "fix": "Aggiungi un alt a ogni <area> che dica dove porta, ad esempio alt=\"Pagina dei contatti\". Meglio ancora, sostituisci la mappa immagine con link veri."
+  },
+  "aria-allowed-role": {
+    "title": "Il ruolo ARIA non è adatto a questo elemento",
+    "explanation": "Un ruolo che non si addice all'elemento (per esempio role=\"button\" su un titolo) ne sostituisce il significato vero, e chi usa le tecnologie assistive lo perde.",
+    "fix": "Usa l'elemento nativo che ha il comportamento che ti serve, oppure metti il ruolo su un contenitore o su un elemento dove è consentito."
+  },
+  "aria-braille-equivalent": {
+    "title": "L'etichetta braille non ha un'etichetta di testo corrispondente",
+    "explanation": "aria-braillelabel e aria-brailleroledescription cambiano solo ciò che mostra una barra braille. Senza un'etichetta normale (aria-label o testo visibile), tutti gli altri non ricevono nulla.",
+    "fix": "Aggiungi prima il nome accessibile o la descrizione del ruolo normali, poi la versione braille solo se deve essere diversa."
+  },
+  "aria-conditional-attr": {
+    "title": "L'attributo ARIA è in conflitto con lo stato dell'elemento",
+    "explanation": "Certi attributi sono validi solo in alcune situazioni: per esempio aria-checked su una checkbox nativa può contraddire il suo stato reale, e lo screen reader annuncia quello sbagliato.",
+    "fix": "Togli l'attributo e lascia che sia l'elemento nativo a dire il proprio stato, oppure usa un elemento personalizzato con il ruolo completo e tieni l'attributo aggiornato."
+  },
+  "aria-deprecated-role": {
+    "title": "L'elemento usa un ruolo ARIA deprecato",
+    "explanation": "Un ruolo deprecato viene tolto dallo standard, e le tecnologie assistive potrebbero smettere di supportarlo.",
+    "fix": "Sostituisci il ruolo con quello attuale o con un elemento nativo che fa lo stesso lavoro, e togli il vecchio ruolo."
+  },
+  "aria-dialog-name": {
+    "title": "La finestra di dialogo non ha un nome accessibile",
+    "explanation": "Quando si apre una finestra di dialogo, lo screen reader ne annuncia il nome per dire di cosa si tratta. Senza nome dice solo «finestra di dialogo».",
+    "fix": "Aggiungi aria-labelledby che punti al titolo della finestra, oppure un aria-label, ad esempio aria-label=\"Accedi\"."
+  },
+  "aria-hidden-body": {
+    "title": "Tutta la pagina è nascosta alle tecnologie assistive",
+    "explanation": "aria-hidden=\"true\" su <body> toglie tutto dall'albero di accessibilità, quindi uno screen reader trova una pagina vuota.",
+    "fix": "Togli aria-hidden da <body>. Se devi nascondere solo una parte (per esempio dietro una finestra modale), metti aria-hidden o inert su quella parte."
+  },
+  "aria-meter-name": {
+    "title": "L'indicatore (meter) non ha un nome accessibile",
+    "explanation": "Un indicatore mostra un valore in un intervallo (spazio su disco, un punteggio). Senza nome, lo screen reader annuncia solo il numero e nessuno sa cosa misuri.",
+    "fix": "Aggiungi aria-label o aria-labelledby che dica cosa si misura, ad esempio aria-label=\"Spazio su disco usato\"."
+  },
+  "aria-progressbar-name": {
+    "title": "La barra di avanzamento non ha un nome accessibile",
+    "explanation": "Una barra di avanzamento senza nome viene letta come una semplice percentuale, e nessuno sa cosa stia avanzando.",
+    "fix": "Aggiungi aria-label o aria-labelledby che dica cosa si sta caricando, ad esempio aria-label=\"Caricamento delle foto\"."
+  },
+  "aria-prohibited-attr": {
+    "title": "L'attributo ARIA è vietato per questo ruolo o elemento",
+    "explanation": "Alcuni elementi e ruoli non accettano tutti gli attributi ARIA: per esempio aria-label su un <div> o <span> senza ruolo viene ignorato da molti screen reader.",
+    "fix": "Sposta l'attributo su un elemento che può usarlo, dai all'elemento un ruolo adatto, oppure metti il testo nel contenuto visibile."
+  },
+  "aria-required-parent": {
+    "title": "L'elemento è fuori dal genitore che il suo ruolo richiede",
+    "explanation": "Alcuni ruoli hanno senso solo dentro un altro (un listitem dentro una list, un tab dentro un tablist). Fuori, le tecnologie assistive non capiscono come l'elemento si collega al resto.",
+    "fix": "Metti l'elemento dentro un elemento con il ruolo genitore richiesto, oppure usa gli elementi nativi che già lavorano insieme, come <ul> e <li>."
+  },
+  "aria-tab-name": {
+    "title": "La scheda (tab) non ha un nome accessibile",
+    "explanation": "Una scheda senza nome viene annunciata come «scheda», quindi chi non la vede non sa cosa apra ciascuna.",
+    "fix": "Scrivi il nome della scheda come testo visibile al suo interno, oppure aggiungi aria-label o aria-labelledby."
+  },
+  "aria-text": {
+    "title": "Un elemento con role text contiene elementi che prendono il focus",
+    "explanation": "role=\"text\" fa leggere allo screen reader tutto il contenuto come un unico testo, quindi un link o un pulsante al suo interno non si trova né si usa.",
+    "fix": "Togli role=\"text\" dagli elementi che contengono link o controlli, oppure porta i controlli fuori dall'elemento."
+  },
+  "aria-toggle-field-name": {
+    "title": "La casella, l'opzione o l'interruttore non ha un nome accessibile",
+    "explanation": "Un controllo che si attiva e disattiva, senza nome, viene annunciato solo come «casella di controllo» o «interruttore» e nessuno sa cosa cambi.",
+    "fix": "Aggiungi un'etichetta visibile collegata al controllo, oppure un aria-label o aria-labelledby che dica cosa cambia."
+  },
+  "aria-tooltip-name": {
+    "title": "Il suggerimento (tooltip) non ha un nome accessibile",
+    "explanation": "Un suggerimento che non ha testo non può essere letto da uno screen reader.",
+    "fix": "Metti il testo del suggerimento dentro l'elemento con role=\"tooltip\", oppure dagli un aria-label."
+  },
+  "aria-treeitem-name": {
+    "title": "L'elemento dell'albero non ha un nome accessibile",
+    "explanation": "Un elemento di un albero senza nome viene annunciato come «elemento dell'albero», quindi nessuno sa su quale nodo si trovi.",
+    "fix": "Metti il testo dell'elemento al suo interno, oppure aggiungi aria-label o aria-labelledby."
+  },
+  "aria-valid-attr": {
+    "title": "L'attributo ARIA non esiste",
+    "explanation": "Un attributo aria- scritto male o inventato non fa nulla, quindi il significato che volevi dare all'elemento non arriva alle tecnologie assistive.",
+    "fix": "Correggi il nome dell'attributo (per esempio aria-labelledby, non aria-labeledby) oppure toglilo. Quelli validi sono nella specifica WAI-ARIA."
+  },
+  "autocomplete-valid": {
+    "title": "Il valore di autocomplete non è valido",
+    "explanation": "Un valore valido di autocomplete permette al browser di compilare un campo e alle tecnologie assistive di mostrare il tipo di dato richiesto. Un valore inventato non fa nulla.",
+    "fix": "Usa nell'attributo autocomplete un valore dell'elenco dello standard HTML (per esempio email, given-name, postal-code, current-password)."
+  },
+  "avoid-inline-spacing": {
+    "title": "La spaziatura del testo è bloccata e non si può cambiare",
+    "explanation": "La spaziatura tra lettere, parole e righe impostata con !important nell'attributo style non può essere sovrascritta da chi ha bisogno di spazi più larghi per leggere.",
+    "fix": "Togli !important da letter-spacing, word-spacing e line-height negli stili in linea, oppure spostali in un foglio di stile dove si possano cambiare."
+  },
+  "blink": {
+    "title": "La pagina usa l'elemento blink",
+    "explanation": "Il testo lampeggiante è difficile da leggere e può dare problemi a chi ha difficoltà di attenzione o crisi epilettiche. L'elemento inoltre non è più supportato.",
+    "fix": "Togli <blink>. Se il testo deve risaltare, usa il grassetto o un colore con contrasto sufficiente, senza lampeggio."
+  },
+  "bypass": {
+    "title": "La pagina non ha un modo per saltare i blocchi ripetuti",
+    "explanation": "Senza una scorciatoia verso il contenuto principale, chi usa tastiera e screen reader deve attraversare tutto il menu a ogni pagina prima di arrivare a ciò che cerca.",
+    "fix": "Aggiungi un link «Vai al contenuto principale» come primo elemento che prende il focus, oppure dai alla pagina dei titoli e un punto di riferimento <main> che permettano di saltare."
+  },
+  "definition-list": {
+    "title": "L'elenco di definizioni contiene elementi che non dovrebbe",
+    "explanation": "Un <dl> dovrebbe contenere solo <dt> e <dd> (a gruppi, eventualmente in <div>). Altri figli confondono il modo in cui uno screen reader conta i termini.",
+    "fix": "Tieni direttamente dentro <dl> solo <dt> e <dd> (eventualmente in gruppi <div>) e porta fuori tutto il resto."
+  },
+  "dlitem": {
+    "title": "Un termine o una definizione è fuori da un elenco di definizioni",
+    "explanation": "Un <dt> o <dd> che non è dentro un <dl> non viene riconosciuto come termine o definizione.",
+    "fix": "Metti ogni <dt> e <dd> dentro un <dl> (o in un <div> che sta dentro un <dl>)."
+  },
+  "duplicate-id-aria": {
+    "title": "Un id usato da ARIA non è unico",
+    "explanation": "aria-labelledby, aria-describedby e attributi simili puntano a un id. Se due elementi hanno lo stesso id, il browser ne sceglie uno e l'etichetta o la descrizione possono essere quelle sbagliate.",
+    "fix": "Dai a ogni elemento richiamato da ARIA o da una label un id suo, e controlla che nessun altro elemento lo ripeta."
+  },
+  "empty-table-header": {
+    "title": "La cella di intestazione della tabella non ha testo",
+    "explanation": "Uno screen reader legge l'intestazione di una colonna o di una riga prima di ogni cella. Un'intestazione senza testo lascia quelle celle senza contesto.",
+    "fix": "Scrivi il nome della colonna o della riga nel <th>. Se la cella è solo un angolo, dagli un testo breve, anche nascosto."
+  },
+  "form-field-multiple-labels": {
+    "title": "Il campo del modulo ha più di un'etichetta",
+    "explanation": "Quando più label puntano allo stesso campo, alcuni screen reader ne leggono solo una, e parte dell'informazione si perde.",
+    "fix": "Usa una sola <label> per il campo. Metti gli aiuti in più in aria-describedby."
+  },
+  "frame-focusable-content": {
+    "title": "Il frame contiene elementi che prendono il focus ma ha tabindex=\"-1\"",
+    "explanation": "Un frame con tabindex=\"-1\" viene saltato dal tasto Tab, ma se contiene un link o un campo, la tastiera non può arrivarci.",
+    "fix": "Togli tabindex=\"-1\" dal frame, oppure porta fuori il contenuto interattivo."
+  },
+  "frame-tested": {
+    "title": "Non è stato possibile controllare un frame",
+    "explanation": "Il controllo non ha potuto guardare dentro questo frame, quindi un problema al suo interno potrebbe non essere elencato. È una lacuna del controllo, non un problema della pagina.",
+    "fix": "Controlla da sola la pagina che il frame mostra, oppure caricala dallo stesso sito, e rilancia il controllo."
+  },
+  "frame-title-unique": {
+    "title": "Più frame hanno lo stesso titolo",
+    "explanation": "Il titolo di un frame dice cosa contiene. Due frame con lo stesso titolo non si distinguono in un elenco di frame.",
+    "fix": "Dai a ogni <iframe> o <frame> un title che dica cosa contiene, diverso dagli altri."
+  },
+  "html-lang-valid": {
+    "title": "La lingua della pagina non è un codice valido",
+    "explanation": "Un valore di lang sbagliato (per esempio lang=\"italiano\") viene ignorato, quindi lo screen reader ripiega su una voce che non è quella giusta.",
+    "fix": "Usa un codice di lingua valido in <html lang>, come it, en o pt-BR."
+  },
+  "html-xml-lang-mismatch": {
+    "title": "lang e xml:lang della pagina non coincidono",
+    "explanation": "Quando entrambi gli attributi sono presenti e dicono lingue diverse, gli strumenti non sanno di quale fidarsi.",
+    "fix": "Dai a lang e xml:lang la stessa lingua, oppure tieni solo lang."
+  },
+  "image-redundant-alt": {
+    "title": "Il testo alternativo dell'immagine ripete il testo accanto",
+    "explanation": "Se l'immagine sta in un link o pulsante che ha già lo stesso testo, uno screen reader lo legge due volte.",
+    "fix": "Usa un alt vuoto (alt=\"\") sull'immagine quando il testo accanto dice la stessa cosa."
+  },
+  "label-content-name-mismatch": {
+    "title": "Il nome accessibile non contiene il testo visibile",
+    "explanation": "Chi controlla la pagina con la voce pronuncia le parole che vede sul controllo. Se il nome accessibile è diverso, il comando non funziona.",
+    "fix": "Fai in modo che l'aria-label cominci con il testo visibile del controllo, o lo contenga, ad esempio aria-label=\"Cerca prodotti\" per un pulsante che mostra «Cerca»."
+  },
+  "label-title-only": {
+    "title": "Il campo non ha un'etichetta visibile, solo un title o una descrizione",
+    "explanation": "Un title non si vede finché il mouse non ci passa sopra e una descrizione viene letta solo dopo il nome del campo, quindi chi usa touch e tastiera non li vede e molti screen reader li leggono in modo poco affidabile. Al campo serve un'etichetta visibile a tutti.",
+    "fix": "Aggiungi una <label> visibile al campo. Tieni title solo per suggerimenti in più."
+  },
+  "landmark-banner-is-top-level": {
+    "title": "Il punto di riferimento banner è dentro un altro",
+    "explanation": "Il banner (l'intestazione della pagina) dovrebbe stare al livello più alto, così lo screen reader può saltarci direttamente dall'elenco dei punti di riferimento.",
+    "fix": "Porta fuori da <main>, <nav>, <section> e simili l'<header> che fa da banner della pagina, oppure usa lì un header che non sia il banner della pagina."
+  },
+  "landmark-contentinfo-is-top-level": {
+    "title": "Il piè di pagina è dentro un altro punto di riferimento",
+    "explanation": "Il punto di riferimento contentinfo (il piè di pagina) dovrebbe stare al livello più alto, per poterlo trovare dall'elenco dei punti di riferimento.",
+    "fix": "Porta il <footer> della pagina fuori da <main>, <article>, <section> e simili, in modo che sia una parte diretta della pagina."
+  },
+  "landmark-main-is-top-level": {
+    "title": "Il punto di riferimento main è dentro un altro",
+    "explanation": "Il punto di riferimento main non dovrebbe stare dentro un altro, altrimenti la struttura della pagina confonde chi naviga per punti di riferimento.",
+    "fix": "Porta <main> fuori da <article>, <aside>, <nav>, <section> e simili."
+  },
+  "landmark-no-duplicate-banner": {
+    "title": "C'è più di un banner",
+    "explanation": "Una pagina ha un solo banner. Due banner rendono confuso l'elenco dei punti di riferimento, perché nessuno sa quale sia la vera intestazione.",
+    "fix": "Tieni un solo <header> a livello di pagina (o role=\"banner\"). Un <header> dentro <article> o <section> va bene."
+  },
+  "landmark-no-duplicate-contentinfo": {
+    "title": "C'è più di un piè di pagina",
+    "explanation": "Una pagina ha un solo contentinfo (il piè di pagina). Due rendono confuso l'elenco dei punti di riferimento.",
+    "fix": "Tieni un solo <footer> a livello di pagina (o role=\"contentinfo\"). Un <footer> dentro <article> o <section> va bene."
+  },
+  "landmark-no-duplicate-main": {
+    "title": "C'è più di un punto di riferimento main",
+    "explanation": "Una pagina ha un solo contenuto principale. Due <main> rendono difficile capire dove inizia il contenuto.",
+    "fix": "Tieni un solo <main> (o role=\"main\") nella pagina."
+  },
+  "landmark-unique": {
+    "title": "I punti di riferimento dello stesso tipo non si distinguono",
+    "explanation": "Se una pagina ha due <nav>, lo screen reader li elenca entrambi come «navigazione» e nessuno sa quale sia quale.",
+    "fix": "Dai a ogni punto di riferimento dello stesso tipo un nome diverso con aria-label o aria-labelledby, ad esempio aria-label=\"Principale\" e aria-label=\"Piè di pagina\"."
+  },
+  "link-in-text-block": {
+    "title": "Il link in un blocco di testo si distingue solo dal colore",
+    "explanation": "Chi non vede bene i colori non riesce a distinguere un link dal testo intorno se cambia solo il colore.",
+    "fix": "Sottolinea i link nel testo. In alternativa, se non li sottolinei, fai in modo che il colore del link abbia un contrasto di almeno 3:1 con il testo intorno."
+  },
+  "marquee": {
+    "title": "La pagina usa l'elemento marquee",
+    "explanation": "Un testo che scorre da solo non si può leggere con i propri tempi, e l'elemento non fa più parte dello standard.",
+    "fix": "Togli <marquee> e mostra il testo fermo. Se ti serve il movimento, aggiungi un pulsante che lo fermi."
+  },
+  "meta-refresh": {
+    "title": "La pagina si aggiorna o rimanda altrove dopo un timer",
+    "explanation": "Una pagina che si sposta o si ricarica da sola sorprende chi ha bisogno di più tempo per leggere, e uno screen reader perde il punto in cui si trovava.",
+    "fix": "Togli il <meta http-equiv=\"refresh\"> e usa un reindirizzamento sul server, oppure lascia che sia la persona a scegliere quando andare avanti."
+  },
+  "meta-viewport-large": {
+    "title": "La pagina non si può ingrandire abbastanza",
+    "explanation": "Un maximum-scale inferiore a 5 impedisce a chi ha una vista ridotta di ingrandire fino a una dimensione leggibile.",
+    "fix": "Togli maximum-scale e user-scalable=no dal meta viewport, oppure imposta maximum-scale ad almeno 5."
+  },
+  "nested-interactive": {
+    "title": "I controlli interattivi sono annidati",
+    "explanation": "Un pulsante o un link dentro un altro controllo (per esempio un role=\"button\" che contiene un link) spesso non viene annunciato o non prende il focus con uno screen reader.",
+    "fix": "Non mettere un elemento interattivo dentro un altro: rendili fratelli, oppure tienine uno solo."
+  },
+  "no-autoplay-audio": {
+    "title": "L'audio parte da solo e dura più di 3 secondi",
+    "explanation": "Un suono che parte senza richiesta copre la voce dello screen reader ed è un problema per chiunque non riesca a fermarlo.",
+    "fix": "Non avviare l'audio in automatico. Se proprio devi, fermalo entro 3 secondi oppure metti in alto nella pagina un controllo visibile per mettere in pausa o togliere l'audio."
+  },
+  "object-alt": {
+    "title": "L'oggetto incorporato non ha un testo alternativo",
+    "explanation": "Un <object> che mostra un'immagine, un plugin o un documento è invisibile a uno screen reader se non ha un testo che dica cosa contiene.",
+    "fix": "Aggiungi un aria-label, un aria-labelledby o un title che dica cosa contiene l'oggetto, oppure role=\"presentation\" se è solo decorativo."
+  },
+  "presentation-role-conflict": {
+    "title": "Un elemento segnato come decorazione ha comunque un significato",
+    "explanation": "role=\"presentation\" o \"none\" dice che un elemento è solo di struttura, ma un attributo ARIA globale o un tabindex su di esso fa sì che il browser lo ignori, quindi l'elemento viene annunciato lo stesso.",
+    "fix": "Togli dall'elemento gli attributi ARIA globali e il tabindex, oppure togli il ruolo di presentazione se ha un significato."
+  },
+  "scope-attr-valid": {
+    "title": "L'attributo scope è nel posto sbagliato o ha un valore sbagliato",
+    "explanation": "scope dice se un'intestazione copre una colonna o una riga. Un valore sbagliato, o uno scope su un <td>, può far leggere allo screen reader le intestazioni sbagliate.",
+    "fix": "Usa scope solo su <th>, con uno tra col, row, colgroup o rowgroup."
+  },
+  "scrollable-region-focusable": {
+    "title": "L'area scorrevole non si raggiunge con la tastiera",
+    "explanation": "Un riquadro che scorre ma non ha nulla che prenda il focus al suo interno non si può scorrere con la tastiera, quindi il contenuto è fuori portata per chi non può usare il mouse.",
+    "fix": "Aggiungi tabindex=\"0\" all'elemento che scorre (e un ruolo e un nome se è una regione), oppure fai in modo che contenga un elemento raggiungibile."
+  },
+  "server-side-image-map": {
+    "title": "La mappa immagine è gestita dal server",
+    "explanation": "Una mappa immagine lato server (ismap) manda al server la posizione del clic. Una tastiera non può dare una posizione, quindi chi usa la tastiera non può usarla.",
+    "fix": "Sostituiscila con una mappa immagine lato client con <area> e alt, oppure con link veri."
+  },
+  "skip-link": {
+    "title": "Il link per saltare non porta a un punto della pagina",
+    "explanation": "Un link come #main che punta a un id che non esiste, o a un elemento che non si può raggiungere, non salta nulla.",
+    "fix": "Controlla che la destinazione del link esista, abbia l'id del link e sia l'inizio del contenuto principale (per esempio <main id=\"main\">)."
+  },
+  "summary-name": {
+    "title": "Il titolo di una sezione espandibile non ha un nome accessibile",
+    "explanation": "Il <summary> è ciò che una persona legge e preme per aprire un <details>. Senza testo, lo screen reader annuncia un pulsante senza nome e nessuno sa cosa apra.",
+    "fix": "Scrivi un breve testo visibile dentro <summary>, ad esempio <summary>Tempi di consegna</summary>, oppure aggiungi un aria-label se contiene solo un'icona."
+  },
+  "tabindex": {
+    "title": "tabindex è maggiore di 0",
+    "explanation": "Un tabindex positivo mette l'elemento davanti a tutti gli altri nell'ordine del tasto Tab, e l'ordine della pagina diventa difficile da prevedere per chi usa la tastiera.",
+    "fix": "Usa tabindex=\"0\" per rendere un elemento raggiungibile al suo posto naturale, o tabindex=\"-1\" per dare il focus da script, e lascia che sia l'ordine dell'HTML a dare l'ordine del tasto Tab."
+  },
+  "table-duplicate-name": {
+    "title": "Il titolo e il riassunto della tabella dicono la stessa cosa",
+    "explanation": "Quando <caption> e l'attributo summary sono identici, uno dei due è inutile e gli screen reader leggono lo stesso testo due volte.",
+    "fix": "Tieni <caption> per il nome della tabella e usa summary solo se aggiunge qualcosa. Di solito summary si può togliere."
+  },
+  "td-headers-attr": {
+    "title": "L'attributo headers non rimanda a celle di intestazione della stessa tabella",
+    "explanation": "L'attributo headers di una cella elenca gli id delle intestazioni a cui appartiene. Un id che non sta nella stessa tabella, o che è la cella stessa, dà informazioni sbagliate.",
+    "fix": "Fai in modo che ogni id in headers sia l'id di una cella di intestazione della stessa tabella, e non della cella stessa."
+  },
+  "th-has-data-cells": {
+    "title": "L'intestazione della tabella non descrive nessuna cella di dati",
+    "explanation": "Un <th> che non fa da intestazione a nessuna cella non serve a uno screen reader, e può indicare che la tabella è costruita male.",
+    "fix": "Controlla che ogni <th> sia l'intestazione di almeno una cella di dati (verifica scope, headers e la struttura), oppure usa <td> se non è un'intestazione."
+  },
+  "valid-lang": {
+    "title": "Un elemento ha un lang che non è un codice valido",
+    "explanation": "Un brano in un'altra lingua ha bisogno di un lang valido perché lo screen reader cambi voce. Un codice non valido viene ignorato.",
+    "fix": "Usa un codice valido nell'attributo lang dell'elemento che contiene il testo in un'altra lingua, ad esempio lang=\"fr\"."
+  },
+  "video-caption": {
+    "title": "Il video non ha i sottotitoli",
+    "explanation": "Chi è sordo o ipoudente, e chiunque guardi senza audio, perde il parlato di un video senza sottotitoli.",
+    "fix": "Aggiungi un <track kind=\"captions\"> con un file WebVTT che riporti il parlato e i suoni importanti."
   }
 }

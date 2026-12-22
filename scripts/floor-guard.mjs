@@ -148,6 +148,36 @@ const scan = (baseRef) => {
       // E9: the <a> of an svg is a link of the drawn page now (it is added to the list just above, and is no longer absent)
       text: 'for (const absent of ["frag", "dl", "in-closed", "in-template", "in-svg"]) {',
     },
+    {
+      file: "packages/analyzer-rules/test/adapter-language.test.ts",
+      // E10: the rule of the test is a rule that stays outside the catalog (accesskeys now has a text of its own)
+      text: 'expect(draft?.explanation).toBe("Description of accesskeys");',
+    },
+    {
+      file: "packages/analyzer-rules/test/adapter-language.test.ts",
+      // E10: the same, in Italian
+      text: 'expect(draft?.explanation).not.toBe("Description of accesskeys");',
+    },
+    {
+      file: "packages/analyzer-rules/test/default-catalog.test.ts",
+      // E10: the catalog has the 91 rules that axe runs, no longer 30
+      text: "expect(CATALOG_RULES).toHaveLength(30);",
+    },
+    {
+      file: "packages/analyzer-rules/test/default-catalog.test.ts",
+      // E10: accesskeys has a text of its own: the fallback is tried on duplicate-id
+      text: 'expect(defaultCatalog.lookup("accesskeys", "en")).toBeUndefined();',
+    },
+    {
+      file: "packages/analyzer-rules/test/default-catalog.test.ts",
+      // E10: aria-tab-name has a text of its own: the fallback is tried on an id that axe does not have
+      text: 'expect(defaultCatalog.lookup("aria-tab-name", "it")).toBeUndefined();',
+    },
+    {
+      file: "packages/analyzer-rules/test/default-catalog.test.ts",
+      // E10: summary-name has a text of its own: the fallback is tried on an id that axe does not have
+      text: 'expect(defaultCatalog.lookup("summary-name", "it")).toBeUndefined();',
+    },
   ];
   const isApprovedRemoval = (f, text) =>
     APPROVED_REMOVED_ASSERTIONS.some((a) => a.file === f && a.text === text.trim());
