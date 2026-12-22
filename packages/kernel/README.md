@@ -47,6 +47,16 @@ Each task (one page at one viewport) goes through a list of steps, set up in one
 A cancel stops a task before the capture and right after it, and nothing is kept; once the findings start to be saved the
 task goes to the end, because a cancelled task must not leave findings behind.
 
+## Runs and processes
+
+The app and the MCP server are two processes that share one database, and a run lives in the one that makes it. So a run that
+is going says every 5 seconds that its process is alive (`Run.heartbeatAt`, with the captures that are done, so a process that
+dies leaves them behind) and looks every second for a request to stop it (`RunRepository.requestCancel`). `cancelRun(runId)`
+stops a run wherever it is: `cancelling` (made here), `requested` (another process makes it and will see the request),
+`closed` (no beat for 30 seconds: its process is gone, so it is ended here as cancelled, keeping the captures it had) or
+`finished`. A run that is going in another process is not made again by `retryCapture`, and `report()` says if it is `alive`
+or `orphaned`. The clocks are the ones of the same machine; the limits (`liveness`) can be made shorter in a test.
+
 ## What can go wrong, and what it comes to
 
 | What happens                                          | What is told                                                | The run                                      |

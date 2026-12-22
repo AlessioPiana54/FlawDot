@@ -37,12 +37,13 @@ export interface InMemoryStorage {
 export function createInMemoryStorage(options: InMemoryStorageOptions): InMemoryStorage {
   const projects = new Map<ProjectId, Project>();
   const runs = new Map<RunId, Run>();
+  const cancelRequests = new Set<RunId>();
   const findings = new Map<FindingId, Finding>();
   const states = new Map<ProjectId, Map<string, FindingState>>();
   const settings: { value: Settings | null } = { value: null };
   return {
     projects: createProjectRepository(projects, options.clock),
-    runs: createRunRepository(runs, projects),
+    runs: createRunRepository(runs, projects, cancelRequests),
     findings: createFindingRepository(findings, states, runs, projects),
     settings: createSettingsRepository(settings),
   };

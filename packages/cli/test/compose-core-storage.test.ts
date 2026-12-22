@@ -224,3 +224,37 @@ describe("composeCore seals the saved logins", () => {
     expect(readFileSync(file, "utf8").startsWith("FDSESS1.")).toBe(true);
   });
 });
+
+describe("two starts of FlawDot on the same home folder", () => {
+  it("stop each other's analyses: the request is written in the database and the run ends as cancelled", async () => {
+    // A browser that does not answer until the test says so: the analysis of the first start waits for a page.
+    let release: () => void = () => undefined;
+    const stuck: BrowserProvider = {
+      get: () =>
+        new Promise((_resolve, reject) => {
+          release = () => reject(new FlawDotError("INTERNAL", "Could not start Chromium."));
+        }),
+      close: () => Promise.resolve(),
+    };
+    const first = compose({ home, browser: stuck }).createKernel("mcp");
+    const second = compose({ home, browser: brokenBrowser() }).createKernel("web");
+
+    const handle = first.analyze(plan);
+    await vi.waitFor(async () => {
+      expect((await second.report(handle.runId)).run).toMatchObject({
+        status: "running",
+        liveness: "alive",
+      });
+    });
+
+    expect(await second.cancelRun(handle.runId)).toBe("requested");
+    // The first start looks for the request every second. Its capture ends after that, and the run is cancelled, not
+    // partial: it was told to stop, and did not just fail.
+    await new Promise((resolve) => setTimeout(resolve, 1_800));
+    release();
+    await handle.done;
+
+    expect((await second.report(handle.runId)).run.status).toBe("cancelled");
+    expect(await second.cancelRun(handle.runId)).toBe("finished");
+  });
+});

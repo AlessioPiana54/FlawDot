@@ -174,6 +174,12 @@ export const runSchema = z
      * saved answer, is tied to it. Written when the run finishes; a run with no AI, or an older one, has none.
      */
     promptVersions: z.record(z.string().min(1), z.string().min(1)).optional(),
+    /**
+     * The last time that the process that makes the run said it was alive. Only a run that is going has one: a run that is
+     * over has none. The repository keeps it apart from the rest of the run, so a beat does not rewrite the run. A run that
+     * is "running" with no recent beat is one whose process is gone.
+     */
+    heartbeatAt: isoDateTime.optional(),
   })
   .refine((run) => (run.status === "running") === (run.finishedAt === null), {
     message: "A run has an end time exactly when it is no longer running",

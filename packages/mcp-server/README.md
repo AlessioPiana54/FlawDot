@@ -74,5 +74,8 @@ any other error gives a fixed sentence, and its detail goes to the log only, bec
   refused.
 - **Runs of earlier sessions.** The runs, the sites and the "ignore" states are in the database of the home folder.
   `flawdot_next` gives the saved result of a run that is not of this session (a run saved as still running is told as "not
-  finished here": its server stopped, or another FlawDot process has it); `flawdot_cancel` says that such a run is over, or that
-  this server cannot stop it. An id that is not saved is "unknown".
+  finished here": its server stopped, or another FlawDot process has it; when the kernel can tell, it says which: "going on
+  in another FlawDot process", or "nobody is making it"). `flawdot_cancel` stops such a run: the run of another process
+  gets a request in the database and the tool waits up to four seconds for that process to end it (it says what was kept, or
+  that the request is written); a run whose process is gone (no beat for 30 s) is closed as cancelled with the captures it had.
+  An id that is not saved is "unknown".

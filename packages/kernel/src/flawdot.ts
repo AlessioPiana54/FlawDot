@@ -40,6 +40,8 @@ import { loadReport } from "./load-report.js";
 import { login } from "./login.js";
 import { executeRetry } from "./retry.js";
 import { createLimiter } from "./limiter.js";
+import { cancelRun, type CancelRunOutcome } from "./cancel-run.js";
+import { DEFAULT_LIVENESS, type Liveness } from "./liveness.js";
 import { executeRun, type RunRepositories } from "./run.js";
 import { CAPTURE_MAX_CONCURRENT } from "./scheduler.js";
 import { createSteps } from "./steps.js";
@@ -63,6 +65,13 @@ export interface RunHandle {
 export interface FlawDot {
   /** Starts an analysis and gives the handle at once. A plan that is not valid throws here, and nothing is created. */
   analyze(plan: AnalysisPlan): RunHandle;
+  /**
+   * Stops a run, wherever its process is: see `CancelRunOutcome`. The run that this process makes is told to stop, as
+   * `RunHandle.cancel` does; one that another process makes gets a request in the shared repository, which that process
+   * looks for every second; one whose process is gone (no beat for 30 s) is ended here, as cancelled, with the captures
+   * it had. A run that does not exist is INVALID_INPUT.
+   */
+  cancelRun(runId: RunId): Promise<CancelRunOutcome>;
   /**
    * Makes one capture again for a run that is over: one that failed, or one that was never made because the run was
    * cancelled. It gives the handle at once, like `analyze`, and what it says is a run of one capture; the run is made again
@@ -148,6 +157,8 @@ export interface FlawDotDeps {
     readonly aiTasksPerPage?: number;
     readonly aiTasksPerRun?: number;
   };
+  /** How often a run says that it is alive and looks for a request to stop it, and when it is an orphan. Only tests change it. */
+  readonly liveness?: Partial<Liveness>;
 }
 
 const nothing = (): void => undefined;
@@ -203,26 +214,35 @@ export function createFlawDot(deps: FlawDotDeps): FlawDot {
   const active = new Set<RunId>();
   /** The projects that have a login window open. */
   const openLogins = new Set<ProjectId>();
+  /** How to stop each piece of work that this process is making. */
+  const stoppers = new Map<RunId, () => void>();
+  const liveness: Liveness = { ...DEFAULT_LIVENESS, ...deps.liveness };
 
   /** The handle of a piece of work that has a controller, an event channel and a summary at the end. */
   function startHandle(
     runId: RunId,
-    work: (signal: AbortSignalLike, channel: EventChannel) => Promise<RunSummary>,
+    work: (signal: AbortSignalLike, channel: EventChannel, stop: () => void) => Promise<RunSummary>,
   ): RunHandle {
     const controller = new AbortController();
     const channel = createEventChannel();
+    const stop = (): void => controller.abort();
     active.add(runId);
+    stoppers.set(runId, stop);
     // The place of the run is given back when its end is told, not after the summary: whoever hears `run_finished` may
     // already ask for something that needs the run to be over (a capture made again, an ignore). By then it is saved.
     const watched: EventChannel = {
       ...channel,
       emit: (event) => {
-        if (event.type === "run_finished") active.delete(runId);
+        if (event.type === "run_finished") {
+          active.delete(runId);
+          stoppers.delete(runId);
+        }
         channel.emit(event);
       },
     };
-    const done = work(controller.signal, watched).finally(() => {
+    const done = work(controller.signal, watched, stop).finally(() => {
       active.delete(runId);
+      stoppers.delete(runId);
       channel.close();
     });
     // Somebody may read only the events and never `done`: a rejection that nobody awaits would end the process.
@@ -244,7 +264,7 @@ export function createFlawDot(deps: FlawDotDeps): FlawDot {
       const plan = parseOrThrow(analysisPlanSchema, candidate, { what: "analysis plan" });
       const ai = makeAi(plan.ai);
       const runId = deps.ids.runId();
-      return startHandle(runId, (signal, channel) =>
+      return startHandle(runId, (signal, channel, stop) =>
         executeRun({
           plan,
           runId,
@@ -257,6 +277,8 @@ export function createFlawDot(deps: FlawDotDeps): FlawDot {
           events: channel,
           concurrency: captures,
           limit: captureLimit,
+          liveness,
+          stop,
         }),
       );
     },
@@ -270,7 +292,7 @@ export function createFlawDot(deps: FlawDotDeps): FlawDot {
         done.catch(nothing);
         return { runId, events: channel.events, cancel: async () => undefined, done };
       }
-      return startHandle(runId, (signal, channel) =>
+      return startHandle(runId, (signal, channel, stop) =>
         executeRetry({
           runId,
           url,
@@ -283,9 +305,16 @@ export function createFlawDot(deps: FlawDotDeps): FlawDot {
           events: channel,
           concurrency: captures,
           limit: captureLimit,
+          liveness,
+          stop,
         }),
       );
     },
+    cancelRun: (runId) =>
+      cancelRun(
+        { repos: deps.repos, clock: deps.clock, liveness, stopHere: (id) => stoppers.get(id) },
+        runId,
+      ),
     login: (address, signal) =>
       login(
         { login: deps.login, repos: deps.repos, open: openLogins },
@@ -309,7 +338,10 @@ export function createFlawDot(deps: FlawDotDeps): FlawDot {
         caps,
         aiAnalyzers,
       ),
-    report: (runId) => loadReport(deps.repos, runId),
+    report: (runId) =>
+      loadReport(deps.repos, runId, {
+        liveness: { now: deps.clock.now(), orphanAfterMs: liveness.orphanAfterMs },
+      }),
     history: (projectId, options) => loadHistory(deps.repos, projectId, options),
     setFindingState: (input) =>
       setFindingState(

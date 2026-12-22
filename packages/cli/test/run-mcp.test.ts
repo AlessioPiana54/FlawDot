@@ -40,6 +40,7 @@ function fakeCore(close: () => Promise<void> = () => Promise.resolve()) {
       retryCapture: () => {
         throw new Error("no retry here");
       },
+      cancelRun: () => Promise.reject(new Error("no cancel here")),
       discover: () => Promise.reject(new Error("no discovery here")),
       login: () => Promise.reject(new Error("no login here")),
       estimate: () => {

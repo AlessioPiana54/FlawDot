@@ -37,6 +37,7 @@ export interface McpServerDeps {
     | "history"
     | "projects"
     | "setFindingState"
+    | "cancelRun"
   >;
   /** Where the viewports and the language come from when a call does not say. */
   readonly settings: Pick<SettingsRepository, "get">;

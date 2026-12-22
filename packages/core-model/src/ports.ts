@@ -2,7 +2,14 @@
 // them. They stay whole: each module that uses one narrows it with `Pick<>` to what it needs. The contract tests
 // that every adapter of a port must pass are in `@flawdot/test-support`; each adapter runs them in its own tests.
 import type { AiAnalysisRequest } from "./ai-request.js";
-import type { Capture, Project, ReportLanguage, Run, ViewportName } from "./domain.js";
+import type {
+  Capture,
+  CaptureOutcome,
+  Project,
+  ReportLanguage,
+  Run,
+  ViewportName,
+} from "./domain.js";
 import type { Finding, FindingState } from "./finding.js";
 import type { FindingId, ProjectId, RunId } from "./ids.js";
 import type { AiAnalysisResponse } from "./schemas.js";
@@ -73,6 +80,27 @@ export interface RunRepository {
    */
   latestCompleted(projectId: ProjectId, before?: RunId): Promise<Run | null>;
   list(projectId: ProjectId): Promise<Run[]>;
+  /**
+   * Says that the process of a run is alive, and, with `captures`, keeps what the run has captured so far (so a run that
+   * is left running by a process that dies still has its finished captures). True when the run is going and was written;
+   * false, and nothing written, when the run is over or does not exist: the process that beats learns that someone ended
+   * its run. It rewrites only the beat and the captures, never the rest of the run.
+   */
+  heartbeat(runId: RunId, at: Date, captures?: readonly CaptureOutcome[]): Promise<boolean>;
+  /**
+   * Asks the process that makes the run to stop it, from any process that shares the repository. True when the request is
+   * recorded (a run that is going; asking twice is the same request); false when the run is over, with nothing recorded.
+   * A run that does not exist is INVALID_INPUT. The request is taken away when the run is saved as over.
+   */
+  requestCancel(runId: RunId): Promise<boolean>;
+  /** Whether a stop was asked for the run and the run is still going. False for a run that does not exist. */
+  cancelRequested(runId: RunId): Promise<boolean>;
+  /**
+   * Saves `run` only if the stored run is still "running": the way to close a run whose process is gone without
+   * overwriting the end that a process that is alive may be saving at the same moment. True when it was saved. False
+   * when the run is over or does not exist. A run under another project is INVALID_INPUT, as in `save`.
+   */
+  saveIfRunning(run: Run): Promise<boolean>;
 }
 
 export interface FindingRepository {

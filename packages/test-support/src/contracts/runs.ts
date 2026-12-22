@@ -1,4 +1,4 @@
-import type { Run } from "@flawdot/core-model";
+import type { CaptureOutcome, Run } from "@flawdot/core-model";
 import { describe, expect, it } from "vitest";
 import { rejectionOf } from "../errors.js";
 import { makeRun, projectId, runId } from "../fixtures.js";
@@ -186,6 +186,171 @@ export function runRunRepositoryContract(factory: RepositoriesFactory<"projects"
       await withSecondInstance(factory, current().clock, async (second) => {
         await second.subject.projects.getOrCreate("https://example.com");
         expect(await second.subject.runs.list(example)).toEqual([]);
+      });
+    });
+
+    describe("a run that another process can stop, and that says that it is alive", () => {
+      const running = (n: number, overrides: Partial<Run> = {}): Run =>
+        finished(n, { status: "running", finishedAt: null, ...overrides });
+      const failed: CaptureOutcome = {
+        url: "https://example.com/",
+        viewport: "desktop",
+        status: "failed",
+        error: { code: "TIMEOUT", message: "The page did not answer", retryable: true },
+      };
+      const at = (second: number): Date => new Date(Date.UTC(2026, 0, 1, 0, 0, second));
+
+      it("keeps the beat of a run that is going, and gives it back with the run", async () => {
+        await createProjects();
+        await runs().save(running(1));
+
+        expect(await runs().heartbeat(runId(1), at(5))).toBe(true);
+
+        expect((await runs().get(runId(1))).heartbeatAt).toBe(at(5).toISOString());
+        expect((await runs().get(runId(1))).status).toBe("running");
+        expect((await runs().list(example))[0]?.heartbeatAt).toBe(at(5).toISOString());
+      });
+
+      it("takes the beat that the run was saved with, and later beats replace it", async () => {
+        await createProjects();
+        await runs().save(running(1, { heartbeatAt: at(1).toISOString() }));
+        expect((await runs().get(runId(1))).heartbeatAt).toBe(at(1).toISOString());
+
+        await runs().heartbeat(runId(1), at(9));
+        expect((await runs().get(runId(1))).heartbeatAt).toBe(at(9).toISOString());
+      });
+
+      it("takes the beat away when the run is saved as over, and has none for a run saved as going without one", async () => {
+        await createProjects();
+        await runs().save(running(1, { heartbeatAt: at(1).toISOString() }));
+        await runs().heartbeat(runId(1), at(7));
+        expect((await runs().get(runId(1))).heartbeatAt).toBe(at(7).toISOString());
+
+        await runs().save(finished(1));
+        expect((await runs().get(runId(1))).heartbeatAt).toBeUndefined();
+
+        // A run that is made to go again, by a process that has not beaten yet, has no beat: it can be an orphan.
+        await runs().save(running(1));
+        expect((await runs().get(runId(1))).heartbeatAt).toBeUndefined();
+      });
+
+      it("drops the request to stop when the run is saved as over, by a save or by a save that needs it to be going", async () => {
+        await createProjects();
+        await runs().save(running(1));
+        await runs().save(running(2));
+        await runs().requestCancel(runId(1));
+        await runs().requestCancel(runId(2));
+
+        await runs().save(finished(1, { status: "cancelled" }));
+        expect(await runs().cancelRequested(runId(1))).toBe(false);
+        expect(await runs().saveIfRunning(finished(2, { status: "cancelled" }))).toBe(true);
+        expect(await runs().cancelRequested(runId(2))).toBe(false);
+
+        // Nothing of it is left to come back if the run is made to go again.
+        await runs().save(running(1));
+        expect(await runs().cancelRequested(runId(1))).toBe(false);
+
+        // And a request that is written again for a run that is over is refused, so it cannot come back.
+        await runs().save(finished(1, { status: "cancelled" }));
+        expect(await runs().requestCancel(runId(1))).toBe(false);
+        expect(await runs().cancelRequested(runId(1))).toBe(false);
+      });
+
+      it("keeps what the run has captured so far, with the beat", async () => {
+        await createProjects();
+        await runs().save(running(1));
+
+        await runs().heartbeat(runId(1), at(5), [failed]);
+
+        expect((await runs().get(runId(1))).captures).toEqual([failed]);
+        expect((await runs().get(runId(1))).status).toBe("running");
+      });
+
+      it("says no, and changes nothing, for a run that is over or that does not exist", async () => {
+        await createProjects();
+        await runs().save(finished(1));
+
+        expect(await runs().heartbeat(runId(1), at(5), [failed])).toBe(false);
+        expect(await runs().heartbeat(runId(9), at(5))).toBe(false);
+
+        const kept = await runs().get(runId(1));
+        expect(kept.heartbeatAt).toBeUndefined();
+        expect(kept.captures).toBeUndefined();
+      });
+
+      it("records a request to stop a run that is going, once however many times it is asked", async () => {
+        await createProjects();
+        await runs().save(running(1));
+        expect(await runs().cancelRequested(runId(1))).toBe(false);
+
+        expect(await runs().requestCancel(runId(1))).toBe(true);
+        expect(await runs().requestCancel(runId(1))).toBe(true);
+
+        expect(await runs().cancelRequested(runId(1))).toBe(true);
+        expect(await runs().cancelRequested(runId(2))).toBe(false);
+      });
+
+      it("refuses to stop a run that does not exist, and records nothing for one that is over", async () => {
+        await createProjects();
+        await runs().save(finished(1));
+
+        const error = await rejectionOf(() => runs().requestCancel(runId(9)));
+        expect(error.code).toBe("INVALID_INPUT");
+        expect(error.message).toBe("Run not found");
+
+        expect(await runs().requestCancel(runId(1))).toBe(false);
+        expect(await runs().cancelRequested(runId(1))).toBe(false);
+      });
+
+      it("takes the request away when the run is saved as over", async () => {
+        await createProjects();
+        await runs().save(running(1));
+        await runs().requestCancel(runId(1));
+
+        await runs().save(finished(1, { status: "cancelled" }));
+
+        expect(await runs().cancelRequested(runId(1))).toBe(false);
+      });
+
+      it("keeps the request while the run is saved again as running", async () => {
+        await createProjects();
+        await runs().save(running(1));
+        await runs().requestCancel(runId(1));
+
+        await runs().save(running(1));
+
+        expect(await runs().cancelRequested(runId(1))).toBe(true);
+      });
+
+      it("closes a run only if it is still going, and says whether it did", async () => {
+        await createProjects();
+        await runs().save(running(1));
+        await runs().requestCancel(runId(1));
+
+        const closed = finished(1, { status: "cancelled", captures: [failed] });
+        expect(await runs().saveIfRunning(closed)).toBe(true);
+
+        const kept = await runs().get(runId(1));
+        expect(kept.status).toBe("cancelled");
+        expect(kept.captures).toEqual([failed]);
+        expect(await runs().cancelRequested(runId(1))).toBe(false);
+
+        // Over: a second closing, even with another end, changes nothing.
+        expect(await runs().saveIfRunning(finished(1, { status: "partial" }))).toBe(false);
+        expect((await runs().get(runId(1))).status).toBe("cancelled");
+      });
+
+      it("does not make a run of one that is not there, or put a run in another project", async () => {
+        await createProjects();
+        expect(await runs().saveIfRunning(finished(4))).toBe(false);
+        await expect(runs().get(runId(4))).rejects.toBeDefined();
+
+        await runs().save(running(1));
+        const error = await rejectionOf(() =>
+          runs().saveIfRunning(finished(1, { projectId: other, status: "cancelled" })),
+        );
+        expect(error.code).toBe("INVALID_INPUT");
+        expect((await runs().get(runId(1))).status).toBe("running");
       });
     });
   });

@@ -1,4 +1,5 @@
 import type { ReportData, Run, RunId } from "@flawdot/core-model";
+import { isOrphan } from "./liveness.js";
 import type { RunFindings } from "./compare.js";
 import { buildReport } from "./report.js";
 import type { RunRepositories } from "./run.js";
@@ -24,7 +25,11 @@ async function earlierRun(repos: ReportRepos, run: Run): Promise<RunFindings | u
 export async function loadReport(
   repos: ReportRepos,
   runId: RunId,
-  options: { readonly compare?: boolean } = {},
+  options: {
+    readonly compare?: boolean;
+    /** With it, a run that is going says whether its process is alive. The summary at the end of a run has no use for it. */
+    readonly liveness?: { readonly now: Date; readonly orphanAfterMs: number };
+  } = {},
 ): Promise<ReportData> {
   const { compare = true } = options;
   const run = await repos.runs.get(runId);
@@ -34,5 +39,18 @@ export async function loadReport(
     repos.settings.get(),
     compare ? earlierRun(repos, run) : undefined,
   ]);
-  return buildReport({ run, findings, states, weights: settings.weights, previous });
+  const liveness =
+    options.liveness === undefined || run.status !== "running"
+      ? undefined
+      : isOrphan(run, options.liveness.now, options.liveness.orphanAfterMs)
+        ? "orphaned"
+        : "alive";
+  return buildReport({
+    run,
+    findings,
+    states,
+    weights: settings.weights,
+    previous,
+    ...(liveness === undefined ? {} : { liveness }),
+  });
 }

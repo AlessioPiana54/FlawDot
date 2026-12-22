@@ -60,6 +60,10 @@ pass the same contract suites, so what is written here is what they all have to 
   read. The other columns only filter and sort. Stored data that is not valid is `INTERNAL`, and the message never repeats it.
 - **Migrations** are an ordered list in `src/sqlite/migrations.ts`, applied in one transaction at open, with the version kept in
   `PRAGMA user_version`. A released migration is never edited. A file made by a newer FlawDot is refused and left alone.
+- **A run says that it is alive, and can be asked to stop** (version 3 of the file). `runs.heartbeat_at` is written apart from the
+  run, every few seconds, so a beat does not rewrite it; it exists only while the run is going (a save as over takes it
+  away). `cancel_requests` has a row for a stop that was asked and not yet seen, and no other row: it goes when the run ends.
+  `saveIfRunning` ends a run only if it is still going, so two processes that close the same run do not undo each other.
 - **The files are private to the user.** POSIX: mode 0600 at creation, and SQLite gives `-wal` and `-shm` the same. Windows:
   a file takes the access list of its folder and SQLite makes the two side files itself (and removes them at the last close), so at
   every open the three files are made empty, restricted with `icacls` (by SID, the user alone) and only then opened by SQLite. If

@@ -102,7 +102,26 @@ const projectPortSeparator: Migration = {
   },
 };
 
-export const MIGRATIONS: readonly Migration[] = [initial, projectPortSeparator];
+/**
+ * Version 3: a run says that its process is alive, and another process can ask it to stop. `heartbeat_at` is a column
+ * apart from `data_json` because it is written every few seconds and a beat must not rewrite the run; a run that
+ * is already stored has none. `cancel_requests` has a row for a stop that was asked and not yet seen, and nothing else:
+ * the rows go when the run ends. Nothing that is stored is touched.
+ */
+const runLiveness: Migration = {
+  version: 3,
+  name: "run-liveness",
+  up: (db) =>
+    db.exec(`
+      ALTER TABLE runs ADD COLUMN heartbeat_at TEXT;
+      CREATE TABLE cancel_requests (
+        run_id TEXT PRIMARY KEY REFERENCES runs(id),
+        requested_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+      ) STRICT;
+    `),
+};
+
+export const MIGRATIONS: readonly Migration[] = [initial, projectPortSeparator, runLiveness];
 
 /** The versions must be 1, 2, 3 with no gap, no repeat and no other order: a list that is not is a bug in the code. */
 export function assertMigrationList(list: readonly Migration[]): void {
