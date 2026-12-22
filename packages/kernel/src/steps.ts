@@ -254,7 +254,9 @@ function persistStep(deps: StepDeps): Step {
       }
       await deps.findings.saveAll(task.findings);
       try {
-        task.annotatedPath = (await deps.annotator.annotate(capture, task.visible)).path;
+        task.annotatedPath = (
+          await deps.annotator.annotate(capture, task.visible, { language: ctx.language })
+        ).path;
       } catch (error) {
         task.problems.push({
           analyzer: "annotation",

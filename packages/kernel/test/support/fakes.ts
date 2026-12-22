@@ -305,10 +305,11 @@ export function fakeAnnotator(options: AnnotatorOptions = {}) {
   const calls: {
     capture: AnnotatorCapture;
     findings: readonly { id: string; number: number | null }[];
+    language: string | undefined;
   }[] = [];
   const annotator: Annotator = {
-    annotate: async (capture, findings) => {
-      calls.push({ capture, findings });
+    annotate: async (capture, findings, annotateOptions) => {
+      calls.push({ capture, findings, language: annotateOptions?.language });
       await options.onCall?.();
       const failure = options.fail?.(capture); // a `fail` that gives nothing is a draw that works
       if (failure !== undefined) throw failure;

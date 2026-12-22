@@ -2,7 +2,7 @@
 // them. They stay whole: each module that uses one narrows it with `Pick<>` to what it needs. The contract tests
 // that every adapter of a port must pass are in `@flawdot/test-support`; each adapter runs them in its own tests.
 import type { AiAnalysisRequest } from "./ai-request.js";
-import type { Capture, Project, Run, ViewportName } from "./domain.js";
+import type { Capture, Project, ReportLanguage, Run, ViewportName } from "./domain.js";
 import type { Finding, FindingState } from "./finding.js";
 import type { FindingId, ProjectId, RunId } from "./ids.js";
 import type { AiAnalysisResponse } from "./schemas.js";
@@ -125,7 +125,12 @@ export type AnnotatorCapture = Pick<Capture, "runId" | "page" | "viewport" | "sc
 
 /** Draws the numbered circles on the screenshot. Findings that are ignored or have no number get no circle. */
 export interface Annotator {
-  annotate(capture: AnnotatorCapture, findings: readonly Finding[]): Promise<{ path: string }>;
+  /** `options.language` is the language of the legend (English if not given): the language of the report. */
+  annotate(
+    capture: AnnotatorCapture,
+    findings: readonly Finding[],
+    options?: { readonly language?: ReportLanguage },
+  ): Promise<{ path: string }>;
 }
 
 /**

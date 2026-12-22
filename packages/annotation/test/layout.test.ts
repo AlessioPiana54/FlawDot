@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { distanceToRect, distanceToSegment } from "../src/geometry.js";
-import { layoutMarks, type PlacedMark } from "../src/layout.js";
+import { layoutAnnotation, layoutMarks, type PlacedMark } from "../src/layout.js";
 import { measureLegend } from "../src/legend.js";
 import { DEFAULT_THEME } from "../src/theme.js";
 import { finding, seeded, type BoxTuple } from "./support/builders.js";
@@ -335,5 +335,83 @@ describe("layoutMarks: what is always true", () => {
     );
     expect(marks).toHaveLength(2);
     for (const mark of marks) expect(mark.center.y + mark.radius).toBeLessThanOrEqual(6000);
+  });
+});
+
+describe("layoutMarks: many problems on one element", () => {
+  const apart = (marks: readonly PlacedMark[]): void => {
+    const gap = DEFAULT_THEME.gap;
+    for (const [i, a] of marks.entries()) {
+      for (const [j, b] of marks.entries()) {
+        if (i >= j) continue;
+        expect(Math.hypot(a.center.x - b.center.x, a.center.y - b.center.y)).toBeGreaterThanOrEqual(
+          a.radius + a.ring + b.radius + b.ring + gap - 1e-9,
+        );
+        if (b.arrow !== null) {
+          expect(distanceToSegment(a.center, b.arrow.from, b.arrow.to)).toBeGreaterThanOrEqual(
+            a.radius + a.ring + gap - 1e-9,
+          );
+        }
+        if (a.arrow !== null) {
+          expect(distanceToSegment(b.center, a.arrow.from, a.arrow.to)).toBeGreaterThanOrEqual(
+            b.radius + b.ring + gap - 1e-9,
+          );
+        }
+      }
+    }
+  };
+
+  it.each([
+    ["an element of the usual size", [300, 250, 100, 40]],
+    ["a wide element", [10, 300, 780, 40]],
+    ["a small element", [380, 280, 40, 20]],
+  ] as const)("keeps ten circles on %s apart, each with an arrow to the element", (_name, box) => {
+    const marks = layoutMarks(
+      Array.from({ length: 10 }, (_, index) => finding(index + 1, "critical", [...box])),
+      IMAGE,
+    );
+    expect(marks).toHaveLength(10);
+    apart(marks);
+    for (const mark of marks) {
+      expect(mark.arrow).not.toBeNull();
+      const { ux, uy } = mark.arrow!;
+      const diagonal = Math.abs(Math.abs(ux) - Math.abs(uy)) < 1e-9 && Math.abs(ux) > 0.5;
+      const straight = Math.abs(ux) < 1e-9 || Math.abs(uy) < 1e-9;
+      expect(diagonal || straight).toBe(true);
+      // The tip is on the frame of the element.
+      const { x, y, width, height } = mark.bracket;
+      expect(mark.arrow!.to.x).toBeGreaterThanOrEqual(x - 4);
+      expect(mark.arrow!.to.x).toBeLessThanOrEqual(x + width + 4);
+      expect(mark.arrow!.to.y).toBeGreaterThanOrEqual(y - 4);
+      expect(mark.arrow!.to.y).toBeLessThanOrEqual(y + height + 4);
+    }
+  });
+
+  it("still keeps the first five circles where they were", () => {
+    const box = [300, 250, 100, 40] as const;
+    const five = Array.from({ length: 5 }, (_, index) => finding(index + 1, "critical", [...box]));
+    const ten = Array.from({ length: 10 }, (_, index) => finding(index + 1, "critical", [...box]));
+    expect(layoutMarks(ten, IMAGE).slice(0, 5)).toEqual(layoutMarks(five, IMAGE));
+  });
+
+  it("keeps the legend off the element in each corner", () => {
+    const corners = [
+      finding(1, "low", [0, 0, 80, 30]),
+      finding(2, "low", [720, 0, 80, 30]),
+      finding(3, "low", [0, 570, 80, 30]),
+      finding(4, "low", [720, 570, 80, 30]),
+    ];
+    const { legend, marks } = layoutAnnotation(corners, IMAGE);
+    expect(legend).not.toBeNull();
+    for (const mark of marks) {
+      const { plate } = legend!;
+      const b = mark.bracket;
+      const overlaps =
+        plate.x < b.x + b.width &&
+        b.x < plate.x + plate.width &&
+        plate.y < b.y + b.height &&
+        b.y < plate.y + plate.height;
+      expect(overlaps).toBe(false);
+    }
   });
 });

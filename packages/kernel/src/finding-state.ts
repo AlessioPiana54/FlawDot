@@ -80,6 +80,7 @@ async function renumberAndRedraw(
       const { path } = await deps.annotator.annotate(
         { runId: run.id, page, viewport, screenshot: outcome.screenshot },
         visible,
+        { language: run.language },
       );
       if (path !== outcome.annotatedPath) {
         // A picture that failed when the page was captured has no path in the run: now it has one.

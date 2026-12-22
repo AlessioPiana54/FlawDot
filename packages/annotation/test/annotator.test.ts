@@ -124,6 +124,19 @@ describe("the annotator: what it draws", () => {
   });
 });
 
+describe("the annotator: the language of the legend", () => {
+  it("draws the legend in Italian when asked, and in English otherwise", async () => {
+    const findings = [finding(1, "critical", [300, 250, 100, 40])];
+    const annotator = createSharpAnnotator({ artifacts: store });
+    const shot = capture(screenshot, 800, 600);
+    const english = await raw((await annotator.annotate(shot, findings)).path);
+    const explicit = await raw((await annotator.annotate(shot, findings, { language: "en" })).path);
+    const italian = await raw((await annotator.annotate(shot, findings, { language: "it" })).path);
+    expect(differingShare(explicit, english, 0)).toBe(0);
+    expect(differingShare(italian, english, 0)).toBeGreaterThan(0);
+  });
+});
+
 describe("the annotator: when something is wrong", () => {
   it("refuses a screenshot whose size is not the size that the capture says", async () => {
     await expect(
