@@ -36,6 +36,9 @@
     },
     {
       "path": "packages/discovery"
+    },
+    {
+      "path": "packages/report-view"
     }
   ]
 }

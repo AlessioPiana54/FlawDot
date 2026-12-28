@@ -50,7 +50,7 @@ function analyzedPage(
   found: readonly Finding[],
   { states, weights }: ReportInput,
   comparison: RunComparison | undefined,
-): Omit<ReportPage, "url" | "templateKey" | "templateSize" | "viewport"> {
+): Omit<ReportPage, "url" | "templateKey" | "templateSize" | "viewport" | "viewportWidth"> {
   // `categoryScore` wants the findings of one page, one viewport and one category at a time.
   const categories = { ...NO_SCORES };
   for (const category of CATEGORIES) {
@@ -139,6 +139,7 @@ export function buildReport(input: ReportInput): ReportData {
         templateKey: target.templateKey,
         templateSize: target.templateSize,
         viewport: viewport.name,
+        viewportWidth: viewport.width,
       };
       const outcome = outcomes.get(`${viewport.name} ${target.url}`);
       if (outcome?.status === "done") {

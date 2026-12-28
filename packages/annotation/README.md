@@ -6,6 +6,10 @@ screenshot of a capture, and writes the result as a new PNG. It is a private wor
 It depends on `@flawdot/core-model` and `sharp` (pinned to 0.35.5), and on nothing else of FlawDot. The kernel reaches it
 only through the `Annotator` port of core-model.
 
+`@flawdot/annotation/browser` is the part that a page can import: the layout and the drawing of the marks (`layoutAnnotation`,
+`renderMarksBody`, `renderMarksSvg`) and the theme, with no `sharp` and no `node:` module. The report draws its circles with
+it, so that they are the ones of the PNG.
+
 ## How a picture is made
 
 1. `createSharpAnnotator({ artifacts }).annotate(capture, findings)` keeps the findings of this page and viewport that

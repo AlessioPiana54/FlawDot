@@ -173,6 +173,36 @@ describe("buildReport: the list of findings of a page", () => {
   });
 });
 
+describe("buildReport: the viewport of a page", () => {
+  it("carries the width of the viewport that the run used, so the screen can work out the density of the screenshot", () => {
+    const wide = { ...DEFAULT_VIEWPORTS.desktop, width: 1280, height: 800 };
+    const run = runWith(
+      [done(URL_A, "desktop", { screenshot: { path: "s.png", width: 2560, height: 1600 } })],
+      {
+        viewports: [wide],
+      },
+    );
+
+    const [only] = buildReport(input(run, [])).pages;
+
+    expect(only?.viewportWidth).toBe(1280);
+  });
+
+  it("carries it for a page that failed too, and for one that was never reached", () => {
+    const run = runWith([failed(URL_A, "mobile")], {
+      pages: [page(URL_A), page(URL_B)],
+      viewports: [DEFAULT_VIEWPORTS.mobile],
+    });
+
+    const pages = buildReport(input(run, [])).pages;
+
+    expect(pages.map((p) => [p.status, p.viewportWidth])).toEqual([
+      ["failed", 390],
+      ["not_run", 390],
+    ]);
+  });
+});
+
 describe("buildReport: pages that did not work", () => {
   it("shows a page that failed with its error, no score and no findings: it is never a perfect page", () => {
     const report = buildReport(input(runWith([failed()]), [critical(1)]));
