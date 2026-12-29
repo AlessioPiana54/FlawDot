@@ -102,4 +102,57 @@ describe("the API client", () => {
     const error = (await api.status().catch((caught: unknown) => caught)) as ApiError;
     expect(error).toMatchObject({ code: "UNKNOWN", message: "A new kind of problem." });
   });
+
+  it("tests a key by putting it, and gives only the verdict", async () => {
+    const { api, fetchImpl } = client(() => answer(200, { status: "rejected" }));
+    expect(await api.key.set("some-value")).toBe("rejected");
+    const [path, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
+    expect(path).toBe("/api/key");
+    expect(init.method).toBe("PUT");
+    expect(init.body).toBe('{"apiKey":"some-value"}');
+    const cleared = client(() => answer(200, { cleared: true }));
+    await cleared.api.key.clear();
+    expect((cleared.fetchImpl.mock.calls[0] as [string, RequestInit])[1].method).toBe("DELETE");
+  });
+
+  it("asks discovery with the request, and starts a run with the plan", async () => {
+    const found = { origin: "http://localhost:3000", totalFound: 1, groups: [], options: [] };
+    const { api, fetchImpl } = client(() => answer(200, found));
+    const request = {
+      url: "http://localhost:3000",
+      coverage: "page",
+      viewports: ["desktop"],
+      ai: { kind: "none" },
+    } as const;
+    const result = await api.discover({ ...request, viewports: ["desktop"] });
+    expect(result.notes).toEqual([]);
+    expect(
+      JSON.parse((fetchImpl.mock.calls[0] as [string, { body: string }])[1].body),
+    ).toMatchObject({ coverage: "page" });
+    const started = client(() => answer(202, { runId: "01ARZ3NDEKTSV4RRFFQ69G5FAV" }));
+    const plan = {
+      projectOrigin: "http://localhost:3000",
+      pages: [],
+      viewports: ["desktop"],
+      language: "en",
+      ai: { kind: "none" },
+    } as const;
+    expect(await started.api.startRun({ ...plan, viewports: ["desktop"], pages: [] })).toEqual({
+      runId: "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    });
+    expect((started.fetchImpl.mock.calls[0] as [string, RequestInit])[0]).toBe("/api/runs");
+  });
+
+  it("opens the login of a site and says whether it was saved", async () => {
+    const { api, fetchImpl } = client(() =>
+      answer(200, { saved: true, projectId: "localhost~3000" }),
+    );
+    expect(await api.login("http://localhost:3000")).toEqual({
+      saved: true,
+      projectId: "localhost~3000",
+    });
+    const [path, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
+    expect(path).toBe("/api/login-sessions");
+    expect(init.body).toBe('{"url":"http://localhost:3000"}');
+  });
 });
