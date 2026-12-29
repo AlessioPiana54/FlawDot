@@ -1,9 +1,13 @@
 import {
   pageTargetSchema,
+  projectSchema,
   reportDataSchema,
+  runSummarySchema,
   settingsPatchSchema,
   settingsSchema,
   type AiMode,
+  type Project,
+  type RunSummary,
   type FlawDotErrorCode,
   type ReportData,
   type ReportLanguage,
@@ -245,6 +249,31 @@ export function createApiClient(options: ApiClientOptions = {}) {
         body: { url },
         ...(signal === undefined ? {} : { signal }),
       }),
+    /** The sites that were analyzed, for the History screen. */
+    projects: (signal?: AbortSignal): Promise<Project[]> =>
+      call(
+        "GET",
+        "/api/projects",
+        z.object({ projects: z.array(projectSchema) }),
+        signal === undefined ? {} : { signal },
+      ).then((answer) => answer.projects),
+    /** The finished analyses of a site, newest first, a page at a time. */
+    runs: (
+      projectId: string,
+      page: number,
+      signal?: AbortSignal,
+    ): Promise<{ runs: RunSummary[]; page: number; hasMore: boolean }> =>
+      call(
+        "GET",
+        `/api/runs?projectId=${encodeURIComponent(projectId)}&page=${String(page)}`,
+        z.object({
+          runs: z.array(runSummarySchema),
+          page: z.number(),
+          pageSize: z.number(),
+          hasMore: z.boolean(),
+        }),
+        signal === undefined ? {} : { signal },
+      ),
     forgetLogin: (projectId: string): Promise<void> =>
       call(
         "DELETE",
