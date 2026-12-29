@@ -16,6 +16,7 @@
     "test:dist": "tsdown && vitest run --config vitest.e2e.config.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.24.0",
     "@axe-core/playwright": "4.14.0",
     "@napi-rs/keyring": "2.1.2",
     "axe-core": "4.14.1",
@@ -35,6 +36,7 @@
     "@flawdot/mcp-server": "workspace:*",
     "@flawdot/storage": "workspace:*",
     "@flawdot/test-support": "workspace:*",
+    "@flawdot/web-server": "workspace:*",
     "@modelcontextprotocol/client": "2.4.0",
     "@modelcontextprotocol/server": "2.4.0",
     "@types/node": "24.19.2",

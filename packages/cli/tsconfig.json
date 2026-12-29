@@ -13,6 +13,7 @@
     { "path": "../capture" },
     { "path": "../discovery" },
     { "path": "../exporters" },
+    { "path": "../web-server" },
     { "path": "../ai-provider" },
     { "path": "../analyzer-ai" },
     { "path": "../analyzer-rules" },

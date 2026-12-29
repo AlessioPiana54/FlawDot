@@ -10,6 +10,8 @@ export interface FakeIo {
   readonly stdout: PassThrough;
   /** What was written to stderr. */
   readonly errors: string[];
+  /** The addresses that were opened in the browser. */
+  readonly opened: string[];
   /** Everything written to stdout so far. */
   written(): string;
   /** Pretends the user pressed Ctrl+C: calls what is listening. */
@@ -29,6 +31,7 @@ export function fakeIo(override: Partial<Io> = {}): FakeIo {
   const stdout = new PassThrough();
   stdout.setEncoding("utf8");
   const errors: string[] = [];
+  const opened: string[] = [];
   const callbacks = new Set<() => void>();
   let buffer = "";
   const waiting = new Set<() => void>();
@@ -50,6 +53,7 @@ export function fakeIo(override: Partial<Io> = {}): FakeIo {
     stdin,
     stdout,
     err: (text) => errors.push(text),
+    openUrl: (url) => opened.push(url),
     onSignal(callback) {
       callbacks.add(callback);
       return () => callbacks.delete(callback);
@@ -62,6 +66,7 @@ export function fakeIo(override: Partial<Io> = {}): FakeIo {
     stdin,
     stdout,
     errors,
+    opened,
     written: () => buffer,
     signal: () => {
       for (const callback of callbacks) callback();

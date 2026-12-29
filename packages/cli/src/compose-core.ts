@@ -16,6 +16,7 @@ import {
   originOf,
   type AiFulfiller,
   type AiMode,
+  type ArtifactStore,
   type Clock,
   type ExporterPlugin,
   type KeyVault,
@@ -63,6 +64,8 @@ export interface CoreGraph {
   readonly settings: Pick<SettingsRepository, "get">;
   /** Where the pages that a discovery found are kept, for the MCP server of a later start. */
   readonly discoveries: DiscoveryStore;
+  /** Where the files of a run are: the web server serves the exports from here, by name checked there. */
+  readonly artifacts: Pick<ArtifactStore, "pathFor">;
   /** The files that a report can become, by format. The PDF is printed by the shared browser. */
   readonly exporters: Readonly<Record<ExporterPlugin["id"], ExporterPlugin>>;
   /**
@@ -119,6 +122,7 @@ export function composeCore(options: CoreOptions): CoreGraph {
   return {
     settings: storage.settings,
     discoveries,
+    artifacts,
     exporters: {
       png: createPngExporter({ artifacts }),
       markdown: createMarkdownExporter({ artifacts }),
