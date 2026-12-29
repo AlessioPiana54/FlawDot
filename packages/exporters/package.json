@@ -1,0 +1,22 @@
+{
+  "name": "@flawdot/exporters",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@flawdot/core-model": "workspace:*",
+    "@flawdot/report-view": "workspace:*"
+  },
+  "devDependencies": {
+    "@flawdot/storage": "workspace:*",
+    "@types/markdown-it": "14.1.2",
+    "@types/node": "24.19.2",
+    "markdown-it": "14.1.0"
+  }
+}

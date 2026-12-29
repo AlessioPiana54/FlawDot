@@ -33,6 +33,7 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
@@ -93,6 +94,7 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
@@ -129,6 +131,7 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
@@ -182,6 +185,7 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
@@ -235,6 +239,7 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -299,6 +304,7 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -348,6 +354,7 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -395,6 +402,7 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -465,6 +473,116 @@
       }
     },
     {
+      "files": ["packages/exporters/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/annotation/*",
+                  "@flawdot/report-view",
+                  "@flawdot/report-view/print",
+                  "@flawdot/report-view/report.css",
+                  "sharp",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "@anthropic-ai/*",
+                  "react",
+                  "react-dom",
+                  "react-dom/*"
+                ],
+                "message": "exporters may import only core-model and @flawdot/report-view/model and /labels (ADR-0001, A1); the PDF (a later piece) relaxes playwright-core."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              {
+                "group": ["../../*"],
+                "message": "Imports must stay inside the package."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/exporters/src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/annotation/*",
+                  "@flawdot/report-view",
+                  "@flawdot/report-view/print",
+                  "@flawdot/report-view/report.css",
+                  "sharp",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "@anthropic-ai/*",
+                  "react",
+                  "react-dom",
+                  "react-dom/*",
+                  "@flawdot/storage",
+                  "@flawdot/test-support",
+                  "vitest"
+                ],
+                "message": "exporters source may import only core-model and @flawdot/report-view/model and /labels (ADR-0001, A1); storage and test tools are for test/."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              {
+                "group": ["../../*"],
+                "message": "Imports must stay inside the package."
+              }
+            ]
+          }
+        ],
+        "no-console": "error"
+      }
+    },
+    {
       "files": ["packages/storage/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
@@ -474,6 +592,7 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
@@ -509,6 +628,7 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
@@ -556,6 +676,7 @@
                   "@flawdot/capture/*",
                   "@flawdot/annotation",
                   "@flawdot/storage",
+                  "@flawdot/exporters",
                   "playwright",
                   "playwright-core",
                   "playwright/*",
@@ -601,6 +722,7 @@
                   "@flawdot/capture/*",
                   "@flawdot/annotation",
                   "@flawdot/storage",
+                  "@flawdot/exporters",
                   "playwright",
                   "playwright-core",
                   "playwright/*",
@@ -644,6 +766,7 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
@@ -688,6 +811,7 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
@@ -734,6 +858,7 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
@@ -780,6 +905,7 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
@@ -834,6 +960,7 @@
                   "@flawdot/ai-*",
                   "@flawdot/annotation",
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/report-view",
                   "@flawdot/web-*",
                   "@flawdot/mcp-*",
@@ -881,6 +1008,7 @@
                   "@flawdot/ai-*",
                   "@flawdot/annotation",
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/report-view",
                   "@flawdot/web-*",
                   "@flawdot/mcp-*",
@@ -929,6 +1057,7 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
@@ -1007,6 +1136,7 @@
                   "@flawdot/ai-*",
                   "@flawdot/annotation",
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/report-view",
                   "@flawdot/web-*",
                   "@flawdot/cli",
@@ -1060,6 +1190,7 @@
                   "@flawdot/ai-*",
                   "@flawdot/annotation",
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
                   "@flawdot/report-view",
                   "@flawdot/web-*",
                   "@flawdot/cli",

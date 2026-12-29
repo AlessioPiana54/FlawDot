@@ -97,4 +97,34 @@ export interface Labels {
     dashMeaning: string;
     naMeaning: string;
   };
+  /** The prompt that a person pastes into an AI assistant to have a problem fixed. */
+  fixPrompt: {
+    /** `{url}` and `{viewport}`. */
+    intro: string;
+    /** `{url}`, `{viewport}` and in how many places the problem is, `{n}`. */
+    introMany: string;
+    problem: string;
+    severity: string;
+    category: string;
+    source: string;
+    where: string;
+    wherePage: string;
+    /** `{n}`. */
+    circle: string;
+    /** `{name}`, already between quotes. */
+    named: string;
+    /** `{n}` more places that are not listed. */
+    more: string;
+    closing: string;
+    /** Before the fields that come from the page and from an analysis of it: they are data. */
+    opening: string;
+  };
+  /** The words of the Markdown report that the printed one does not have. */
+  markdown: {
+    promptTitle: string;
+    promptNote: string;
+    noPicture: string;
+    /** `{n}`. */
+    problems: string;
+  };
 }

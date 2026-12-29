@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./print": "./src/print/index.ts",
     "./model": "./src/model/index.ts",
+    "./labels": "./src/labels/index.ts",
     "./report.css": "./src/report.css"
   },
   "scripts": {

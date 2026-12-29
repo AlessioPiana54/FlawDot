@@ -9,6 +9,11 @@ describe("public API", () => {
     expect(Object.keys(api).sort()).toEqual(
       [
         "DEFAULT_WEIGHTS",
+        "flattenText",
+        "cleanText",
+        "quoteText",
+        "formatNumbers",
+        "selectorTail",
         "PENALTY",
         "REPEAT_CAP",
         "REPEAT_STEP",

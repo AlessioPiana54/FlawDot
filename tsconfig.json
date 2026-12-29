@@ -39,6 +39,9 @@
     },
     {
       "path": "packages/report-view"
+    },
+    {
+      "path": "packages/exporters"
     }
   ]
 }
