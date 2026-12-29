@@ -3,6 +3,8 @@ import { useLoaderData, useRouteError } from "react-router";
 import type { Settings } from "@flawdot/core-model";
 import { ApiError, type ApiClient } from "./api-client.js";
 import { Layout } from "./layout.js";
+import { Running } from "./screens/running/Running.js";
+import type { EventSourceLike } from "./screens/running/use-run-events.js";
 import { NewAnalysis } from "./screens/new-analysis/NewAnalysis.js";
 
 /** What a screen says when its data did not come: the message of the server, and how to go on. */
@@ -25,11 +27,11 @@ function RouteError() {
   return <Problem error={useRouteError()} />;
 }
 
-function Running() {
+function ReportSoon() {
   return (
-    <section aria-labelledby="running-title">
-      <h1 id="running-title">The analysis is running</h1>
-      <p>The progress of each page will be shown here.</p>
+    <section aria-labelledby="report-title">
+      <h1 id="report-title">Report</h1>
+      <p>The report of this analysis will be shown here.</p>
     </section>
   );
 }
@@ -73,7 +75,10 @@ function NotFound() {
  * The routes of the app. Each screen has its loader, which asks the API with the signal of the navigation, so a screen that
  * was left stops asking. The client comes from outside, so a test gives a fake one.
  */
-export function createRoutes(api: ApiClient): RouteObject[] {
+export function createRoutes(
+  api: ApiClient,
+  options: { createSource?: (url: string) => EventSourceLike } = {},
+): RouteObject[] {
   return [
     {
       path: "/",
@@ -89,7 +94,18 @@ export function createRoutes(api: ApiClient): RouteObject[] {
           }),
         },
         { path: "history", Component: History },
-        { path: "runs/:id/live", Component: Running },
+        {
+          path: "runs/:id/live",
+          element: (
+            <Running
+              api={api}
+              {...(options.createSource === undefined
+                ? {}
+                : { createSource: options.createSource })}
+            />
+          ),
+        },
+        { path: "runs/:id", Component: ReportSoon },
         {
           path: "settings",
           Component: SettingsScreen,

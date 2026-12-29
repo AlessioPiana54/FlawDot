@@ -112,7 +112,9 @@ export function NewAnalysis({ api }: { api: ApiClient }) {
     setProblem(null);
     try {
       const { runId } = await api.startRun(plan);
-      await navigate(`/runs/${runId}/live`);
+      await navigate(`/runs/${runId}/live`, {
+        state: { pages: option.pages.map((page) => page.url), viewports },
+      });
     } catch (error) {
       setPhase("idle");
       setProblem(messageOf(error, "The analysis could not start."));
