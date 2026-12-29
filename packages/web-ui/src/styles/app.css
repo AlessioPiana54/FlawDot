@@ -1,0 +1,161 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: 27px;
+  line-height: 1.2;
+}
+
+p {
+  margin: 0 0 0.75rem;
+  max-width: 70ch;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+/* The side bar on a wide window, a bar on top on a narrow one. */
+.shell {
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.rail {
+  background: var(--rail);
+  color: var(--rail-ink);
+  padding: 1.25rem 1rem;
+}
+
+.brand {
+  margin: 0 0 1.5rem;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.rail-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.rail-link {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid transparent;
+  color: var(--rail-ink-muted);
+  text-decoration: none;
+}
+
+.rail-link:hover {
+  background: var(--rail-raised);
+  color: var(--rail-ink);
+}
+
+.rail-link[aria-current="page"] {
+  background: var(--rail-deep);
+  border-left-color: var(--rail-ink);
+  color: var(--rail-ink);
+  font-weight: 700;
+}
+
+.rail a:focus-visible {
+  outline-color: var(--rail-ink);
+}
+
+.screen {
+  padding: 1.5rem 2rem 3rem;
+}
+
+.screen:focus {
+  outline: none;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1.5rem;
+}
+
+.facts dt {
+  color: var(--ink-muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  background: var(--plate);
+  color: var(--ink);
+  padding: 0.5rem 0.75rem;
+  z-index: 10;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail {
+    padding: 0.75rem 1rem;
+  }
+
+  .brand {
+    margin-bottom: 0.5rem;
+  }
+
+  .rail-links {
+    grid-auto-flow: column;
+    justify-content: start;
+  }
+
+  .screen {
+    padding: 1rem;
+  }
+}
+
+/* A person who asks for less motion gets none: nothing here moves, and what is added later must not. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

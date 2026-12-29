@@ -1,0 +1,27 @@
+/* The tokens of DESIGN.md ("Field Guide Plate"). Colors say a role; red, amber and blue are only for the severity. */
+:root {
+  --rail: #1f4d3a;
+  --rail-raised: #28604a;
+  --rail-deep: #183f2f;
+  --rail-edge: #3b7259;
+  --rail-ink: #e8f2ec;
+  --rail-ink-muted: #d2e4d9;
+  --ground: #eef2ef;
+  --plate: #ffffff;
+  --plate-tint: #f6f8f6;
+  --ink: #17201b;
+  --ink-muted: #4b5a52;
+  --rule: #cfd8d2;
+  --rule-soft: #e2e8e4;
+  --rule-strong: #a9b8af;
+  --selected: #eaf2ed;
+  --sev-critical: #c8331f;
+  --sev-medium: #9a5d00;
+  --sev-low: #3a74a8;
+  --fixed: #1f6b45;
+
+  --font: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+  --rail-width: 15rem;
+  --focus: 3px solid #17201b;
+}

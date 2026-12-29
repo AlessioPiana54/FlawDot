@@ -796,6 +796,103 @@
       }
     },
     {
+      "files": ["packages/web-ui/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/storage",
+                  "@flawdot/test-support",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "sharp",
+                  "@anthropic-ai/*",
+                  "@flawdot/web-server",
+                  "node:child_process",
+                  "node:fs",
+                  "node:fs/promises",
+                  "node:net",
+                  "node:http",
+                  "node:https"
+                ],
+                "message": "web-ui runs in the browser and talks to the server only through the API: it may import core-model (schemas and types) and report-view, never a package that needs Node (ADR-0001, A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite (ADR-0001, A1)."
+              },
+              { "group": ["../../*"], "message": "Imports must stay inside the package." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/web-ui/test/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/storage",
+                  "@flawdot/test-support",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "sharp",
+                  "@anthropic-ai/*"
+                ],
+                "message": "web-ui tests may use the real web-server (to serve the built interface) and node:fs, and nothing else of the workspace that needs a browser or a database (ADR-0001, A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite (ADR-0001, A1)."
+              },
+              { "group": ["../../*"], "message": "Imports must stay inside the package." }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["packages/storage/**/*.ts"],
       "rules": {
         "no-restricted-imports": [

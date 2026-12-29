@@ -11,9 +11,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsdown",
+    "build": "pnpm --filter @flawdot/web-ui build && tsdown && node scripts/copy-ui.mjs",
     "test": "vitest run",
-    "test:dist": "tsdown && vitest run --config vitest.e2e.config.ts"
+    "test:dist": "pnpm --filter @flawdot/web-ui build && tsdown && node scripts/copy-ui.mjs && vitest run --config vitest.e2e.config.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.24.0",
@@ -37,6 +37,7 @@
     "@flawdot/storage": "workspace:*",
     "@flawdot/test-support": "workspace:*",
     "@flawdot/web-server": "workspace:*",
+    "@flawdot/web-ui": "workspace:*",
     "@modelcontextprotocol/client": "2.4.0",
     "@modelcontextprotocol/server": "2.4.0",
     "@types/node": "24.19.2",

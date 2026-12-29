@@ -186,7 +186,11 @@ describe("the built flawdot", () => {
   });
 
   it("says without an interface that the web app is not there, and with one it serves it behind the token", async () => {
-    const bare = spawnSync(process.execPath, [CLI], { cwd: folder, env: env(), encoding: "utf8" });
+    const bare = spawnSync(process.execPath, [CLI], {
+      cwd: folder,
+      env: { ...env(), FLAWDOT_UI_DIR: join(folder, "no-interface") },
+      encoding: "utf8",
+    });
     expect(bare.status).toBe(1);
     expect(bare.stderr).toContain("not available yet");
 
@@ -222,6 +226,42 @@ describe("the built flawdot", () => {
       expect(page.status).toBe(200);
       expect(await page.text()).toContain("From the bundle");
       expect((await fetch(new URL("/", address))).status).toBe(401);
+    } finally {
+      child.kill();
+      await new Promise((resolve) => child.on("close", resolve));
+    }
+  });
+
+  it("carries the web interface next to the bundle, and serves it when no other folder is named", async () => {
+    const child = spawn(process.execPath, [CLI, "--no-open", "--port", "46450"], {
+      cwd: folder,
+      env: env(),
+    });
+    let out = "";
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (chunk: string) => {
+      out += chunk;
+    });
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const give = setTimeout(() => reject(new Error(`no address. Written: ${out}`)), 20_000);
+        const wait = setInterval(() => {
+          if (/\?t=[\w-]+/.test(out)) {
+            clearTimeout(give);
+            clearInterval(wait);
+            resolve();
+          }
+        }, 20);
+      });
+      const [address] = /http:\/\/127\.0\.0\.1:\d+\/\?t=[\w-]+/.exec(out) ?? [];
+      const first = await fetch(address ?? "", { redirect: "manual" });
+      const cookie = (first.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
+      const page = await fetch(new URL("/", address), { headers: { cookie } });
+      const html = await page.text();
+      expect(html).toContain('<div id="root">');
+      const asset = /src="(\/assets\/[^"]+\.js)"/.exec(html)?.[1] ?? "";
+      const script = await fetch(new URL(asset, address), { headers: { cookie } });
+      expect(script.status).toBe(200);
     } finally {
       child.kill();
       await new Promise((resolve) => child.on("close", resolve));
