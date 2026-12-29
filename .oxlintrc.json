@@ -1013,6 +1013,52 @@
       }
     },
     {
+      "files": ["packages/ai-provider/src/anthropic-transport.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/storage",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "sharp",
+                  "@flawdot/test-support",
+                  "vitest"
+                ],
+                "message": "anthropic-transport.ts is the one file of ai-provider that may import the Anthropic SDK; the rest asks Claude through the ClaudeTransport (ADR-0001, A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              { "group": ["../../*"], "message": "Imports must stay inside the package." }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["packages/analyzer-ai/**/*.ts"],
       "rules": {
         "no-restricted-imports": [

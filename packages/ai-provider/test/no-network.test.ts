@@ -94,10 +94,12 @@ describe("N1: no request to the Anthropic API", () => {
       ),
     )("%s has no host, SDK, key or way to open a connection", (_name, file) => {
       const text = readFileSync(file, "utf8");
+      // The Anthropic SDK is in one file, the transport that the real provider asks Claude with; no other file has it.
+      const mayHaveSdk = file.pathname.endsWith("/src/anthropic-transport.ts");
 
       for (const forbidden of [
         API_HOST,
-        SDK,
+        ...(mayHaveSdk ? [] : [SDK]),
         KEY_START,
         "fetch(",
         "node:http",
@@ -121,6 +123,10 @@ describe("N1: no request to the Anthropic API", () => {
       ) as {
         dependencies: Record<string, string>;
       };
+      // The SDK is the one dependency besides core-model, and only the transport imports it (checked above).
+      manifest.dependencies = Object.fromEntries(
+        Object.entries(manifest.dependencies).filter(([name]) => name !== SDK),
+      );
 
       expect(Object.keys(manifest.dependencies)).toEqual(["@flawdot/core-model"]);
     });

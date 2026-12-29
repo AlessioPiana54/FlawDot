@@ -1,4 +1,4 @@
-import { access, mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   ERROR_CODES,
@@ -153,7 +153,13 @@ export async function writeFixture(
   // Written aside and then renamed, so that a process that stops half way never leaves a file that looks like a
   // fixture but is cut: `recordFixtures` would skip it for ever, and every test would fail on it.
   const aside = `${path}.tmp`;
-  await writeFile(aside, `${JSON.stringify(body, null, 2)}\n`, "utf8");
-  await rename(aside, path);
+  try {
+    await writeFile(aside, `${JSON.stringify(body, null, 2)}\n`, "utf8");
+    await rename(aside, path);
+  } catch (error) {
+    // A full disk or a folder that cannot be written must not leave the half file behind.
+    await rm(aside, { force: true });
+    throw error;
+  }
   return path;
 }

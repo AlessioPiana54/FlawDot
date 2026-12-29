@@ -1,5 +1,5 @@
 // The ways an AI request gets answered, and the fake provider that lets every test run with no key and no cost (N1).
-// The real provider (Task 35) will live here too; nothing in this package reaches the network until then.
+// The real provider asks Claude through `createAnthropicTransport`, the one file that has the SDK; the tests give the provider a fake transport.
 export { createFakeProvider, type FakeProviderOptions } from "./fake-provider.js";
 export { createProviderFulfiller, type ProviderFulfillerOptions } from "./provider-fulfiller.js";
 export {
@@ -15,3 +15,16 @@ export {
   type RecordOptions,
   type RecordResult,
 } from "./record.js";
+export {
+  createClaudeProvider,
+  type ClaudeCall,
+  type ClaudeProviderOptions,
+  type ClaudeReply,
+  type ClaudeTransport,
+} from "./claude.js";
+export {
+  createAnthropicTransport,
+  classifyFailure,
+  type AnthropicTransportOptions,
+} from "./anthropic-transport.js";
+export { costOf, MODEL_OF_TIER } from "./models.js";
