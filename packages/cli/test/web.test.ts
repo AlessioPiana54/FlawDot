@@ -211,12 +211,10 @@ describe("the web composition", () => {
       probeKey: () => Promise.resolve(options.verdict ?? "valid"),
       browserInstalled: () => Promise.resolve(true),
     });
-    const { port, url } = await server.start();
+    const { port, url, pageSecret } = await server.start();
     const token = /t=([\w-]+)/.exec(url)?.[1] ?? "";
     const cookie = `flawdot_session=${token}`;
-    // The page that the server gives carries the second secret; a script of the page sends it back with every request.
-    const page = (await get(port, "/", { cookie })).body;
-    const pageSecret = /name="flawdot-page" content="([\w-]+)"/.exec(page)?.[1] ?? "";
+    // The second secret is not in the link nor in any file: the page takes it from the fragment and sends it back.
     const call = (method: string, path: string, body?: unknown) =>
       new Promise<{ status: number; body: string }>((resolve, reject) => {
         const req = request(

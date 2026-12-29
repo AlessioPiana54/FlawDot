@@ -26,7 +26,7 @@ export interface WebAppOptions {
   uiDir: string;
   /** The secret of this start: the link has it, the cookie of the browser gets it. */
   token: string;
-  /** The secret of the page, written in the `index.html` that is served. A fresh one for each start when it is left out. */
+  /** The second secret: it is in the fragment of the link, never in a file that is served. A fresh one when it is left out. */
   pageSecret?: string;
   /** The port that the server listens on: the guards need it to know the names that are its own. */
   port: number;
@@ -56,7 +56,7 @@ export function createWebApp(options: WebAppOptions): Hono {
   app.use(hostGuard(options.port));
   app.use(tokenGate(options.token));
   app.use(originGuard(options.port));
-  app.use(pageGate(pageSecret));
+  app.use("/api/*", pageGate(pageSecret));
   app.use(
     bodyLimit({
       maxSize: MAX_BODY_BYTES,
@@ -64,7 +64,7 @@ export function createWebApp(options: WebAppOptions): Hono {
     }),
   );
   app.route("/api", options.api ?? new Hono());
-  app.use(serveInterface(options.uiDir, pageSecret));
+  app.use(serveInterface(options.uiDir));
   app.notFound((c) => c.json(errorBody("INVALID_INPUT", "Not found."), 404));
   app.onError(handleError(options.log ?? (() => undefined)));
   return app;
@@ -73,6 +73,8 @@ export function createWebApp(options: WebAppOptions): Hono {
 export interface WebServerOptions {
   uiDir: string;
   token: string;
+  /** The second secret of the page (see `pageGate`). A fresh one for each server when it is left out. */
+  pageSecret?: string;
   /** Where to start looking for a free port. Default 4317. */
   port?: number;
   api?: (port: number) => Hono;
@@ -80,8 +82,11 @@ export interface WebServerOptions {
 }
 
 export interface WebServer {
-  /** The address to open, with the token: it is the only place where the token is written. */
-  start(): Promise<{ url: string; port: number }>;
+  /**
+   * The address to open, with the token: it is the only place where the token is written. The second secret is apart: the
+   * link to open is `${url}#p=${pageSecret}`, with it in the fragment, which a browser never sends to a server.
+   */
+  start(): Promise<{ url: string; port: number; pageSecret: string }>;
   stop(): Promise<void>;
 }
 
@@ -99,6 +104,7 @@ function listen(app: Hono, port: number): Promise<Server> {
 /** The server on the loopback interface and nowhere else, on the first free port from `port` up. */
 export function createWebServer(options: WebServerOptions): WebServer {
   let running: Server | undefined;
+  const pageSecret = options.pageSecret ?? newToken();
   return {
     async start() {
       if (running !== undefined) {
@@ -109,6 +115,7 @@ export function createWebServer(options: WebServerOptions): WebServer {
         const app = createWebApp({
           uiDir: options.uiDir,
           token: options.token,
+          pageSecret,
           port,
           ...(options.api === undefined ? {} : { api: options.api(port) }),
           ...(options.log === undefined ? {} : { log: options.log }),
@@ -122,7 +129,11 @@ export function createWebServer(options: WebServerOptions): WebServer {
             cause: error,
           });
         }
-        return { url: `http://${LOOPBACK}:${String(port)}/?t=${options.token}`, port };
+        return {
+          url: `http://${LOOPBACK}:${String(port)}/?t=${options.token}`,
+          port,
+          pageSecret,
+        };
       }
       throw new FlawDotError(
         "INTERNAL",

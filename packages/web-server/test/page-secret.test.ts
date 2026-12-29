@@ -48,11 +48,18 @@ describe("the secret of the page, in addition to the cookie", () => {
     expect(response.status).toBe(401);
   });
 
-  it("writes the secret in the page that it serves, and only there", async () => {
-    const page = await h.ask("/");
-    const html = await page.text();
-    expect(html).toContain(`<meta name="flawdot-page" content="${PAGE_SECRET}">`);
-    const asset = await h.ask("/assets/app.js");
-    expect(await asset.text()).not.toContain(PAGE_SECRET);
+  it("never writes the secret in a file that it serves, which a holder of the cookie could read", async () => {
+    for (const path of ["/", "/assets/app.js", "/assets/style.css"]) {
+      const response = await asCookieOnly(path);
+      expect(await response.text()).not.toContain(PAGE_SECRET);
+      expect(JSON.stringify([...response.headers])).not.toContain(PAGE_SECRET);
+    }
+  });
+
+  it("asks for the secret whatever the spelling of the path, so a percent-encoded name is not a way round", async () => {
+    for (const path of ["/%61pi/ping", "/api/ping", "/api//ping", "/API/ping", "/%2e/api/ping"]) {
+      const response = await asCookieOnly(path);
+      expect(await response.text(), path).not.toContain("pong");
+    }
   });
 });

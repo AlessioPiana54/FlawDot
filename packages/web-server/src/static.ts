@@ -54,7 +54,7 @@ async function fileAt(root: string, segments: readonly string[]): Promise<string
  * file and has no extension is a route of the interface and gets `index.html`; one that looks like a file and is not there
  * is a 404. Everything under `/api` is left to the API.
  */
-export function serveInterface(uiDir: string, pageSecret?: string): MiddlewareHandler {
+export function serveInterface(uiDir: string): MiddlewareHandler {
   let root: string | undefined;
   return async (c, next) => {
     const url = new URL(c.req.url);
@@ -82,15 +82,7 @@ export function serveInterface(uiDir: string, pageSecret?: string): MiddlewareHa
     if (file === undefined) return fail(c, 404, "INVALID_INPUT", "Not found.");
 
     const type = CONTENT_TYPE[extname(file).toLowerCase()] ?? "application/octet-stream";
-    let body: Uint8Array = await readFile(file);
-    if (pageSecret !== undefined && type.startsWith("text/html")) {
-      // The secret of the page is in the page itself: the script reads it and sends it back on every request to the API.
-      const tag = `<meta name="flawdot-page" content="${pageSecret}">`;
-      const html = new TextDecoder().decode(body);
-      body = new TextEncoder().encode(
-        html.includes("</head>") ? html.replace("</head>", () => `${tag}</head>`) : `${tag}${html}`,
-      );
-    }
+    const body = await readFile(file);
     return new Response(c.req.method === "HEAD" ? null : new Uint8Array(body), {
       status: 200,
       headers: { "Content-Type": type },

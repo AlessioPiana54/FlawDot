@@ -90,18 +90,17 @@ export const PAGE_QUERY = "p";
 
 /**
  * The cookie goes to every server on 127.0.0.1, whatever its port, so on its own it does not prove that a request comes
- * from the page of this server. The page has a second secret, written in the `index.html` that this server gives, and an
- * `/api` request must carry it too: in a header (`fetch`), or in the address for a GET that cannot set one (the event
- * stream and the pictures). A server of another port has the cookie but never read this page.
+ * from the page of this server. The page has a second secret, which is only in the fragment of the link of the terminal
+ * (a browser never sends a fragment to a server), and an `/api` request must carry it too: in a header (`fetch`), or in
+ * the address for a GET that cannot set one (the event stream and the pictures). A server of another port has the cookie
+ * and nothing else. It is used on the route `/api/*`, so it sees the same path as the router, whatever the spelling.
  */
 export const pageGate =
   (secret: string): MiddlewareHandler =>
   async (c, next) => {
-    const url = new URL(c.req.url);
-    if (url.pathname !== "/api" && !url.pathname.startsWith("/api/")) return next();
     const offered =
       c.req.header(PAGE_HEADER) ??
-      (c.req.method === "GET" ? (url.searchParams.get(PAGE_QUERY) ?? undefined) : undefined);
+      (c.req.method === "GET" ? (c.req.query(PAGE_QUERY) ?? undefined) : undefined);
     if (offered === undefined || !sameSecret(offered, secret)) {
       return fail(
         c,
