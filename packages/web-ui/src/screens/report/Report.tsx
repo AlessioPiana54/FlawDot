@@ -280,7 +280,7 @@ export function Report({ api }: { api: ApiClient }) {
           <ul>
             {exported.map((file) => (
               <li key={file.url}>
-                <a href={file.url} download={file.name}>
+                <a href={withPageSecret(file.url)} download={file.name}>
                   {file.name}
                 </a>
               </li>
