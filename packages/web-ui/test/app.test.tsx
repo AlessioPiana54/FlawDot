@@ -17,6 +17,8 @@ function fakeApi(
 ) {
   return {
     status: vi.fn(overrides.status ?? (() => Promise.resolve(STATUS))),
+    projects: vi.fn(() => Promise.resolve([])),
+    runs: vi.fn(() => Promise.resolve({ runs: [], page: 1, hasMore: false })),
     settings: {
       get: vi.fn(overrides.settings ?? (() => Promise.resolve(defaultSettings()))),
       update: vi.fn(),

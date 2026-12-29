@@ -30,7 +30,7 @@ function build(withComparison: boolean) {
         item(ignoredOne, { ignored: true }),
       ]),
     ],
-    withComparison ? { comparedWith: previous } : {},
+    withComparison ? { comparedWith: previous as never } : {},
   );
 }
 

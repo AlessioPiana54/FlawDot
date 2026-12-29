@@ -1,8 +1,9 @@
 import type { RouteObject } from "react-router";
-import { useLoaderData, useRouteError } from "react-router";
-import type { Settings } from "@flawdot/core-model";
+import { useRouteError } from "react-router";
 import { ApiError, type ApiClient } from "./api-client.js";
 import { Layout } from "./layout.js";
+import { History } from "./screens/history/History.js";
+import { Settings } from "./screens/settings/Settings.js";
 import { Report } from "./screens/report/Report.js";
 import { Running } from "./screens/running/Running.js";
 import type { EventSourceLike } from "./screens/running/use-run-events.js";
@@ -26,32 +27,6 @@ function Problem({ error }: { error: unknown }) {
 
 function RouteError() {
   return <Problem error={useRouteError()} />;
-}
-
-function History() {
-  return (
-    <section aria-labelledby="history-title">
-      <h1 id="history-title">History</h1>
-      <p>The analyses of your sites will be listed here.</p>
-    </section>
-  );
-}
-
-function SettingsScreen() {
-  const settings = useLoaderData() as Settings;
-  return (
-    <section aria-labelledby="settings-title">
-      <h1 id="settings-title">Settings</h1>
-      <dl className="facts">
-        <dt>Default language of the report</dt>
-        <dd>{settings.defaultLanguage === "it" ? "Italian" : "English"}</dd>
-        <dt>AI level</dt>
-        <dd>{settings.aiTier === "accurate" ? "Accurate" : "Economy"}</dd>
-        <dt>Viewports</dt>
-        <dd>{settings.viewports.join(", ")}</dd>
-      </dl>
-    </section>
-  );
 }
 
 function NotFound() {
@@ -85,7 +60,22 @@ export function createRoutes(
             settings: await api.settings.get(request.signal),
           }),
         },
-        { path: "history", Component: History },
+        {
+          path: "history",
+          element: <History />,
+          loader: async ({ request }) => {
+            const url = new URL(request.url);
+            const projects = await api.projects(request.signal);
+            const projectId = url.searchParams.get("project") ?? projects[0]?.id ?? null;
+            const wanted = Number(url.searchParams.get("page") ?? 1);
+            const page = Number.isInteger(wanted) && wanted >= 1 ? wanted : 1;
+            if (projectId === null) {
+              return { projects, projectId, page: 1, runs: [], hasMore: false };
+            }
+            const found = await api.runs(projectId, page, request.signal);
+            return { projects, projectId, page, runs: found.runs, hasMore: found.hasMore };
+          },
+        },
         {
           path: "runs/:id/live",
           element: (
@@ -104,8 +94,11 @@ export function createRoutes(
         },
         {
           path: "settings",
-          Component: SettingsScreen,
-          loader: ({ request }) => api.settings.get(request.signal),
+          element: <Settings api={api} />,
+          loader: async ({ request }) => ({
+            status: await api.status(request.signal),
+            settings: await api.settings.get(request.signal),
+          }),
         },
         { path: "*", Component: NotFound },
       ],
