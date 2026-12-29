@@ -14,7 +14,8 @@
     "build": "pnpm --filter @flawdot/web-ui build && tsdown && node scripts/copy-ui.mjs",
     "test": "vitest run",
     "test:dist": "pnpm --filter @flawdot/web-ui build && tsdown && node scripts/copy-ui.mjs && vitest run --config vitest.e2e.config.ts",
-    "record-fixtures": "vitest run --config vitest.record.config.ts"
+    "record-fixtures": "vitest run --config vitest.record.config.ts",
+    "e2e:ui": "pnpm --filter @flawdot/web-ui build && vitest run --config vitest.ui.config.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.24.0",

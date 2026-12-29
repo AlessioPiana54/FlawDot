@@ -68,7 +68,6 @@ button:focus-visible,
 .rail-link {
   display: block;
   padding: 0.5rem 0.75rem;
-  border-left: 4px solid transparent;
   color: var(--rail-ink-muted);
   text-decoration: none;
 }
@@ -80,7 +79,6 @@ button:focus-visible,
 
 .rail-link[aria-current="page"] {
   background: var(--rail-deep);
-  border-left-color: var(--rail-ink);
   color: var(--rail-ink);
   font-weight: 700;
 }
@@ -246,7 +244,7 @@ button.quiet {
   max-width: 48rem;
   margin: 0 0 1.25rem;
   padding: 0.75rem 1rem;
-  border-left: 4px solid var(--ink);
+  border: 1px solid var(--ink);
   background: var(--plate);
 }
 
@@ -341,4 +339,58 @@ a.button {
   .report-columns > .plate-column {
     order: 2;
   }
+}
+
+/* The files of an export are links in a list: each one is a target of at least 24 by 24 px with room around it (WCAG 2.2, 2.5.8). */
+.panel ul > li > a[download] {
+  display: inline-block;
+  min-height: 24px;
+  padding-block: 0.25rem;
+}
+
+/* The head of the report and its score card, as in the prototype: the name of the site, the two things to do next, and the numbers in a plate. */
+.report-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.score-card {
+  background: var(--plate);
+  border: 1px solid var(--rule);
+  padding: 0.75rem 1.25rem;
+  margin: 0 0 1rem;
+  max-width: 48rem;
+}
+
+.score-card p:last-child {
+  margin-bottom: 0;
+}
+
+.category-scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.category-scores li {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+.category-scores strong {
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+a.button.quiet {
+  background: var(--plate);
+  color: var(--ink);
+  border-color: var(--rule);
 }
