@@ -42,7 +42,7 @@ function testApi(): Hono {
   return api;
 }
 
-export async function makeHarness(): Promise<Harness> {
+export async function makeHarness(api?: Hono): Promise<Harness> {
   const dir = await mkdtemp(join(tmpdir(), "flawdot-web-"));
   const uiDir = join(dir, "ui");
   await mkdir(join(uiDir, "assets"), { recursive: true });
@@ -58,7 +58,7 @@ export async function makeHarness(): Promise<Harness> {
     uiDir,
     token: TOKEN,
     port: PORT,
-    api: testApi(),
+    api: api ?? testApi(),
     log: (line) => logs.push(line),
   });
   return {
