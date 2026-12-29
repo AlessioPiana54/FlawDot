@@ -19,6 +19,13 @@ const FORMATS = [
   { id: "png", label: "Annotated pictures" },
 ] as const;
 
+const SOURCES = ["rule", "ai"] as const;
+const COMPARISONS = ["new", "still_open"] as const;
+const REASONS = [
+  { id: "false_positive", label: "It is a false positive" },
+  { id: "not_a_problem", label: "It is not a problem for me" },
+] as const;
+
 const messageOf = (error: unknown, fallback: string): string =>
   error instanceof ApiError ? error.message : fallback;
 
@@ -36,6 +43,7 @@ export function Report({ api }: { api: ApiClient }) {
   const [params, setParams] = useSearchParams();
   const [note, setNote] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [reason, setReason] = useState<(typeof REASONS)[number]["id"]>("false_positive");
   const [exported, setExported] = useState<
     { name: string; url: string; mediaType: string }[] | null
   >(null);
@@ -51,6 +59,12 @@ export function Report({ api }: { api: ApiClient }) {
   const page = report.pages[index];
   const category = isOf<Category>(CATEGORIES, params.get("cat")) ? params.get("cat") : null;
   const severity = isOf<Severity>(SEVERITIES, params.get("sev")) ? params.get("sev") : null;
+  const source = isOf<(typeof SOURCES)[number]>(SOURCES, params.get("src"))
+    ? params.get("src")
+    : null;
+  const comparison = isOf<(typeof COMPARISONS)[number]>(COMPARISONS, params.get("cmp"))
+    ? params.get("cmp")
+    : null;
   const selected = params.get("finding") as FindingId | null;
 
   function change(next: Record<string, string | null>): void {
@@ -77,7 +91,8 @@ export function Report({ api }: { api: ApiClient }) {
   }
 
   // A filter shows part of the problems: the groups of a rule would count the ones that are hidden, so they are left out.
-  const filtering = category !== null || severity !== null;
+  const filtering =
+    category !== null || severity !== null || source !== null || comparison !== null;
   const { groups: _groups, ...withoutGroups } = page;
   const shown = filtering
     ? {
@@ -85,7 +100,9 @@ export function Report({ api }: { api: ApiClient }) {
         findings: page.findings.filter(
           (entry) =>
             (category === null || entry.finding.category === category) &&
-            (severity === null || entry.finding.severity === severity),
+            (severity === null || entry.finding.severity === severity) &&
+            (source === null || entry.finding.source.kind === source) &&
+            (comparison === null || entry.comparison === comparison),
         ),
       }
     : page;
@@ -95,11 +112,17 @@ export function Report({ api }: { api: ApiClient }) {
     if (entry === undefined) return;
     setProblem(null);
     try {
-      await api.setFindingState(report.run.id, entry.finding.fingerprint, {
-        kind: "ignored",
-        reason: "false_positive",
-      });
-      setNote("Problem ignored. It will not come back in this site.");
+      // The same button brings an ignored problem back.
+      await api.setFindingState(
+        report.run.id,
+        entry.finding.fingerprint,
+        entry.ignored ? { kind: "open" } : { kind: "ignored", reason },
+      );
+      setNote(
+        entry.ignored
+          ? "Problem brought back."
+          : "Problem ignored. It will not come back in this site.",
+      );
       await revalidator.revalidate();
     } catch (error) {
       setProblem(messageOf(error, "That problem could not be ignored."));
@@ -222,6 +245,49 @@ export function Report({ api }: { api: ApiClient }) {
                 {SEVERITIES.map((name) => (
                   <option key={name} value={name}>
                     {labels.severity[name]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Source
+              <select
+                value={source ?? ""}
+                onChange={(event) => {
+                  change({ src: event.target.value === "" ? null : event.target.value });
+                }}
+              >
+                <option value="">All</option>
+                <option value="rule">Verified</option>
+                <option value="ai">AI suggestion</option>
+              </select>
+            </label>
+            {report.comparedWith === undefined ? null : (
+              <label>
+                Since the last analysis
+                <select
+                  value={comparison ?? ""}
+                  onChange={(event) => {
+                    change({ cmp: event.target.value === "" ? null : event.target.value });
+                  }}
+                >
+                  <option value="">All</option>
+                  <option value="new">New</option>
+                  <option value="still_open">Still open</option>
+                </select>
+              </label>
+            )}
+            <label>
+              When I ignore a problem
+              <select
+                value={reason}
+                onChange={(event) => {
+                  setReason(event.target.value as typeof reason);
+                }}
+              >
+                {REASONS.map((one) => (
+                  <option key={one.id} value={one.id}>
+                    {one.label}
                   </option>
                 ))}
               </select>
