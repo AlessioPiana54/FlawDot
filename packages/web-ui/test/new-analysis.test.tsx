@@ -81,7 +81,7 @@ const type = (label: string | RegExp, value: string) => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 };
 async function find(address = "http://localhost:3000") {
-  type("Address", address);
+  type("Page URL", address);
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "Find pages" }));
   });
@@ -101,7 +101,7 @@ describe("the key panel", () => {
   it("is there without a key, and can be skipped: the page then goes on with rules only", async () => {
     await open(fakeApi());
     expect(screen.getByRole("heading", { level: 2, name: "Connect Claude" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Continue without AI · rules only" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip, use rules only" }));
     expect(screen.queryByRole("heading", { name: "Connect Claude" })).toBeNull();
     expect(screen.getByRole("button", { name: "Find pages" })).toBeTruthy();
   });
@@ -117,7 +117,7 @@ describe("the key panel", () => {
     await open(api);
     type("API key", "typed-key-value");
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Save & test" }));
+      fireEvent.click(screen.getByRole("button", { name: "Save and test" }));
     });
     expect(screen.getByRole("alert").textContent).toContain("did not accept this key");
     expect(screen.getByRole("heading", { name: "Connect Claude" })).toBeTruthy();
@@ -129,7 +129,7 @@ describe("the key panel", () => {
     await open(api);
     type("API key", "typed-key-value");
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Save & test" }));
+      fireEvent.click(screen.getByRole("button", { name: "Save and test" }));
     });
     expect(api.key.set).toHaveBeenCalledWith("typed-key-value");
     expect(screen.getByRole("status").textContent).toBe("Key saved");
@@ -143,13 +143,13 @@ describe("the key panel", () => {
     });
     await open(api);
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Save & test" }));
+      fireEvent.click(screen.getByRole("button", { name: "Save and test" }));
     });
     expect(screen.getByRole("alert").textContent).toBe("Paste your API key first.");
     expect(api.key.set).not.toHaveBeenCalled();
     type("API key", "k");
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Save & test" }));
+      fireEvent.click(screen.getByRole("button", { name: "Save and test" }));
     });
     expect(screen.getByRole("alert").textContent).toBe("Too many attempts.");
   });
@@ -174,9 +174,21 @@ describe("finding the pages", () => {
     );
     const options = screen.getAllByRole("radio", { name: /pages|recommended|page only/i });
     expect(options.length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText(/2 captures, about 1 min/)).toBeTruthy();
+    expect(screen.getByText(/2 captures/)).toBeTruthy();
+    expect(screen.getAllByText(/about 1 min/).length).toBeGreaterThan(0);
     expect(screen.getAllByText("Free · rules only, no AI").length).toBeGreaterThan(0);
     expect(screen.getByText(/12 pages/)).toBeTruthy();
+  });
+
+  it("lists the pages of each option behind a button that says how many there are", async () => {
+    await open(fakeApi());
+    await find();
+    const buttons = screen.getAllByText(/^Show pages \(\d+\)$/);
+    expect(buttons.map((button) => button.textContent)).toEqual([
+      "Show pages (1)",
+      "Show pages (2)",
+    ]);
+    expect(screen.getAllByText("http://localhost:3000/").length).toBe(3);
   });
 
   it("asks for the AI of the level that is set when there is a key, and says what it costs", async () => {
@@ -242,7 +254,7 @@ describe("finding the pages", () => {
     await open(api);
     await find("http://old.example.com");
     fireEvent.click(screen.getByRole("button", { name: "Try again with https://new.example.com" }));
-    expect((screen.getByLabelText("Address") as HTMLInputElement).value).toBe(
+    expect((screen.getByLabelText("Page URL") as HTMLInputElement).value).toBe(
       "https://new.example.com",
     );
     expect(screen.queryByRole("alert")).toBeNull();
@@ -285,7 +297,7 @@ describe("starting", () => {
       ai: { kind: "none" },
     });
     expect(router.state.location.pathname).toBe("/runs/01ARZ3NDEKTSV4RRFFQ69G5FAV/live");
-    expect(await screen.findByRole("heading", { name: "The analysis is running" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: /^Analyzing/ })).toBeTruthy();
   });
 
   it("shows why it did not start, and stays on the screen", async () => {
@@ -307,7 +319,7 @@ describe("the login", () => {
   it("opens the window of the site, and says whether something was saved", async () => {
     const api = fakeApi();
     await open(api);
-    type("Address", "http://localhost:3000");
+    type("Page URL", "http://localhost:3000");
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Log in in a browser window" }));
     });

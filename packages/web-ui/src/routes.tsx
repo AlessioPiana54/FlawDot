@@ -1,7 +1,7 @@
 import type { RouteObject } from "react-router";
 import { useRouteError } from "react-router";
 import { ApiError, type ApiClient } from "./api-client.js";
-import { Layout } from "./layout.js";
+import { Layout, type LayoutData } from "./layout.js";
 import { History } from "./screens/history/History.js";
 import { Settings } from "./screens/settings/Settings.js";
 import { Report } from "./screens/report/Report.js";
@@ -51,6 +51,19 @@ export function createRoutes(
       path: "/",
       Component: Layout,
       ErrorBoundary: RouteError,
+      // The side bar shows the site of the last analysis and its latest ones: asked again at every move, so a run that has
+      // just ended is there. It never stops a screen: without it the bar is only the places.
+      shouldRevalidate: () => true,
+      loader: async ({ request }): Promise<LayoutData> => {
+        try {
+          const project = (await api.projects(request.signal))[0] ?? null;
+          if (project === null) return { project, runs: [] };
+          const { runs } = await api.runs(project.id, 1, request.signal);
+          return { project, runs: runs.slice(0, 5) };
+        } catch {
+          return { project: null, runs: [] };
+        }
+      },
       children: [
         {
           index: true,

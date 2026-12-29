@@ -23,8 +23,8 @@ describe("accessibility of the other states", () => {
   });
 
   it("an address that cannot be looked at shows its message", async () => {
-    await page.getByRole("button", { name: /Continue without AI/ }).click();
-    await page.getByLabel("Address").fill("http://127.0.0.1:1/");
+    await page.getByRole("button", { name: /Skip, use rules only/ }).click();
+    await page.getByLabel("Page URL").fill("http://127.0.0.1:1/");
     await page.getByRole("button", { name: "Find pages" }).click();
     await page.getByRole("alert").first().waitFor({ timeout: 60_000 });
     await expectNoSeriousViolations(page, "New analysis with a message");

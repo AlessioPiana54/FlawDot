@@ -22,10 +22,10 @@ afterAll(async () => {
 
 async function analyze(address: string): Promise<void> {
   await page.getByRole("link", { name: "New analysis" }).click();
-  await page.getByLabel("Address").fill(address);
+  await page.getByLabel("Page URL").fill(address);
   await page.getByRole("radio", { name: "This page only" }).check();
   await page.getByRole("button", { name: "Find pages" }).click();
-  await page.getByRole("heading", { name: "What FlawDot found" }).waitFor();
+  await page.getByRole("heading", { name: "Choose what to analyze" }).waitFor();
 }
 
 describe("the flow of FlawDot in the browser", () => {
@@ -34,7 +34,7 @@ describe("the flow of FlawDot in the browser", () => {
     await page.getByRole("heading", { name: "New analysis" }).waitFor();
     await page.getByRole("heading", { name: "Connect Claude" }).waitFor();
     await expectNoSeriousViolations(page, "New analysis with the key panel");
-    await page.getByRole("button", { name: /Continue without AI/ }).click();
+    await page.getByRole("button", { name: /Skip, use rules only/ }).click();
     expect(await page.getByRole("heading", { name: "Connect Claude" }).count()).toBe(0);
     await expectNoSeriousViolations(page, "New analysis without the key panel");
   });
@@ -49,7 +49,7 @@ describe("the flow of FlawDot in the browser", () => {
     ).resolves.toBe(true);
     await expectNoSeriousViolations(page, "the estimate");
     await page.getByRole("button", { name: "Start analysis" }).click();
-    await page.getByRole("heading", { name: "The analysis is running" }).waitFor();
+    await page.getByRole("heading", { name: /^Analyzing/ }).waitFor();
     await expectNoSeriousViolations(page, "Running");
     await page.getByRole("heading", { name: "Analysis ended" }).waitFor({ timeout: 90_000 });
     await expectNoSeriousViolations(page, "Running, ended");

@@ -34,8 +34,8 @@ async function search(progress: () => Promise<DiscoveryProgress | null>) {
   } as unknown as ApiClient & { discoveryProgress: ReturnType<typeof vi.fn> };
   const router = createMemoryRouter(createRoutes(api), { initialEntries: ["/"] });
   render(<RouterProvider router={router} />);
-  await screen.findByLabelText(/address/i);
-  fireEvent.change(screen.getByLabelText(/address/i), {
+  await screen.findByLabelText(/page url/i);
+  fireEvent.change(screen.getByLabelText(/page url/i), {
     target: { value: "http://localhost:3000" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Find pages" }));

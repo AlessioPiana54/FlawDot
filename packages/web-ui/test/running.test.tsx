@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ProgressEvent } from "@flawdot/core-model";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
@@ -174,6 +174,10 @@ async function open(api = fakeApi(), state?: { pages: string[]; viewports: strin
   );
   const view = render(<RouterProvider router={router} />);
   await screen.findByRole("heading", { level: 1 });
+  // The side bar asks for its data first, so the heading can be there a moment before the effect that opens the stream.
+  await waitFor(() => {
+    expect(sources.sources.length).toBeGreaterThan(0);
+  });
   return { ...view, api, router, ...sources };
 }
 
@@ -190,14 +194,14 @@ describe("the Running screen", () => {
   it("opens the stream of the run, and shows the rows that it was given before any event", async () => {
     const run = await open(fakeApi(), { pages: [A, B], viewports: ["desktop", "mobile"] });
     expect(run.sources[0]?.url).toBe(`/api/runs/${RUN}/events`);
-    const table = screen.getByRole("table", { name: "Progress by page and viewport" });
+    const table = screen.getByRole("table", { name: "Captures by page and viewport" });
     expect(
       within(table)
         .getAllByRole("rowheader")
         .map((cell) => cell.textContent),
     ).toEqual([A, B]);
     expect(within(table).getAllByText("Waiting")).toHaveLength(4);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The analysis is running");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Analyzing localhost:3000");
   });
 
   it("shows only the cells that change, with words, and counts what is done in a polite live region", async () => {
@@ -263,12 +267,12 @@ describe("the Running screen", () => {
   it("asks twice before it stops the run, says what is kept, and stops it only on the second click", async () => {
     const api = fakeApi();
     const run = await open(api, { pages: [A], viewports: ["desktop"] });
-    fireEvent.click(screen.getByRole("button", { name: "Cancel analysis" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(api.cancel).not.toHaveBeenCalled();
     expect(screen.getByText(/What was already captured is kept/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Keep going" }));
-    expect(screen.getByRole("button", { name: "Cancel analysis" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Cancel analysis" }));
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Yes, stop" }));
     });
@@ -283,7 +287,7 @@ describe("the Running screen", () => {
       cancel: () => Promise.reject(new ApiError("INTERNAL", "The run could not be stopped.")),
     });
     await open(api, { pages: [A], viewports: ["desktop"] });
-    fireEvent.click(screen.getByRole("button", { name: "Cancel analysis" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Yes, stop" }));
     });

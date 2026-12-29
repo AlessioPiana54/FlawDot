@@ -24,10 +24,14 @@ const VIEWPORTS: readonly { name: ViewportName; label: string }[] = [
 ];
 
 const OPTION_LABEL = {
-  recommended: "Recommended",
-  all: "All pages",
+  recommended: "One page per template",
+  all: "All pages, up to the limit",
   single: "This page only",
 } as const;
+
+const pagesCount = (count: number): string => `${String(count)} ${count === 1 ? "page" : "pages"}`;
+const viewportsCount = (count: number): string =>
+  `${String(count)} ${count === 1 ? "viewport" : "viewports"}`;
 
 const messageOf = (error: unknown, fallback: string): string =>
   error instanceof ApiError ? error.message : fallback;
@@ -49,7 +53,7 @@ export function NewAnalysis({ api }: { api: ApiClient }) {
   const [panelDismissed, setPanelDismissed] = useState(false);
   const [useAi, setUseAi] = useState(true);
   const [url, setUrl] = useState("");
-  const [coverage, setCoverage] = useState<"page" | "site">("page");
+  const [coverage, setCoverage] = useState<"page" | "site">("site");
   const [viewports, setViewports] = useState<ViewportName[]>([...settings.viewports]);
   const [language, setLanguage] = useState<ReportLanguage>(settings.defaultLanguage);
   const [respectRobots, setRespectRobots] = useState(false);
@@ -62,6 +66,8 @@ export function NewAnalysis({ api }: { api: ApiClient }) {
   const searching = useRef<AbortController | null>(null);
   const urlId = useId();
   const languageId = useId();
+  const coverageId = useId();
+  const viewportsId = useId();
 
   const ai: AiMode =
     hasKey && useAi
@@ -132,7 +138,13 @@ export function NewAnalysis({ api }: { api: ApiClient }) {
     try {
       const { runId } = await api.startRun(plan);
       await navigate(`/runs/${runId}/live`, {
-        state: { pages: option.pages.map((page) => page.url), viewports },
+        state: {
+          pages: option.pages.map((page) => page.url),
+          viewports,
+          minutes: option.minutes,
+          costUsd: option.costUsd,
+          startedAt: Date.now(),
+        },
       });
     } catch (error) {
       setPhase("idle");
@@ -151,13 +163,17 @@ export function NewAnalysis({ api }: { api: ApiClient }) {
   }
 
   const showPanel = !hasKey && !panelDismissed;
+  const chosen = found?.options.find((candidate) => candidate.id === choice);
   const robotsNote = found?.notes.find((note) => note.code === "robots_disallow");
   const moved = problem === null ? null : addressIn(problem);
 
   return (
-    <section aria-labelledby="new-title">
+    <section aria-labelledby="new-title" className="na">
       <h1 id="new-title">New analysis</h1>
-      <p>
+      <p className="meta">
+        Find UI, UX, accessibility and conversion flaws on any page, including localhost.
+      </p>
+      <p className="meta">
         {hasKey
           ? "Claude is connected. The AI checks are available."
           : "Free · rules only, no AI. Add a key in Settings to turn the AI checks on."}
@@ -184,27 +200,35 @@ export function NewAnalysis({ api }: { api: ApiClient }) {
       ) : null}
 
       <form
-        className="panel"
+        className="url-row"
         onSubmit={(event: FormEvent) => {
           event.preventDefault();
           void find();
         }}
       >
-        <h2>Analyze a page</h2>
-        <label htmlFor={urlId}>Address</label>
-        <input
-          id={urlId}
-          type="url"
-          inputMode="url"
-          placeholder="http://localhost:3000"
-          value={url}
-          onChange={(event) => {
-            setUrl(event.target.value);
-          }}
-        />
+        <label htmlFor={urlId}>Page URL</label>
+        <div className="row">
+          <input
+            id={urlId}
+            type="url"
+            inputMode="url"
+            placeholder="http://localhost:3000"
+            value={url}
+            onChange={(event) => {
+              setUrl(event.target.value);
+            }}
+          />
+          <button type="submit" disabled={phase !== "idle"}>
+            {phase === "finding" ? "Looking…" : "Find pages"}
+          </button>
+        </div>
+      </form>
 
-        <fieldset>
-          <legend>Coverage</legend>
+      <div className="panel options">
+        <span className="name" id={coverageId}>
+          Coverage
+        </span>
+        <div className="choose" role="radiogroup" aria-labelledby={coverageId}>
           <label>
             <input
               type="radio"
@@ -227,10 +251,12 @@ export function NewAnalysis({ api }: { api: ApiClient }) {
             />
             Whole site
           </label>
-        </fieldset>
+        </div>
 
-        <fieldset>
-          <legend>Viewports</legend>
+        <span className="name" id={viewportsId}>
+          Viewports
+        </span>
+        <div className="choose" role="group" aria-labelledby={viewportsId}>
           {VIEWPORTS.map((viewport) => (
             <label key={viewport.name}>
               <input
@@ -247,57 +273,66 @@ export function NewAnalysis({ api }: { api: ApiClient }) {
               {viewport.label}
             </label>
           ))}
-        </fieldset>
+        </div>
 
-        <label htmlFor={languageId}>Report language</label>
-        <select
-          id={languageId}
-          value={language}
-          onChange={(event) => {
-            setLanguage(event.target.value as ReportLanguage);
-          }}
-        >
-          <option value="en">English</option>
-          <option value="it">Italiano</option>
-        </select>
+        <label className="name" htmlFor={languageId}>
+          Report language
+        </label>
+        <div>
+          <select
+            id={languageId}
+            value={language}
+            onChange={(event) => {
+              setLanguage(event.target.value as ReportLanguage);
+            }}
+          >
+            <option value="en">English</option>
+            <option value="it">Italiano</option>
+          </select>
+        </div>
 
         {hasKey ? (
-          <label>
-            <input
-              type="checkbox"
-              checked={useAi}
-              onChange={(event) => {
-                setUseAi(event.target.checked);
-              }}
-            />
-            Use the AI checks
-          </label>
+          <>
+            <span className="name">AI checks</span>
+            <div className="choose">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={useAi}
+                  onChange={(event) => {
+                    setUseAi(event.target.checked);
+                  }}
+                />
+                Use the AI checks
+              </label>
+            </div>
+          </>
         ) : null}
 
-        <div className="actions">
-          <button type="submit" disabled={phase !== "idle"}>
-            {phase === "finding" ? "Looking…" : "Find pages"}
-          </button>
+        <div className="login">
+          <span>Pages behind a login?</span>
           <button
             type="button"
-            className="quiet"
+            className="quiet small"
             disabled={url.trim() === ""}
             onClick={() => void login()}
           >
             Log in in a browser window
           </button>
+          {loginNote === null ? null : <p role="status">{loginNote}</p>}
         </div>
-        {loginNote === null ? null : <p role="status">{loginNote}</p>}
-        {phase === "finding" ? (
-          <p role="status">
-            {progress?.step === "browser"
-              ? `Reading page ${String(progress.done)} of up to ${String(progress.total)} in the browser, for the links that a script builds…`
-              : progress?.step === "templates"
-                ? "Grouping the pages by their structure…"
-                : "Looking at the address, the sitemaps and the links…"}
-          </p>
-        ) : null}
-      </form>
+      </div>
+
+      {phase === "finding" ? (
+        <p role="status" className="discovering">
+          <span className="spin" aria-hidden="true" />
+          {progress?.step === "browser"
+            ? `Reading page ${String(progress.done)} of up to ${String(progress.total)} in the browser, for the links that a script builds…`
+            : progress?.step === "templates"
+              ? "Grouping the pages by their structure…"
+              : "Looking at the address, the sitemaps and the links…"}
+        </p>
+      ) : null}
 
       {problem === null ? null : (
         <div role="alert" className="problem">
@@ -317,12 +352,15 @@ export function NewAnalysis({ api }: { api: ApiClient }) {
       )}
 
       {found === null ? null : (
-        <section className="panel" aria-labelledby="found-title">
-          <h2 id="found-title">What FlawDot found</h2>
-          <p>
-            {found.totalFound === 1 ? "1 page" : `${String(found.totalFound)} pages`} on{" "}
-            <code>{found.origin}</code>.
-          </p>
+        <section className="estimate" aria-labelledby="found-title">
+          <div className="estimate-head">
+            <h2 id="found-title">Choose what to analyze</h2>
+            <p className="meta">
+              Found {found.totalFound === 1 ? "1 page" : `${String(found.totalFound)} pages`}
+              {found.groups.length > 1 ? ` · ${String(found.groups.length)} templates` : ""} on{" "}
+              <code>{found.origin}</code>
+            </p>
+          </div>
           {found.notes.length === 0 ? null : (
             <ul className="notes">
               {found.notes.map((note) => (
@@ -331,44 +369,70 @@ export function NewAnalysis({ api }: { api: ApiClient }) {
             </ul>
           )}
           {robotsNote === undefined || respectRobots ? null : (
-            <button
-              type="button"
-              onClick={() => {
-                setRespectRobots(true);
-                void find(true);
-              }}
-            >
-              Respect robots.txt and look again
-            </button>
+            <p>
+              <button
+                type="button"
+                className="quiet"
+                onClick={() => {
+                  setRespectRobots(true);
+                  void find(true);
+                }}
+              >
+                Respect robots.txt and look again
+              </button>
+            </p>
           )}
-          <fieldset>
+          <fieldset className="choices">
             <legend>Choose what to analyze</legend>
             {found.options.map((option) => (
-              <label key={option.id} className="option">
-                <input
-                  type="radio"
-                  name="option"
-                  checked={choice === option.id}
-                  onChange={() => {
-                    setChoice(option.id);
-                  }}
-                />
-                <span>
-                  <strong>{OPTION_LABEL[option.id]}</strong>
-                  {option.isRecommended ? " (recommended)" : ""}: {captureCount(option.captures)},
-                  about {String(option.minutes)} min
-                </span>
-                <span className="cost">{costText(option.costUsd)}</span>
-              </label>
+              <div key={option.id} className={`choice${choice === option.id ? " on" : ""}`}>
+                <label className="option">
+                  <input
+                    type="radio"
+                    name="option"
+                    checked={choice === option.id}
+                    onChange={() => {
+                      setChoice(option.id);
+                    }}
+                  />
+                  <span className="title">
+                    {OPTION_LABEL[option.id]}
+                    {option.isRecommended ? <span className="badge">Recommended</span> : null}
+                  </span>
+                  <span className="detail">
+                    {pagesCount(option.pages.length)} × {viewportsCount(viewports.length)} ={" "}
+                    {captureCount(option.captures)}
+                  </span>
+                  <span className="cost">
+                    <strong>
+                      {option.costUsd === null ? "Free" : `~$${option.costUsd.toFixed(2)}`}
+                    </strong>
+                    about {String(option.minutes)} min
+                  </span>
+                </label>
+                {option.pages.length === 0 ? null : (
+                  <details className="pages">
+                    <summary>Show pages ({String(option.pages.length)})</summary>
+                    <ul>
+                      {option.pages.map((target, at) => (
+                        <li key={`${String(at)} ${target.url}`}>{target.url}</li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
             ))}
           </fieldset>
-          <button
-            type="button"
-            disabled={phase !== "idle" || found.options.length === 0}
-            onClick={() => void start()}
-          >
-            {phase === "starting" ? "Starting…" : "Start analysis"}
-          </button>
+          <div className="go">
+            <p>{costText(chosen?.costUsd ?? null)}</p>
+            <button
+              type="button"
+              disabled={phase !== "idle" || found.options.length === 0}
+              onClick={() => void start()}
+            >
+              {phase === "starting" ? "Starting…" : "Start analysis"}
+            </button>
+          </div>
         </section>
       )}
     </section>
