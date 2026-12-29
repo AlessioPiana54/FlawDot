@@ -31,6 +31,7 @@ describe("createFlawDot", () => {
         ai: noAnswer,
         discovery: { discover: () => Promise.reject(new Error("no discovery here")) },
         login: { login: () => Promise.reject(new Error("no login here")) },
+        sessions: { clearSession: () => Promise.resolve() },
       });
 
     expect(build).toThrow(FlawDotError);
@@ -53,6 +54,7 @@ describe("createFlawDot", () => {
         ai: noAnswer,
         discovery: { discover: () => Promise.reject(new Error("no discovery here")) },
         login: { login: () => Promise.reject(new Error("no login here")) },
+        sessions: { clearSession: () => Promise.resolve() },
       }),
     ).toThrow("input for URLs");
   });

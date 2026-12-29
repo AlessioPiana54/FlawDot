@@ -103,6 +103,7 @@ export async function makeApiHarness(
       }),
     ),
     login: vi.fn(() => Promise.resolve({ saved: true, projectId: PROJECT })),
+    forgetLogin: vi.fn(() => Promise.resolve()),
     estimate: vi.fn(() => ({ captures: 1, minutes: 1 })),
     report: vi.fn(),
     history: vi.fn(() => Promise.resolve([])),

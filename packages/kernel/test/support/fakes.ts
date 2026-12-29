@@ -343,6 +343,8 @@ export interface KernelOptions {
   limits?: FlawDotDeps["limits"];
   /** The discovery of the kernel; by default one that finds nothing. */
   discovery?: FlawDotDeps["discovery"];
+  /** Where the saved logins are forgotten; by default a store that has none. */
+  sessions?: FlawDotDeps["sessions"];
   /** The login by hand of the kernel; by default one that nobody can use. */
   login?: FlawDotDeps["login"];
   /** The beat and the look of a run: tests make them fast. */
@@ -374,6 +376,7 @@ export function makeKernel(options: KernelOptions = {}) {
     limits: options.limits ?? { captures: 1 },
     ...(options.liveness === undefined ? {} : { liveness: options.liveness }),
     login: options.login ?? { login: () => Promise.reject(new Error("no login here")) },
+    sessions: options.sessions ?? { clearSession: () => Promise.resolve() },
     discovery: options.discovery ?? {
       discover: () => Promise.reject(new Error("no discovery here")),
     },

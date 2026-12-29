@@ -1,5 +1,6 @@
 import { progressEventSchema } from "@flawdot/core-model";
 import { useEffect, useReducer, useState } from "react";
+import { withPageSecret } from "../../page-secret.js";
 import { applyEvent, type Progress } from "./progress.js";
 
 /** The part of `EventSource` that the hook uses, so that a test gives a fake one (jsdom has none). */
@@ -46,7 +47,7 @@ export function useRunEvents(
       setConnection("closed");
       return;
     }
-    const source = open(`/api/runs/${runId}/events`);
+    const source = open(withPageSecret(`/api/runs/${runId}/events`));
     setConnection("connecting");
     source.onopen = () => {
       setConnection("live");

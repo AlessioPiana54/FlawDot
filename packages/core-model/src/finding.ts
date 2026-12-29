@@ -190,7 +190,28 @@ function normalizeFramePiece(piece: string): string {
 export type FingerprintInput = Pick<
   Finding,
   "templateKey" | "viewport" | "category" | "ruleKey" | "location"
->;
+> & {
+  /**
+   * The title of the problem. It only matters for a problem of the whole page, which has no selector: two different problems
+   * of one page with the same rule key (two vague headings, two missing proofs) would otherwise be one. Left out, the value is
+   * the one that was always computed.
+   */
+  title?: string;
+};
+
+/**
+ * The title as an identity: case, accents of presentation, punctuation and the spacing do not count, so a rewording of
+ * the same sentence by a different run of the AI is not "a new problem". Cut at 80 characters, as the class names are.
+ */
+function titleDiscriminator(title: string): string {
+  return title
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()
+    .slice(0, 80)
+    .trim();
+}
 
 /**
  * Stable identity of a problem across runs: the same problem on the same template gives the same value,
@@ -219,6 +240,10 @@ export function fingerprint(input: FingerprintInput): string {
     input.ruleKey,
     selector,
   ];
+  // A problem of the whole page has no selector: its title tells two of them apart (ADR-0002, 2026-12-29).
+  const discriminator =
+    isElement || input.title === undefined ? "" : titleDiscriminator(input.title);
+  if (discriminator !== "") parts.push(discriminator);
   // Each part is written as "<length>:<text>", so whatever characters the parts contain (the rule key can come
   // from an AI answer), two different lists of parts can never give the same text.
   return sha256Hex(parts.map((part) => `${String(part.length)}:${part}`).join(""));
@@ -248,6 +273,7 @@ export function toFinding(draft: FindingDraft, context: FindingContext): Finding
       category: valid.category,
       ruleKey: valid.ruleKey,
       location: valid.location,
+      title: valid.title,
     }),
   };
   // The context is checked as well, and keys that are not part of a finding are dropped.

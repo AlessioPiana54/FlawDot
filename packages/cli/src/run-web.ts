@@ -66,7 +66,9 @@ export async function runWeb(deps: {
   const launchFile = join(launchFolder, LAUNCH_NAME);
   let launchTimer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const { url } = await server.start();
+    const started = await server.start();
+    // The second secret goes in the fragment: a browser never sends it to any server.
+    const url = `${started.url}#p=${started.pageSecret}`;
     io.stdout.write(
       `FlawDot is running. Open this address in your browser:\n${url}\nPress Ctrl+C to stop.\n`,
     );

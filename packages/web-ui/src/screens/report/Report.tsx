@@ -11,6 +11,7 @@ import {
 import { FindingList, Legend, Plate, Scores, labelsFor } from "@flawdot/report-view";
 import { fixPrompt, hostOf, pageLabel } from "@flawdot/report-view/model";
 import { ApiError, type ApiClient } from "../../api-client.js";
+import { withPageSecret } from "../../page-secret.js";
 
 const FORMATS = [
   { id: "pdf", label: "PDF" },
@@ -232,7 +233,7 @@ export function Report({ api }: { api: ApiClient }) {
             {page.screenshot === null ? null : (
               <div className="plate-column">
                 <Plate
-                  src={`/api/files/${report.run.id}/screenshot-${String(index)}`}
+                  src={withPageSecret(`/api/files/${report.run.id}/screenshot-${String(index)}`)}
                   page={page}
                   findings={shown.findings
                     .filter((entry) => !entry.ignored)

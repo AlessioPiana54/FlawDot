@@ -211,9 +211,10 @@ describe("the web composition", () => {
       probeKey: () => Promise.resolve(options.verdict ?? "valid"),
       browserInstalled: () => Promise.resolve(true),
     });
-    const { port, url } = await server.start();
+    const { port, url, pageSecret } = await server.start();
     const token = /t=([\w-]+)/.exec(url)?.[1] ?? "";
     const cookie = `flawdot_session=${token}`;
+    // The second secret is not in the link nor in any file: the page takes it from the fragment and sends it back.
     const call = (method: string, path: string, body?: unknown) =>
       new Promise<{ status: number; body: string }>((resolve, reject) => {
         const req = request(
@@ -225,6 +226,7 @@ describe("the web composition", () => {
             headers: {
               host: `127.0.0.1:${String(port)}`,
               cookie,
+              "x-flawdot-page": pageSecret,
               origin: `http://127.0.0.1:${String(port)}`,
               ...(body === undefined ? {} : { "content-type": "application/json" }),
             },

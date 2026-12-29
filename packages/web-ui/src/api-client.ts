@@ -11,6 +11,7 @@ import {
   type ViewportName,
   type SettingsPatch,
 } from "@flawdot/core-model";
+import { pageHeaders } from "./page-secret.js";
 import * as z from "zod";
 
 /** What the server says of itself: the answer of `GET /api/status`. */
@@ -131,7 +132,10 @@ export function createApiClient(options: ApiClientOptions = {}) {
       response = await fetchImpl(path, {
         method,
         credentials: "same-origin",
-        headers: init.body === undefined ? {} : { "content-type": "application/json" },
+        headers: {
+          ...(init.body === undefined ? {} : { "content-type": "application/json" }),
+          ...pageHeaders(),
+        },
         ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
         ...(init.signal === undefined ? {} : { signal: init.signal }),
       });
@@ -241,6 +245,12 @@ export function createApiClient(options: ApiClientOptions = {}) {
         body: { url },
         ...(signal === undefined ? {} : { signal }),
       }),
+    forgetLogin: (projectId: string): Promise<void> =>
+      call(
+        "DELETE",
+        `/api/login-sessions/${encodeURIComponent(projectId)}`,
+        z.object({ forgotten: z.literal(true) }),
+      ).then(() => undefined),
     settings: {
       get: (signal?: AbortSignal): Promise<Settings> =>
         call("GET", "/api/settings", settingsSchema, signal === undefined ? {} : { signal }),
