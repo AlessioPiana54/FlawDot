@@ -96,7 +96,8 @@ export function createClaudeProvider(options: ClaudeProviderOptions): AiProvider
     id: "claude",
 
     async estimate(requests: readonly AiAnalysisRequest[], tier: AiTier): Promise<CostEstimate> {
-      const never = { aborted: false } as AbortSignalLike;
+      // Counting is not cancelled by anybody, but the transport wants a real signal to listen to.
+      const never = new AbortController().signal;
       let inputTokens = 0;
       for (let at = 0; at < requests.length; at += COUNT_PARALLEL) {
         const group = requests.slice(at, at + COUNT_PARALLEL);

@@ -39,9 +39,15 @@ const PROBE: ClaudeCall = {
 };
 
 /** Asks Anthropic to count a few tokens: a key that is refused is `rejected`; any other failure (no network) is thrown. */
-async function probeWithAnthropic(apiKey: string): Promise<"valid" | "rejected"> {
+export async function probeWithAnthropic(
+  apiKey: string,
+  options: { fetch?: typeof fetch; baseURL?: string } = {},
+): Promise<"valid" | "rejected"> {
   try {
-    await createAnthropicTransport({ apiKey }).countInputTokens(PROBE, { aborted: false } as never);
+    await createAnthropicTransport({ apiKey, ...options }).countInputTokens(
+      PROBE,
+      new AbortController().signal,
+    );
     return "valid";
   } catch (error) {
     if (error instanceof FlawDotError && error.code === "AI_AUTH") return "rejected";

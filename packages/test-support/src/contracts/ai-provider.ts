@@ -8,7 +8,15 @@ import { frozen, useFixture, type Factory, type Fixture } from "../harness.js";
  * A factory of providers. The provider it makes must answer `sampleAiRequest()` with a valid answer, in either
  * tier: the fake provider has a saved one, a real one a stubbed transport. It must NEVER reach the network.
  */
-export type AiProviderFactory = Factory<Fixture<AiProvider>>;
+export type AiProviderFactory = Factory<AiProviderFixture>;
+
+/**
+ * A provider under test. One that talks to a network says how to cut the network (`breakNetwork`), and the suite then checks
+ * that the failure that follows can pass. The fake provider has no network, so it gives none.
+ */
+export interface AiProviderFixture extends Fixture<AiProvider> {
+  breakNetwork?(): void;
+}
 
 /**
  * What every `AiProvider` must do, so that the fake one and the real one can be swapped (Liskov): `estimate` gives
@@ -84,6 +92,19 @@ export function runAiProviderContract(factory: AiProviderFactory): void {
       await expect(
         current().fixture.subject.run(request, "accurate", new AbortController().signal),
       ).resolves.toBeDefined();
+    });
+
+    it("says that a failure of the network can pass: it rejects with a retryable error that is not about the key", async () => {
+      const fixture = current().fixture;
+      if (fixture.breakNetwork === undefined) return; // a provider with no network has none to cut
+      fixture.breakNetwork();
+
+      const error = await rejectionOf(() =>
+        fixture.subject.run(sampleAiRequest(), "accurate", new AbortController().signal),
+      );
+
+      expect(error.retryable).toBe(true);
+      expect(["AI_AUTH", "AI_BAD_RESPONSE", "CANCELLED"]).not.toContain(error.code);
     });
 
     it("rejects with CANCELLED when the signal is already aborted", async () => {
