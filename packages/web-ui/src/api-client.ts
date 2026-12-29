@@ -1,8 +1,12 @@
 import {
+  pageTargetSchema,
   settingsPatchSchema,
   settingsSchema,
+  type AiMode,
   type FlawDotErrorCode,
+  type ReportLanguage,
   type Settings,
+  type ViewportName,
   type SettingsPatch,
 } from "@flawdot/core-model";
 import * as z from "zod";
@@ -15,6 +19,52 @@ export const statusSchema = z.object({
   browserInstalled: z.boolean(),
 });
 export type Status = z.infer<typeof statusSchema>;
+
+/** What discovery found: the pages, the notes to tell the user, and the options to choose from (with their time and cost). */
+export const discoverySchema = z.object({
+  origin: z.string(),
+  totalFound: z.number(),
+  notes: z
+    .array(z.object({ code: z.string(), message: z.string(), count: z.number().optional() }))
+    .default([]),
+  groups: z.array(
+    z.object({
+      templateKey: z.string(),
+      size: z.number(),
+      representative: z.string(),
+      samples: z.array(z.string()),
+    }),
+  ),
+  options: z.array(
+    z.object({
+      id: z.enum(["recommended", "all", "single"]),
+      isRecommended: z.boolean(),
+      pages: z.array(pageTargetSchema),
+      captures: z.number(),
+      minutes: z.number(),
+      costUsd: z.number().nullable(),
+    }),
+  ),
+});
+export type Discovery = z.infer<typeof discoverySchema>;
+
+export interface DiscoveryRequest {
+  url: string;
+  coverage: "page" | "site";
+  viewports: ViewportName[];
+  ai: AiMode;
+  limit?: number;
+  respectRobots?: boolean;
+}
+
+/** What a run is made of, as the server takes it. */
+export interface RunPlan {
+  projectOrigin: string;
+  pages: Discovery["options"][number]["pages"];
+  viewports: ViewportName[];
+  language: ReportLanguage;
+  ai: AiMode;
+}
 
 const errorBodySchema = z.object({
   error: z.object({ code: z.string(), message: z.string(), retryable: z.boolean() }),
@@ -118,6 +168,27 @@ export function createApiClient(options: ApiClientOptions = {}) {
   return {
     status: (signal?: AbortSignal): Promise<Status> =>
       call("GET", "/api/status", statusSchema, signal === undefined ? {} : { signal }),
+    key: {
+      /** Tests the key with the service and keeps it when it is accepted. The key is never sent back. */
+      set: (apiKey: string): Promise<"valid" | "rejected"> =>
+        call("PUT", "/api/key", z.object({ status: z.enum(["valid", "rejected"]) }), {
+          body: { apiKey },
+        }).then((answer) => answer.status),
+      clear: (): Promise<void> =>
+        call("DELETE", "/api/key", z.object({ cleared: z.boolean() })).then(() => undefined),
+    },
+    discover: (request: DiscoveryRequest, signal?: AbortSignal): Promise<Discovery> =>
+      call("POST", "/api/discovery", discoverySchema, {
+        body: request,
+        ...(signal === undefined ? {} : { signal }),
+      }),
+    startRun: (plan: RunPlan): Promise<{ runId: string }> =>
+      call("POST", "/api/runs", z.object({ runId: z.string() }), { body: plan }),
+    login: (url: string, signal?: AbortSignal): Promise<{ saved: boolean; projectId: string }> =>
+      call("POST", "/api/login-sessions", z.object({ saved: z.boolean(), projectId: z.string() }), {
+        body: { url },
+        ...(signal === undefined ? {} : { signal }),
+      }),
     settings: {
       get: (signal?: AbortSignal): Promise<Settings> =>
         call("GET", "/api/settings", settingsSchema, signal === undefined ? {} : { signal }),

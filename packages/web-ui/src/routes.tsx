@@ -1,8 +1,9 @@
 import type { RouteObject } from "react-router";
 import { useLoaderData, useRouteError } from "react-router";
 import type { Settings } from "@flawdot/core-model";
-import { ApiError, type ApiClient, type Status } from "./api-client.js";
+import { ApiError, type ApiClient } from "./api-client.js";
 import { Layout } from "./layout.js";
+import { NewAnalysis } from "./screens/new-analysis/NewAnalysis.js";
 
 /** What a screen says when its data did not come: the message of the server, and how to go on. */
 function Problem({ error }: { error: unknown }) {
@@ -24,21 +25,11 @@ function RouteError() {
   return <Problem error={useRouteError()} />;
 }
 
-function NewAnalysis() {
-  const status = useLoaderData() as Status;
+function Running() {
   return (
-    <section aria-labelledby="new-title">
-      <h1 id="new-title">New analysis</h1>
-      <p>
-        {status.hasKey
-          ? "Claude is connected. The AI checks are available."
-          : "Free · rules only, no AI. Add a key in Settings to turn the AI checks on."}
-      </p>
-      {status.browserInstalled ? null : (
-        <p role="alert">
-          Chromium is not installed. Run <code>npx playwright-core install chromium</code>.
-        </p>
-      )}
+    <section aria-labelledby="running-title">
+      <h1 id="running-title">The analysis is running</h1>
+      <p>The progress of each page will be shown here.</p>
     </section>
   );
 }
@@ -91,10 +82,14 @@ export function createRoutes(api: ApiClient): RouteObject[] {
       children: [
         {
           index: true,
-          Component: NewAnalysis,
-          loader: ({ request }) => api.status(request.signal),
+          element: <NewAnalysis api={api} />,
+          loader: async ({ request }) => ({
+            status: await api.status(request.signal),
+            settings: await api.settings.get(request.signal),
+          }),
         },
         { path: "history", Component: History },
+        { path: "runs/:id/live", Component: Running },
         {
           path: "settings",
           Component: SettingsScreen,
