@@ -96,6 +96,7 @@ describe("the report", () => {
     await waitFor(() => {
       expect(router.state.location.search).toContain("page=1");
     });
+    await screen.findByText("Tap target too small");
     expect(screen.getByText("Tap target too small")).toBeTruthy();
     expect(screen.queryByText("Low contrast")).toBeNull();
   });

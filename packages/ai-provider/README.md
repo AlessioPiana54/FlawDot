@@ -59,9 +59,15 @@ the way the hash is made cannot go unnoticed.
 
 ```
 pnpm --filter @flawdot/ai-provider test        # no network, no key, no cost
-pnpm --filter @flawdot/ai-provider record-fixtures   # MANUAL, spends API money; a dry run until Task 35
+pnpm --filter @flawdot/ai-provider record-fixtures   # MANUAL: runs the recorder of the cli (see below); a dry run unless confirmed
 ```
 
+The recorder lives in `packages/cli/record/` because it needs a capture and the AI analyzers, which this package must not
+import. It captures one page, builds the requests of the three AI analyzers, says the estimate (counting tokens is free) and
+records the answers only with `FLAWDOT_RECORD_CONFIRM=yes`. Variables: `ANTHROPIC_API_KEY`, `FLAWDOT_RECORD_URL`,
+`FLAWDOT_RECORD_OUT` (default `./recorded-fixtures`), `FLAWDOT_RECORD_TIER`, `FLAWDOT_RECORD_VIEWPORT`. Without the key and
+the address it does nothing.
+
 A1: the package may import only `@flawdot/core-model` (and, in the tests, `@flawdot/test-support`). `.oxlintrc.json` also
-forbids `@anthropic-ai/*` in it for now. N1: `test/no-network.test.ts` replaces `fetch`, scans the source for a host, a
+forbids `@anthropic-ai/*` in every file of it but `src/anthropic-transport.ts`. N1: `test/no-network.test.ts` replaces `fetch`, scans the source for a host, a
 key, the SDK or any way to open a connection, and checks that `dependencies` is only `core-model`.

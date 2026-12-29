@@ -79,10 +79,7 @@ describe("N1: no request to the Anthropic API", () => {
   });
 
   describe("the source of the package", () => {
-    const files = [
-      ...sourceFiles(new URL("src/", packageRoot)),
-      new URL("scripts/record-fixtures.mjs", packageRoot),
-    ];
+    const files = sourceFiles(new URL("src/", packageRoot));
 
     it("finds the files it is going to check", () => {
       expect(files.length).toBeGreaterThan(6);
