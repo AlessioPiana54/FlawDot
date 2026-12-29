@@ -337,4 +337,8 @@ a.button {
   .report-columns {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* On a narrow screen the problems come first and the picture after them (the order of the eyes, not of the page). */
+  .report-columns > .plate-column {
+    order: 2;
+  }
 }
