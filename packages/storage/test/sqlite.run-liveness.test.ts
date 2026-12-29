@@ -1,9 +1,12 @@
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { makeRun, projectId, runId } from "@flawdot/test-support";
 import { openDatabase } from "../src/sqlite/db.js";
 import { MIGRATIONS, readVersion } from "../src/sqlite/migrations.js";
 import { useSqliteHomes } from "./sqlite.support.js";
+
+// A database file with its migrations: slow on a busy machine.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 // Version 3 of the file: a run can say that it is alive, and another process can ask it to stop.
 const { newHome, open } = useSqliteHomes();

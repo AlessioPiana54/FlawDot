@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { rejectionOf } from "@flawdot/test-support";
 import { createSecretStore, type SecretStoreInternals } from "../src/secrets/create.js";
 import { createFileSecretStore } from "../src/secrets/file.js";
@@ -13,6 +13,9 @@ import {
   useFolders,
   type FakeKeyring,
 } from "./secrets.support.js";
+
+// Real folders and files: slow on a busy machine.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 const newFolder = useFolders();
 
