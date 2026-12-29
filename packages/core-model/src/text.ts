@@ -3,7 +3,7 @@
 
 // Control characters and format characters (zero-width, direction marks). The line and paragraph separators count
 // as spaces for the collapse below, so they are not listed here.
-const INVISIBLE = /[\p{Cc}\p{Cf}]/gu;
+const INVISIBLE = /[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/gu;
 
 /** One line: no control or invisible characters, every run of blanks is one space, no blank at the ends. */
 export const flattenText = (text: string): string =>

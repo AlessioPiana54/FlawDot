@@ -43,3 +43,11 @@ export async function writeTextInto(path: string, text: string): Promise<void> {
     throw failure("write the report", error);
   }
 }
+
+export async function writeBytesInto(path: string, bytes: Uint8Array): Promise<void> {
+  try {
+    await viaTemporary(path, (temporary) => writeFile(temporary, bytes));
+  } catch (error) {
+    throw failure("write the report", error);
+  }
+}

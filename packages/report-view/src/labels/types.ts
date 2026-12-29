@@ -44,6 +44,10 @@ export interface Labels {
   viewport: Record<ViewportName, string>;
   /** The words of the printed report. */
   print: {
+    /** The footer of every page of the PDF, before the number of the page. */
+    footerPage: string;
+    /** The footer, between the number of the page and the number of pages. */
+    footerOf: string;
     /** `{site}`. */
     documentTitle: string;
     /** `{site}`. */

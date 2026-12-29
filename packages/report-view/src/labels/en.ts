@@ -33,6 +33,8 @@ export const en = {
   },
   viewport: { desktop: "Desktop", tablet: "Tablet", mobile: "Mobile" },
   print: {
+    footerPage: "Page",
+    footerOf: "of",
     documentTitle: "FlawDot report · {site}",
     coverTitle: "Report for {site}",
     generated: "Generated {date}",

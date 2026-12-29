@@ -48,6 +48,20 @@ describe("formatNumbers", () => {
   });
 });
 
+describe("invisible characters", () => {
+  it.each([
+    ["a variation selector", "a\uFE0Fb"],
+    ["a variation selector of the supplement", "a\u{E0100}b"],
+    ["the combining grapheme joiner", "a\u034Fb"],
+    ["the Hangul filler", "a\u3164b"],
+    ["a tag character", "a\u{E0041}b"],
+  ])("turns %s into a space, so that it hides nothing", (_name, text) => {
+    expect(flattenText(text)).toBe("a b");
+    expect(cleanText(text, 50)).toBe("a b");
+    expect(quoteText(text, 50)).toBe('"a b"');
+  });
+});
+
 describe("selectorTail", () => {
   it("is the whole selector when it fits", () => {
     expect(selectorTail("main > form > button", 80)).toBe("main > form > button");

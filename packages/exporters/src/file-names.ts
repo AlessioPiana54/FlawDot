@@ -36,3 +36,5 @@ export function pngName(page: Pick<ReportPage, "url" | "viewport">): string {
 
 /** The name of the Markdown report of a run. */
 export const markdownName = (report: ReportData): string => `${hostSlug(hostOf(report))}_report.md`;
+
+export const pdfName = (report: ReportData): string => `${hostSlug(hostOf(report))}_report.pdf`;

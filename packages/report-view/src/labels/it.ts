@@ -38,6 +38,8 @@ export const it = {
   },
   viewport: { desktop: "Desktop", tablet: "Tablet", mobile: "Mobile" },
   print: {
+    footerPage: "Pagina",
+    footerOf: "di",
     documentTitle: "Report FlawDot · {site}",
     coverTitle: "Report per {site}",
     generated: "Generato il {date}",

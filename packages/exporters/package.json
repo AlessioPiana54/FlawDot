@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "@flawdot/core-model": "workspace:*",
-    "@flawdot/report-view": "workspace:*"
+    "@flawdot/report-view": "workspace:*",
+    "playwright-core": "1.65.1"
   },
   "devDependencies": {
     "@flawdot/storage": "workspace:*",

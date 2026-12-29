@@ -583,6 +583,170 @@
       }
     },
     {
+      "files": ["packages/exporters/src/pdf.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/annotation/*",
+                  "@flawdot/report-view",
+                  "@flawdot/report-view/report.css",
+                  "sharp",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "@anthropic-ai/*",
+                  "react",
+                  "react-dom",
+                  "react-dom/*",
+                  "@flawdot/storage",
+                  "@flawdot/test-support",
+                  "vitest"
+                ],
+                "message": "pdf.ts is the one file of the exporters that may import the print view (@flawdot/report-view/print); the rest, like the browser, is injected (ADR-0001, A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              {
+                "group": ["../../*"],
+                "message": "Imports must stay inside the package."
+              }
+            ]
+          }
+        ],
+        "no-console": "error"
+      }
+    },
+    {
+      "files": ["packages/exporters/src/pdf-playwright.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/annotation/*",
+                  "@flawdot/report-view",
+                  "@flawdot/report-view/report.css",
+                  "@flawdot/report-view/print",
+                  "sharp",
+                  "playwright",
+                  "playwright/*",
+                  "@playwright/*",
+                  "@anthropic-ai/*",
+                  "react",
+                  "react-dom",
+                  "react-dom/*",
+                  "@flawdot/storage",
+                  "@flawdot/test-support",
+                  "vitest"
+                ],
+                "message": "pdf-playwright.ts is the one source file of the exporters that may import playwright-core (the browser of the print); it takes the browser from outside (ADR-0001, A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              {
+                "group": ["../../*"],
+                "message": "Imports must stay inside the package."
+              }
+            ]
+          }
+        ],
+        "no-console": "error"
+      }
+    },
+    {
+      "files": ["packages/exporters/test/**/*.browser.test.ts", "packages/exporters/bench/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/annotation/*",
+                  "@flawdot/report-view",
+                  "@flawdot/report-view/print",
+                  "@flawdot/report-view/report.css",
+                  "sharp",
+                  "playwright",
+                  "playwright/*",
+                  "@playwright/*",
+                  "@anthropic-ai/*",
+                  "react",
+                  "react-dom",
+                  "react-dom/*"
+                ],
+                "message": "The tests in Chromium and the benchmark of the exporters may import playwright-core (a real browser) and nothing else that the exporters may not (ADR-0001, A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              {
+                "group": ["../../*"],
+                "message": "Imports must stay inside the package."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["packages/storage/**/*.ts"],
       "rules": {
         "no-restricted-imports": [

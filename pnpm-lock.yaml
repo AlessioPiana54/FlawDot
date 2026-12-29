@@ -316,6 +316,9 @@ importers:
       '@flawdot/discovery':
         specifier: workspace:*
         version: link:../discovery
+      '@flawdot/exporters':
+        specifier: workspace:*
+        version: link:../exporters
       '@flawdot/kernel':
         specifier: workspace:*
         version: link:../kernel
@@ -374,6 +377,9 @@ importers:
       '@flawdot/report-view':
         specifier: workspace:*
         version: link:../report-view
+      playwright-core:
+        specifier: 1.65.1
+        version: 1.65.1
     devDependencies:
       '@flawdot/storage':
         specifier: workspace:*

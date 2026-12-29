@@ -30,6 +30,7 @@ export function composeMcp(core: CoreGraph, options: McpOptions): McpServerHandl
     }),
     settings: core.settings,
     discoveryStore: core.discoveries,
+    exporters: core.exporters,
     images: async (path) => ({
       data: (await shrinkPng(path)).data.toString("base64"),
       mimeType: "image/png",

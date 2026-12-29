@@ -17,10 +17,17 @@ import {
   type AiFulfiller,
   type AiMode,
   type Clock,
+  type ExporterPlugin,
   type KeyVault,
   type SettingsRepository,
 } from "@flawdot/core-model";
 import { createFetchHttpClient, createUrlDiscovery } from "@flawdot/discovery";
+import {
+  createMarkdownExporter,
+  createPdfExporter,
+  createPlaywrightPdfRenderer,
+  createPngExporter,
+} from "@flawdot/exporters";
 import { createFlawDot, createNoAiFulfiller, type FlawDot } from "@flawdot/kernel";
 import type { DiscoveryStore } from "@flawdot/mcp-server";
 import {
@@ -56,6 +63,8 @@ export interface CoreGraph {
   readonly settings: Pick<SettingsRepository, "get">;
   /** Where the pages that a discovery found are kept, for the MCP server of a later start. */
   readonly discoveries: DiscoveryStore;
+  /** The files that a report can become, by format. The PDF is printed by the shared browser. */
+  readonly exporters: Readonly<Record<ExporterPlugin["id"], ExporterPlugin>>;
   /**
    * `ai` says who answers the AI for the mode of a plan. By default nobody does, and then the step of the AI does not
    * run: the AI analyzers are in the kernel all the time, and a plan without AI never asks them.
@@ -110,6 +119,11 @@ export function composeCore(options: CoreOptions): CoreGraph {
   return {
     settings: storage.settings,
     discoveries,
+    exporters: {
+      png: createPngExporter({ artifacts }),
+      markdown: createMarkdownExporter({ artifacts }),
+      pdf: createPdfExporter({ artifacts, renderer: createPlaywrightPdfRenderer({ browser }) }),
+    },
     createKernel: (entry, kernelOptions) =>
       createFlawDot({
         entry,

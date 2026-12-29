@@ -91,7 +91,10 @@ describe("main: flawdot mcp, over real pipes", () => {
     expect(code).toBe(0);
     const result = initialized["result"] as { serverInfo: { name: string; version: string } };
     expect(result.serverInfo).toMatchObject({ name: "flawdot", version: "1.2.3" });
-    const everything = (listed["result"] as { tools: { name: string }[] }).tools.map((t) => t.name);
+    const all = (listed["result"] as { tools: { name: string }[] }).tools.map((t) => t.name);
+    // The tool that writes the report as a file came after the others: it is checked on its own.
+    expect(all).toContain("flawdot_export");
+    const everything = all.filter((name) => name !== "flawdot_export");
     // The tools that start and follow an analysis, and the one that the AI answers with (it is there when Claude Code
     // is the one that answers the AI, which is the case of this server).
     const firstTools = ["flawdot_analyze", "flawdot_next", "flawdot_record_findings"];
