@@ -54,6 +54,16 @@ export interface AnalyzerContext {
   livePage: LivePage;
 }
 
+/**
+ * Where a discovery is, for a screen that waits for it. `pages`: the address, the sitemaps and the links in the text.
+ * `browser`: a page is drawn in a browser to read the links that a script builds (`done` of at most `total` reads).
+ * `templates`: the pages are grouped by the structure of their markup.
+ */
+export type DiscoverProgress =
+  | { readonly step: "pages" }
+  | { readonly step: "browser"; readonly done: number; readonly total: number }
+  | { readonly step: "templates" };
+
 export interface DiscoverOptions {
   coverage: "page" | "site";
   viewports: readonly ViewportName[];
@@ -72,6 +82,8 @@ export interface DiscoverOptions {
    * who links to whom. Off by default: it costs up to 20 requests.
    */
   countInLinks?: boolean;
+  /** Told where the discovery is, as it goes. It must not throw and must not wait: it only records. */
+  onProgress?: (progress: DiscoverProgress) => void;
 }
 
 /**

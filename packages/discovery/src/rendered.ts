@@ -62,7 +62,13 @@ export interface RenderSession {
  */
 export function createRenderSession(
   port: RenderedLinks,
-  options: { pageCap?: number; totalMs?: number; now?: () => number } = {},
+  options: {
+    pageCap?: number;
+    totalMs?: number;
+    now?: () => number;
+    /** Told after each read is started: how many of the most that there can be. */
+    onRead?: (done: number, total: number) => void;
+  } = {},
 ): RenderSession {
   const pageCap = options.pageCap ?? RENDER_PAGE_CAP;
   const totalMs = options.totalMs ?? RENDER_TOTAL_MS;
@@ -85,6 +91,7 @@ export function createRenderSession(
       if (signal.aborted) throw cancelled();
       if (!canRead()) return null;
       reads += 1;
+      options.onRead?.(reads, pageCap);
       const started = now();
       let page;
       try {
