@@ -42,6 +42,9 @@
     },
     {
       "path": "packages/exporters"
+    },
+    {
+      "path": "packages/web-server"
     }
   ]
 }

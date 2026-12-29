@@ -747,6 +747,55 @@
       }
     },
     {
+      "files": ["packages/web-server/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
+                  "@flawdot/report-view/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/annotation/*",
+                  "@flawdot/storage",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "sharp",
+                  "@anthropic-ai/*",
+                  "react",
+                  "react-dom",
+                  "react-dom/*"
+                ],
+                "message": "web-server is the entry that turns HTTP into calls of the Facade: it may import core-model and the kernel (the FlawDot type), nothing else of the workspace (ADR-0001, A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              { "group": ["../../*"], "message": "Imports must stay inside the package." }
+            ]
+          }
+        ],
+        "no-console": "error"
+      }
+    },
+    {
       "files": ["packages/storage/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
