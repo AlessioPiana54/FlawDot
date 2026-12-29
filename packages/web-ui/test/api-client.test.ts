@@ -155,4 +155,17 @@ describe("the API client", () => {
     expect(path).toBe("/api/login-sessions");
     expect(init.body).toBe('{"url":"http://localhost:3000"}');
   });
+
+  it("stops a run and makes a capture again, by the id of the run", async () => {
+    const stopped = client(() => answer(200, { outcome: "cancelled" }));
+    expect(await stopped.api.cancel("01ARZ3NDEKTSV4RRFFQ69G5FAV")).toBe("cancelled");
+    expect((stopped.fetchImpl.mock.calls[0] as [string])[0]).toBe(
+      "/api/runs/01ARZ3NDEKTSV4RRFFQ69G5FAV/cancel",
+    );
+    const again = client(() => answer(202, { runId: "01ARZ3NDEKTSV4RRFFQ69G5FAV" }));
+    await again.api.retry("01ARZ3NDEKTSV4RRFFQ69G5FAV", "http://localhost:3000/", "mobile");
+    const [path, init] = again.fetchImpl.mock.calls[0] as [string, { body: string }];
+    expect(path).toBe("/api/runs/01ARZ3NDEKTSV4RRFFQ69G5FAV/retries");
+    expect(JSON.parse(init.body)).toEqual({ url: "http://localhost:3000/", viewport: "mobile" });
+  });
 });

@@ -184,6 +184,22 @@ export function createApiClient(options: ApiClientOptions = {}) {
       }),
     startRun: (plan: RunPlan): Promise<{ runId: string }> =>
       call("POST", "/api/runs", z.object({ runId: z.string() }), { body: plan }),
+    cancel: (runId: string): Promise<string> =>
+      call(
+        "POST",
+        `/api/runs/${encodeURIComponent(runId)}/cancel`,
+        z.object({ outcome: z.string() }),
+        {},
+      ).then((answer) => answer.outcome),
+    retry: (runId: string, url: string, viewport: ViewportName): Promise<{ runId: string }> =>
+      call(
+        "POST",
+        `/api/runs/${encodeURIComponent(runId)}/retries`,
+        z.object({ runId: z.string() }),
+        {
+          body: { url, viewport },
+        },
+      ),
     login: (url: string, signal?: AbortSignal): Promise<{ saved: boolean; projectId: string }> =>
       call("POST", "/api/login-sessions", z.object({ saved: z.boolean(), projectId: z.string() }), {
         body: { url },
