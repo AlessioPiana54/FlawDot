@@ -49,6 +49,7 @@ function fakeCore(close: () => Promise<void> = () => Promise.resolve()) {
       cancelRun: () => Promise.reject(new Error("no cancel here")),
       discover: () => Promise.reject(new Error("no discovery here")),
       login: () => Promise.reject(new Error("no login here")),
+      forgetLogin: () => Promise.resolve(),
       estimate: () => {
         throw new Error("no estimate here");
       },

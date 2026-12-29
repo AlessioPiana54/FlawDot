@@ -47,7 +47,7 @@ describe("forgetLogin", () => {
 
   it("says a failure of the store in words that tell nothing of it", async () => {
     const { kernel } = makeKernel({
-      sessions: { clearSession: () => Promise.reject(new Error("C:\secret\path failed")) },
+      sessions: { clearSession: () => Promise.reject(new Error("a path of the disk failed")) },
     });
     const error = (await rejectionOf(() =>
       kernel.forgetLogin("app.example.com" as ProjectId),
