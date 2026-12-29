@@ -7,6 +7,7 @@ import {
   setFindingStateInputSchema,
   settingsPatchSchema,
   viewportNameSchema,
+  type DiscoverProgress,
   type ExporterPlugin,
 } from "@flawdot/core-model";
 import { Hono } from "hono";
@@ -57,6 +58,8 @@ export function createApi(deps: ApiDeps): Hono {
   const runs = createRunRegistry();
   const keyAttempts = createAttemptLimit(KEY_ATTEMPTS, KEY_WINDOW_MS, deps.now);
   const exports = new Map<string, ExportedFileInfo>();
+  // Where the discovery that is going on is, for the screen that waits for it. One person uses this server, so one is enough.
+  let discovering: DiscoverProgress | null = null;
 
   api.get("/status", async (c) =>
     c.json({
@@ -88,22 +91,34 @@ export function createApi(deps: ApiDeps): Hono {
 
   api.get("/projects", async (c) => c.json({ projects: await deps.flawdot.projects() }));
 
+  api.get("/discovery/progress", (c) =>
+    c.json({ active: discovering !== null, progress: discovering }),
+  );
+
   api.post("/discovery", async (c) => {
     const body = await readBody(c, discoveryBody, "discovery");
-    const result = await deps.flawdot.discover(
-      body.url,
-      {
-        coverage: body.coverage,
-        viewports: body.viewports,
-        ai: body.ai,
-        limit: body.limit,
-        ...(body.respectRobots === undefined ? {} : { respectRobots: body.respectRobots }),
-        // Counting who links to whom costs up to 20 requests, and only changes the pick when the sitemaps already fill the limit.
-        countInLinks: body.countInLinks ?? body.coverage === "site",
-      },
-      c.req.raw.signal,
-    );
-    return c.json(result);
+    discovering = { step: "pages" };
+    try {
+      const result = await deps.flawdot.discover(
+        body.url,
+        {
+          coverage: body.coverage,
+          viewports: body.viewports,
+          ai: body.ai,
+          limit: body.limit,
+          ...(body.respectRobots === undefined ? {} : { respectRobots: body.respectRobots }),
+          // Counting who links to whom costs up to 20 requests, and only changes the pick when the sitemaps already fill the limit.
+          countInLinks: body.countInLinks ?? body.coverage === "site",
+        },
+        c.req.raw.signal,
+        (progress) => {
+          discovering = progress;
+        },
+      );
+      return c.json(result);
+    } finally {
+      discovering = null;
+    }
   });
 
   api.post("/estimates", async (c) =>

@@ -27,6 +27,13 @@ export const statusSchema = z.object({
 });
 export type Status = z.infer<typeof statusSchema>;
 
+const discoveryProgressSchema = z.discriminatedUnion("step", [
+  z.object({ step: z.literal("pages") }),
+  z.object({ step: z.literal("browser"), done: z.number(), total: z.number() }),
+  z.object({ step: z.literal("templates") }),
+]);
+export type DiscoveryProgress = z.infer<typeof discoveryProgressSchema>;
+
 /** What discovery found: the pages, the notes to tell the user, and the options to choose from (with their time and cost). */
 export const discoverySchema = z.object({
   origin: z.string(),
@@ -274,6 +281,14 @@ export function createApiClient(options: ApiClientOptions = {}) {
         }),
         signal === undefined ? {} : { signal },
       ),
+    /** Where the search for pages is, while one is going on (the answer of a long `discover`). */
+    discoveryProgress: (signal?: AbortSignal): Promise<DiscoveryProgress | null> =>
+      call(
+        "GET",
+        "/api/discovery/progress",
+        z.object({ active: z.boolean(), progress: discoveryProgressSchema.nullable() }),
+        signal === undefined ? {} : { signal },
+      ).then((answer) => answer.progress),
     forgetLogin: (projectId: string): Promise<void> =>
       call(
         "DELETE",

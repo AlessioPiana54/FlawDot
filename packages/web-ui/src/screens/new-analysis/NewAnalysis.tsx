@@ -1,10 +1,11 @@
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useLoaderData, useNavigate } from "react-router";
 import type { AiMode, ReportLanguage, Settings, ViewportName } from "@flawdot/core-model";
 import {
   ApiError,
   type ApiClient,
   type Discovery,
+  type DiscoveryProgress,
   type RunPlan,
   type Status,
 } from "../../api-client.js";
@@ -53,6 +54,7 @@ export function NewAnalysis({ api }: { api: ApiClient }) {
   const [language, setLanguage] = useState<ReportLanguage>(settings.defaultLanguage);
   const [respectRobots, setRespectRobots] = useState(false);
   const [phase, setPhase] = useState<"idle" | "finding" | "starting">("idle");
+  const [progress, setProgress] = useState<DiscoveryProgress | null>(null);
   const [found, setFound] = useState<Discovery | null>(null);
   const [choice, setChoice] = useState<string>("recommended");
   const [problem, setProblem] = useState<string | null>(null);
@@ -65,6 +67,23 @@ export function NewAnalysis({ api }: { api: ApiClient }) {
     hasKey && useAi
       ? { kind: "byok", model: MODEL_OF_TIER[settings.aiTier], tier: settings.aiTier }
       : { kind: "none" };
+
+  // While the search goes on, the server says where it is; a failure to ask is no failure of the search.
+  useEffect(() => {
+    if (phase !== "finding") {
+      setProgress(null);
+      return undefined;
+    }
+    const timer = setInterval(() => {
+      void Promise.resolve()
+        .then(() => api.discoveryProgress())
+        .then(setProgress)
+        .catch(() => undefined);
+    }, 700);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [phase, api]);
 
   async function find(robots = respectRobots): Promise<void> {
     if (url.trim() === "") {
@@ -269,6 +288,15 @@ export function NewAnalysis({ api }: { api: ApiClient }) {
           </button>
         </div>
         {loginNote === null ? null : <p role="status">{loginNote}</p>}
+        {phase === "finding" ? (
+          <p role="status">
+            {progress?.step === "browser"
+              ? `Reading page ${String(progress.done)} of up to ${String(progress.total)} in the browser, for the links that a script builds…`
+              : progress?.step === "templates"
+                ? "Grouping the pages by their structure…"
+                : "Looking at the address, the sitemaps and the links…"}
+          </p>
+        ) : null}
       </form>
 
       {problem === null ? null : (

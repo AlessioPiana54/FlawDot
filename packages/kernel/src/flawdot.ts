@@ -90,6 +90,8 @@ export interface FlawDot {
     input: string,
     opts: DiscoverOptions,
     signal?: AbortSignalLike,
+    /** Told where the search is as it goes (`DiscoverOptions.onProgress`, which a caller that gives both has first). */
+    onProgress?: DiscoverOptions["onProgress"],
   ): Promise<DiscoveryResult>;
   /**
    * Lets the user log in to the site of `url` by hand, in a visible browser, and saves the login for the next analyses of
@@ -349,9 +351,15 @@ export function createFlawDot(deps: FlawDotDeps): FlawDot {
             });
       }
     },
-    discover: async (input, opts, signal) => {
+    discover: async (input, opts, signal, onProgress) => {
       try {
-        return await deps.discovery.discover(input, opts, signal ?? new AbortController().signal);
+        return await deps.discovery.discover(
+          input,
+          onProgress === undefined || opts.onProgress !== undefined
+            ? opts
+            : { ...opts, onProgress },
+          signal ?? new AbortController().signal,
+        );
       } catch (error) {
         throw error instanceof FlawDotError
           ? error

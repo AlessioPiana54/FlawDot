@@ -3,6 +3,7 @@ import {
   pathOf,
   type AiMode,
   type DiscoverOptions,
+  type DiscoverProgress,
   type DiscoveryNote,
   type DiscoveryResult,
   type InputPlugin,
@@ -79,8 +80,24 @@ export function createUrlDiscovery(deps: {
   return {
     async discover(input, opts, signal): Promise<DiscoveryResult> {
       const trace: SearchTrace = { digests: new Map(), languages: new Set() };
+      // A listener that fails must not stop a search: it only records.
+      const tell = (progress: DiscoverProgress): void => {
+        try {
+          opts.onProgress?.(progress);
+        } catch {
+          // ignored on purpose
+        }
+      };
       // The reads of the browser have a limit for the whole discovery: the search and the templates share it.
-      const render = deps.rendered === undefined ? undefined : createRenderSession(deps.rendered);
+      const render =
+        deps.rendered === undefined
+          ? undefined
+          : createRenderSession(deps.rendered, {
+              onRead: (done, total) => {
+                tell({ step: "browser", done, total });
+              },
+            });
+      tell({ step: "pages" });
       const found = await findPages(input, searchOptions(opts), deps.http, signal, trace, render);
       const viewports = opts.viewports.length;
       const notes: DiscoveryNote[] = [...found.notes];
@@ -107,6 +124,7 @@ export function createUrlDiscovery(deps: {
         };
       }
 
+      tell({ step: "templates" });
       const inspected = await inspectTemplates({
         http: deps.http,
         origin: found.origin,
