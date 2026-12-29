@@ -48,35 +48,48 @@ export function ConnectClaude({
   }
 
   return (
-    <section className="panel" aria-labelledby="connect-title">
+    <section className="panel key-panel" aria-labelledby="connect-title">
       <h2 id="connect-title">Connect Claude</h2>
       <p id={hintId}>
         FlawDot uses your own Anthropic API key for the AI checks. It is kept in your system
         keychain and only sent to Anthropic.
       </p>
       <form onSubmit={(event) => void save(event)}>
-        <label htmlFor={keyId}>API key</label>
-        <input
-          id={keyId}
-          type="password"
-          autoComplete="off"
-          spellCheck={false}
-          value={apiKey}
-          aria-describedby={hintId}
-          onChange={(event) => {
-            setApiKey(event.target.value);
-          }}
-        />
-        <div className="actions">
+        <label className="visually-hidden" htmlFor={keyId}>
+          API key
+        </label>
+        <div className="row">
+          <input
+            id={keyId}
+            type="password"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="sk-ant-…"
+            value={apiKey}
+            aria-describedby={hintId}
+            onChange={(event) => {
+              setApiKey(event.target.value);
+            }}
+          />
           <button type="submit" disabled={phase === "testing"}>
-            {phase === "testing" ? "Testing…" : "Save & test"}
-          </button>
-          <button type="button" className="quiet" onClick={onSkip}>
-            Continue without AI · rules only
+            {phase === "testing" ? "Testing…" : "Save and test"}
           </button>
         </div>
         {problem === null ? null : <p role="alert">{problem}</p>}
       </form>
+      <p>
+        No key yet?{" "}
+        <a href="https://console.anthropic.com" target="_blank" rel="noopener noreferrer">
+          Get one at console.anthropic.com
+        </a>
+      </p>
+      <p>
+        Or skip it: FlawDot still runs the accessibility rules (axe-core) for free. UI, UX and
+        conversion checks need the AI.{" "}
+        <button type="button" className="link" onClick={onSkip}>
+          Skip, use rules only
+        </button>
+      </p>
     </section>
   );
 }

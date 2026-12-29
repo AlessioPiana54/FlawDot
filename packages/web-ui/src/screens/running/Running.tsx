@@ -20,6 +20,8 @@ const PHASE_LABEL = {
   failed: "Failed",
 } as const;
 
+const pagesCount = (count: number): string => `${String(count)} ${count === 1 ? "page" : "pages"}`;
+
 const ENDED = {
   completed: "The analysis is finished.",
   cancelled: "The analysis was stopped. What was captured is kept.",
@@ -41,6 +43,29 @@ function keyProblem(cells: readonly Cell[]): string | null {
 interface Handoff {
   readonly pages?: readonly string[];
   readonly viewports?: readonly ViewportName[];
+  /** What the estimate said, and when the run was started: only the screen that started the run knows them. */
+  readonly minutes?: number;
+  readonly costUsd?: number | null;
+  readonly startedAt?: number;
+}
+
+const hostOf = (url: string | undefined): string => {
+  if (url === undefined) return "your site";
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+};
+
+const CLOCK = new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit", hour12: false });
+
+function Alert() {
+  return (
+    <svg className="i" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 4 3 20h18L12 4ZM12 10v4M12 17v.5" />
+    </svg>
+  );
 }
 
 /**
@@ -95,11 +120,51 @@ export function Running({
     }
   }
 
+  const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
   return (
     <section aria-labelledby="running-title">
-      <h1 id="running-title">{finished === null ? "The analysis is running" : "Analysis ended"}</h1>
+      <h1 id="running-title">
+        {finished === null ? `Analyzing ${hostOf(pages[0])}` : "Analysis ended"}
+      </h1>
+      <p className="meta">
+        {pagesCount(pages.length)} · {viewports.map((name) => VIEWPORT_LABEL[name]).join(" + ")}
+        {handoff.startedAt === undefined
+          ? ""
+          : ` · started ${CLOCK.format(new Date(handoff.startedAt))}`}
+      </p>
 
-      <p role="status" aria-live="polite">
+      <div className="panel run-progress">
+        <p className="nums">
+          <span aria-hidden="true">
+            <b>{done}</b> of <b>{total}</b> captures done
+          </span>
+          {handoff.minutes === undefined ? null : (
+            <span>
+              about {String(handoff.minutes)} min estimated
+              {handoff.costUsd === null || handoff.costUsd === undefined
+                ? ""
+                : ` · ~$${handoff.costUsd.toFixed(2)} API cost estimated`}
+            </span>
+          )}
+        </p>
+        <div
+          className="bar"
+          role="progressbar"
+          aria-labelledby="running-title"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+        >
+          <i style={{ width: `${String(percent)}%` }} />
+        </div>
+      </div>
+
+      <p
+        className={finished === null ? "visually-hidden" : undefined}
+        role="status"
+        aria-live="polite"
+      >
         {finished === null
           ? `${String(done)} of ${String(total)} captures done${failed > 0 ? `, ${String(failed)} failed` : ""}.`
           : ENDED[finished]}
@@ -117,7 +182,7 @@ export function Running({
         <p>Waiting for the first page…</p>
       ) : (
         <table className="progress">
-          <caption>Progress by page and viewport</caption>
+          <caption>Captures by page and viewport</caption>
           <thead>
             <tr>
               <th scope="col">Page</th>
@@ -140,11 +205,21 @@ export function Running({
                         "—"
                       ) : (
                         <>
-                          <span>
-                            {PHASE_LABEL[current.phase]}
-                            {current.phase === "done" && current.findings !== null
-                              ? ` · ${String(current.findings)} ${current.findings === 1 ? "problem" : "problems"}`
-                              : ""}
+                          <span className="cell">
+                            {current.phase === "failed" ? (
+                              <Alert />
+                            ) : (
+                              <span
+                                className={`state${current.phase === "done" ? " done" : current.phase === "waiting" ? "" : " working"}`}
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span className={current.phase === "failed" ? "failed" : undefined}>
+                              {PHASE_LABEL[current.phase]}
+                              {current.phase === "done" && current.findings !== null
+                                ? ` · ${String(current.findings)} ${current.findings === 1 ? "problem" : "problems"}`
+                                : ""}
+                            </span>
                           </span>
                           {current.error === null ? null : (
                             <span className="why"> {current.error.message}</span>
@@ -158,7 +233,7 @@ export function Running({
                           {current.phase === "failed" && finished !== null ? (
                             <button
                               type="button"
-                              className="quiet"
+                              className="link"
                               onClick={() => void retry(url, viewport)}
                             >
                               Retry
@@ -179,6 +254,11 @@ export function Running({
         </table>
       )}
 
+      <p className="phases">
+        Each capture goes through Capture → Rules (axe-core) → AI review → Done. A failed capture
+        does not stop the others.
+      </p>
+
       {finished === null ? (
         asking ? (
           <div className="actions" role="group" aria-label="Stop the analysis">
@@ -197,7 +277,7 @@ export function Running({
             </button>
           </div>
         ) : (
-          <div className="actions">
+          <div className="run-foot">
             <button
               type="button"
               className="quiet"
@@ -205,12 +285,12 @@ export function Running({
                 setAsking(true);
               }}
             >
-              Cancel analysis
+              Cancel
             </button>
           </div>
         )
       ) : (
-        <div className="actions">
+        <div className="run-foot">
           <Link className="button" to={`/runs/${id}`}>
             Open the report
           </Link>

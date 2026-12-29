@@ -20,7 +20,14 @@ const FORMATS = [
 ] as const;
 
 const SOURCES = ["rule", "ai"] as const;
-const COMPARISONS = ["new", "still_open"] as const;
+
+const PILLS = [
+  { id: "all", label: "All" },
+  { id: "still_open", label: "Still open" },
+  { id: "new", label: "New" },
+  { id: "fixed", label: "Fixed" },
+] as const;
+const COMPARISONS = ["new", "still_open", "fixed"] as const;
 const REASONS = [
   { id: "false_positive", label: "It is a false positive" },
   { id: "not_a_problem", label: "It is not a problem for me" },
@@ -93,17 +100,22 @@ export function Report({ api }: { api: ApiClient }) {
   // A filter shows part of the problems: the groups of a rule would count the ones that are hidden, so they are left out.
   const filtering =
     category !== null || severity !== null || source !== null || comparison !== null;
-  const { groups: _groups, ...withoutGroups } = page;
+  const { groups: _groups, fixed: _fixed, ...withoutGroups } = page;
   const shown = filtering
     ? {
         ...withoutGroups,
-        findings: page.findings.filter(
-          (entry) =>
-            (category === null || entry.finding.category === category) &&
-            (severity === null || entry.finding.severity === severity) &&
-            (source === null || entry.finding.source.kind === source) &&
-            (comparison === null || entry.comparison === comparison),
-        ),
+        // The ones fixed since the last analysis are not in the list of the open ones: they have a pill of their own.
+        ...(comparison === null || comparison === "fixed" ? { fixed: page.fixed } : {}),
+        findings:
+          comparison === "fixed"
+            ? []
+            : page.findings.filter(
+                (entry) =>
+                  (category === null || entry.finding.category === category) &&
+                  (severity === null || entry.finding.severity === severity) &&
+                  (source === null || entry.finding.source.kind === source) &&
+                  (comparison === null || entry.comparison === comparison),
+              ),
       }
     : page;
 
@@ -279,19 +291,21 @@ export function Report({ api }: { api: ApiClient }) {
               </select>
             </label>
             {report.comparedWith === undefined ? null : (
-              <label>
-                Since the last analysis
-                <select
-                  value={comparison ?? ""}
-                  onChange={(event) => {
-                    change({ cmp: event.target.value === "" ? null : event.target.value });
-                  }}
-                >
-                  <option value="">All</option>
-                  <option value="new">New</option>
-                  <option value="still_open">Still open</option>
-                </select>
-              </label>
+              <div className="pills" role="group" aria-label="Since the last analysis">
+                {PILLS.map((pill) => (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    className="pill"
+                    aria-pressed={(comparison ?? "all") === pill.id}
+                    onClick={() => {
+                      change({ cmp: pill.id === "all" ? null : pill.id });
+                    }}
+                  >
+                    {pill.label}
+                  </button>
+                ))}
+              </div>
             )}
             <label>
               When I ignore a problem

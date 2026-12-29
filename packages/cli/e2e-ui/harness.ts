@@ -1,5 +1,5 @@
 import { mkdtempSync, rmSync } from "node:fs";
-import { createServer, type Server } from "node:http";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,6 +27,8 @@ export interface FixtureSite {
   readonly origin: string;
   /** From now on the pages are served without their problems. */
   repair(): void;
+  /** From now on every page answers after this many milliseconds, so a run can be looked at while it goes on. */
+  slow(ms: number): void;
   close(): Promise<void>;
 }
 
@@ -41,7 +43,11 @@ ${repaired ? "" : `<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="
 
 export async function startFixtureSite(): Promise<FixtureSite> {
   let repaired = false;
+  let delayMs = 0;
   const server: Server = createServer((request, response) => {
+    setTimeout(() => answer(request, response), delayMs);
+  });
+  const answer = (request: IncomingMessage, response: ServerResponse): void => {
     const path = new URL(request.url ?? "/", "http://x").pathname;
     if (path === "/robots.txt" || path === "/sitemap.xml") {
       response.statusCode = 404;
@@ -54,7 +60,7 @@ export async function startFixtureSite(): Promise<FixtureSite> {
         ? page("About us", "<p>We make small things.</p>", repaired)
         : page("Home", "<p>Welcome to the fixture site.</p>", repaired),
     );
-  });
+  };
   await listenOnSafePort(server);
   const address = server.address();
   const port = typeof address === "object" && address !== null ? address.port : 0;
@@ -62,6 +68,9 @@ export async function startFixtureSite(): Promise<FixtureSite> {
     origin: `http://127.0.0.1:${String(port)}`,
     repair: () => {
       repaired = true;
+    },
+    slow: (ms) => {
+      delayMs = ms;
     },
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };
