@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLoaderData, useRevalidator, useSearchParams } from "react-router";
+import { Link, useLoaderData, useRevalidator, useSearchParams } from "react-router";
 import {
   CATEGORIES,
   SEVERITIES,
@@ -159,16 +159,28 @@ export function Report({ api }: { api: ApiClient }) {
 
   return (
     <section aria-labelledby="report-title">
-      <h1 id="report-title">Report for {hostOf(report)}</h1>
-      <Scores
-        labels={labels}
-        score={report.site.score}
-        band={report.site.band}
-        comparedWith={report.comparedWith}
-      />
-      <p>
-        {String(report.site.pagesAnalyzed)} of {String(report.site.pagesTotal)} captures analyzed.
-      </p>
+      <div className="report-head">
+        <h1 id="report-title">Report for {hostOf(report)}</h1>
+        <div className="actions">
+          <Link className="button quiet" to="/">
+            Re-run
+          </Link>
+          <a className="button" href="#export-title">
+            Export
+          </a>
+        </div>
+      </div>
+      <div className="score-card">
+        <Scores
+          labels={labels}
+          score={report.site.score}
+          band={report.site.band}
+          comparedWith={report.comparedWith}
+        />
+        <p>
+          {String(report.site.pagesAnalyzed)} of {String(report.site.pagesTotal)} captures analyzed.
+        </p>
+      </div>
 
       {note === null ? null : <p role="status">{note}</p>}
       {problem === null ? null : <p role="alert">{problem}</p>}
@@ -210,8 +222,12 @@ export function Report({ api }: { api: ApiClient }) {
             {CATEGORIES.map((name) => (
               <li key={name}>
                 {labels.category[name]}{" "}
-                {page.categories[name] ??
-                  (page.notApplicable?.includes(name) === true ? labels.scores.notApplicable : "—")}
+                <strong>
+                  {page.categories[name] ??
+                    (page.notApplicable?.includes(name) === true
+                      ? labels.scores.notApplicable
+                      : "—")}
+                </strong>
               </li>
             ))}
           </ul>

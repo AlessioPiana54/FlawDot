@@ -32,6 +32,16 @@ afterAll(() => {
 });
 
 describe("the built interface", () => {
+  it("carries the styles of the report view: the plate, the legend and the cards", () => {
+    const css = readdirSync(join(out, "assets"))
+      .filter((name) => name.endsWith(".css"))
+      .map((name) => readFileSync(join(out, "assets", name), "utf8"))
+      .join("\n");
+    for (const rule of [".fd-plate", ".fd-legend", ".fd-card", ".fd-list"]) {
+      expect(css, rule).toContain(rule);
+    }
+  });
+
   it("is files with an index and the assets that it names", () => {
     expect(existsSync(join(out, "index.html"))).toBe(true);
     const assets = readdirSync(join(out, "assets"));

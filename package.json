@@ -17,7 +17,8 @@
     "bench": "vitest bench --run && node scripts/bench-gate.mjs",
     "check:fast": "node scripts/check-fast.mjs",
     "check:task": "node scripts/check-task.mjs",
-    "check:full": "pnpm check:task"
+    "check:full": "pnpm check:task",
+    "test:a11y": "pnpm --filter @flawdot/cli e2e:ui"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "5.1.0",
