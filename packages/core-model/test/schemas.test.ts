@@ -270,3 +270,29 @@ describe("the JSON Schema handed to the AI", () => {
     expect(Object.isFrozen(at(item, "properties", "principle"))).toBe(true);
   });
 });
+
+describe("the texts of an AI answer, where the JSON Schema says less than the check does", () => {
+  const accepted = (title: string): boolean => {
+    try {
+      parseAiResponse({ findings: [answerFinding({ title })] });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  it.each([
+    ["empty", ""],
+    ["spaces", "   "],
+    ["tabs and line breaks", "\t\n \r"],
+  ])("refuses a title that is %s", (_name, title) => {
+    expect(accepted(title)).toBe(false);
+  });
+
+  it("counts the length of a text in characters, as the JSON Schema does, so that emoji do not cost two", () => {
+    expect(accepted("😀".repeat(TITLE_MAX))).toBe(true);
+    expect(accepted("😀".repeat(TITLE_MAX + 1))).toBe(false);
+    expect(accepted("a".repeat(TITLE_MAX))).toBe(true);
+    expect(accepted("a".repeat(TITLE_MAX + 1))).toBe(false);
+  });
+});
