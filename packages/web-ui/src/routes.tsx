@@ -3,6 +3,7 @@ import { useLoaderData, useRouteError } from "react-router";
 import type { Settings } from "@flawdot/core-model";
 import { ApiError, type ApiClient } from "./api-client.js";
 import { Layout } from "./layout.js";
+import { Report } from "./screens/report/Report.js";
 import { Running } from "./screens/running/Running.js";
 import type { EventSourceLike } from "./screens/running/use-run-events.js";
 import { NewAnalysis } from "./screens/new-analysis/NewAnalysis.js";
@@ -25,15 +26,6 @@ function Problem({ error }: { error: unknown }) {
 
 function RouteError() {
   return <Problem error={useRouteError()} />;
-}
-
-function ReportSoon() {
-  return (
-    <section aria-labelledby="report-title">
-      <h1 id="report-title">Report</h1>
-      <p>The report of this analysis will be shown here.</p>
-    </section>
-  );
 }
 
 function History() {
@@ -105,7 +97,11 @@ export function createRoutes(
             />
           ),
         },
-        { path: "runs/:id", Component: ReportSoon },
+        {
+          path: "runs/:id",
+          element: <Report api={api} />,
+          loader: ({ params, request }) => api.report(params["id"] ?? "", request.signal),
+        },
         {
           path: "settings",
           Component: SettingsScreen,

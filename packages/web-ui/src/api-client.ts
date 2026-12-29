@@ -1,9 +1,11 @@
 import {
   pageTargetSchema,
+  reportDataSchema,
   settingsPatchSchema,
   settingsSchema,
   type AiMode,
   type FlawDotErrorCode,
+  type ReportData,
   type ReportLanguage,
   type Settings,
   type ViewportName,
@@ -184,6 +186,40 @@ export function createApiClient(options: ApiClientOptions = {}) {
       }),
     startRun: (plan: RunPlan): Promise<{ runId: string }> =>
       call("POST", "/api/runs", z.object({ runId: z.string() }), { body: plan }),
+    report: (runId: string, signal?: AbortSignal): Promise<ReportData> =>
+      call(
+        "GET",
+        `/api/runs/${encodeURIComponent(runId)}/report`,
+        reportDataSchema,
+        signal === undefined ? {} : { signal },
+      ),
+    /** Ignores a problem for the whole project (or brings it back): the answer is not needed, the report is read again. */
+    setFindingState: (
+      runId: string,
+      fingerprint: string,
+      change: { kind: "open" } | { kind: "ignored"; reason: "not_a_problem" | "false_positive" },
+    ): Promise<void> =>
+      call("PUT", "/api/finding-states", z.unknown(), {
+        body: { runId, fingerprint, change },
+      }).then(() => undefined),
+    exportRun: (
+      runId: string,
+      format: "pdf" | "markdown" | "png",
+    ): Promise<{
+      files: { id: string; name: string; mediaType: string; url: string }[];
+      skipped: { url: string; viewport: string; reason: string }[];
+    }> =>
+      call(
+        "POST",
+        "/api/exports",
+        z.object({
+          files: z.array(
+            z.object({ id: z.string(), name: z.string(), mediaType: z.string(), url: z.string() }),
+          ),
+          skipped: z.array(z.object({ url: z.string(), viewport: z.string(), reason: z.string() })),
+        }),
+        { body: { runId, format } },
+      ),
     cancel: (runId: string): Promise<string> =>
       call(
         "POST",
