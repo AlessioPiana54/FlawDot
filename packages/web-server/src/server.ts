@@ -5,7 +5,14 @@ import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { errorBody, fail, handleError } from "./errors.js";
-import { hostGuard, MAX_BODY_BYTES, originGuard, securityHeaders, tokenGate } from "./security.js";
+import {
+  hostGuard,
+  MAX_BODY_BYTES,
+  originGuard,
+  pageGate,
+  securityHeaders,
+  tokenGate,
+} from "./security.js";
 import { serveInterface } from "./static.js";
 
 /** The first port that is tried; if it is taken, the next one is. */
@@ -19,6 +26,8 @@ export interface WebAppOptions {
   uiDir: string;
   /** The secret of this start: the link has it, the cookie of the browser gets it. */
   token: string;
+  /** The secret of the page, written in the `index.html` that is served. A fresh one for each start when it is left out. */
+  pageSecret?: string;
   /** The port that the server listens on: the guards need it to know the names that are its own. */
   port: number;
   /** The routes of `/api`, which the next task writes. Without it every `/api` path is a 404. */
@@ -41,11 +50,13 @@ export function createWebApp(options: WebAppOptions): Hono {
       "The token of the server is too short or has odd characters.",
     );
   }
+  const pageSecret = options.pageSecret ?? randomBytes(24).toString("base64url");
   const app = new Hono();
   app.use(securityHeaders());
   app.use(hostGuard(options.port));
   app.use(tokenGate(options.token));
   app.use(originGuard(options.port));
+  app.use(pageGate(pageSecret));
   app.use(
     bodyLimit({
       maxSize: MAX_BODY_BYTES,
@@ -53,7 +64,7 @@ export function createWebApp(options: WebAppOptions): Hono {
     }),
   );
   app.route("/api", options.api ?? new Hono());
-  app.use(serveInterface(options.uiDir));
+  app.use(serveInterface(options.uiDir, pageSecret));
   app.notFound((c) => c.json(errorBody("INVALID_INPUT", "Not found."), 404));
   app.onError(handleError(options.log ?? (() => undefined)));
   return app;

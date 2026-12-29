@@ -8,6 +8,7 @@ import { createWebApp, newToken } from "../../src/index.js";
 export const PORT = 4400;
 export const ORIGIN = `http://127.0.0.1:${String(PORT)}`;
 export const TOKEN = newToken();
+export const PAGE_SECRET = newToken();
 
 /** An interface on disk (the folder is the one of a real build), a file outside it that must never be read, and the app. */
 export interface Harness {
@@ -57,6 +58,7 @@ export async function makeHarness(api?: Hono): Promise<Harness> {
   const app = createWebApp({
     uiDir,
     token: TOKEN,
+    pageSecret: PAGE_SECRET,
     port: PORT,
     api: api ?? testApi(),
     log: (line) => logs.push(line),
@@ -70,6 +72,7 @@ export async function makeHarness(api?: Hono): Promise<Harness> {
     ask: (path, init = {}) => {
       const headers = new Headers(init.headers);
       if (!headers.has("cookie")) headers.set("cookie", `flawdot_session=${TOKEN}`);
+      if (!headers.has("x-flawdot-page")) headers.set("x-flawdot-page", PAGE_SECRET);
       if (!headers.has("host")) headers.set("host", `127.0.0.1:${String(PORT)}`);
       const method = (init.method ?? "GET").toUpperCase();
       if (method !== "GET" && method !== "HEAD" && !headers.has("origin")) {

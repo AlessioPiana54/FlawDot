@@ -85,6 +85,34 @@ export const tokenGate =
     await next();
   };
 
+export const PAGE_HEADER = "x-flawdot-page";
+export const PAGE_QUERY = "p";
+
+/**
+ * The cookie goes to every server on 127.0.0.1, whatever its port, so on its own it does not prove that a request comes
+ * from the page of this server. The page has a second secret, written in the `index.html` that this server gives, and an
+ * `/api` request must carry it too: in a header (`fetch`), or in the address for a GET that cannot set one (the event
+ * stream and the pictures). A server of another port has the cookie but never read this page.
+ */
+export const pageGate =
+  (secret: string): MiddlewareHandler =>
+  async (c, next) => {
+    const url = new URL(c.req.url);
+    if (url.pathname !== "/api" && !url.pathname.startsWith("/api/")) return next();
+    const offered =
+      c.req.header(PAGE_HEADER) ??
+      (c.req.method === "GET" ? (url.searchParams.get(PAGE_QUERY) ?? undefined) : undefined);
+    if (offered === undefined || !sameSecret(offered, secret)) {
+      return fail(
+        c,
+        401,
+        "INVALID_INPUT",
+        "This request does not come from the page that FlawDot gave. Open the link of the terminal again.",
+      );
+    }
+    await next();
+  };
+
 const CHANGES_STATE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 /**

@@ -214,6 +214,9 @@ describe("the web composition", () => {
     const { port, url } = await server.start();
     const token = /t=([\w-]+)/.exec(url)?.[1] ?? "";
     const cookie = `flawdot_session=${token}`;
+    // The page that the server gives carries the second secret; a script of the page sends it back with every request.
+    const page = (await get(port, "/", { cookie })).body;
+    const pageSecret = /name="flawdot-page" content="([\w-]+)"/.exec(page)?.[1] ?? "";
     const call = (method: string, path: string, body?: unknown) =>
       new Promise<{ status: number; body: string }>((resolve, reject) => {
         const req = request(
@@ -225,6 +228,7 @@ describe("the web composition", () => {
             headers: {
               host: `127.0.0.1:${String(port)}`,
               cookie,
+              "x-flawdot-page": pageSecret,
               origin: `http://127.0.0.1:${String(port)}`,
               ...(body === undefined ? {} : { "content-type": "application/json" }),
             },
