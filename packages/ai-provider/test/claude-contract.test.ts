@@ -2,6 +2,7 @@ import { runAiProviderContract, sampleAiResponse } from "@flawdot/test-support";
 import {
   createAnthropicTransport,
   createClaudeProvider,
+  costOf,
   createProviderFulfiller,
 } from "../src/index.js";
 import { sampleAiRequest } from "@flawdot/test-support";
@@ -72,5 +73,20 @@ describe("the fulfiller on the real provider, when the network goes", () => {
       .catch((caught: unknown) => caught);
     expect(pauses).toHaveLength(2);
     expect(error).toMatchObject({ code: "INTERNAL", retryable: true });
+  });
+});
+
+describe("what an answer cost", () => {
+  it("says it from the tokens that the service counted, at the price of the tier, through the fulfiller", async () => {
+    const { subject } = provider();
+    const fulfiller = createProviderFulfiller(subject, { tier: "accurate" });
+    const answer = await fulfiller.fulfill(sampleAiRequest(), new AbortController().signal);
+    // 10 tokens in and 5 out at the price of the accurate tier.
+    expect(answer).not.toBe("not_analyzed");
+    expect(answer !== "not_analyzed" ? answer.usd : undefined).toBeCloseTo(
+      costOf("accurate", 10, 5),
+      12,
+    );
+    expect(costOf("accurate", 10, 5)).toBeGreaterThan(0);
   });
 });

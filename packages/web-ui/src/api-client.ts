@@ -24,6 +24,8 @@ export const statusSchema = z.object({
   hasKey: z.boolean(),
   node: z.string(),
   browserInstalled: z.boolean(),
+  /** Where the key is kept: the keychain of the system, or a file. Absent when the server does not say. */
+  keyBackend: z.enum(["keyring", "file"]).optional(),
 });
 export type Status = z.infer<typeof statusSchema>;
 

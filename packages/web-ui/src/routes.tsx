@@ -56,12 +56,15 @@ export function createRoutes(
       shouldRevalidate: () => true,
       loader: async ({ request }): Promise<LayoutData> => {
         try {
-          const project = (await api.projects(request.signal))[0] ?? null;
-          if (project === null) return { project, runs: [] };
+          const projects = await api.projects(request.signal);
+          // The site that History or the bar asked for, else the last one analyzed.
+          const wanted = new URL(request.url).searchParams.get("project");
+          const project = projects.find((one) => one.id === wanted) ?? projects[0] ?? null;
+          if (project === null) return { project, projects, runs: [] };
           const { runs } = await api.runs(project.id, 1, request.signal);
-          return { project, runs: runs.slice(0, 5) };
+          return { project, projects, runs: runs.slice(0, 5) };
         } catch {
-          return { project: null, runs: [] };
+          return { project: null, projects: [], runs: [] };
         }
       },
       children: [

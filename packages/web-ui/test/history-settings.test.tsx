@@ -184,6 +184,38 @@ describe("Settings", () => {
     expect(screen.getByRole("status").textContent).toContain("removed");
   });
 
+  it.each([
+    ["keyring", "It is kept in the keychain of your system."],
+    [
+      "file",
+      "It is kept in a file that only you can read, in the folder of FlawDot, because the keychain of this system could not be used.",
+    ],
+  ] as const)(
+    "says where the key is kept when the server says it: %s",
+    async (keyBackend, words) => {
+      await open(
+        "/settings",
+        fakeApi({
+          status: vi.fn(() =>
+            Promise.resolve({
+              version: "1",
+              hasKey: true,
+              node: "26",
+              browserInstalled: true,
+              keyBackend,
+            }),
+          ),
+        }),
+      );
+      expect(screen.getByText(words)).toBeTruthy();
+    },
+  );
+
+  it("does not guess a place for the key when the server does not say it", async () => {
+    await open("/settings");
+    expect(screen.queryByText(/It is kept in/)).toBeNull();
+  });
+
   it("asks for a key when there is none, and for a new one when the user changes it", async () => {
     const none = fakeApi({
       status: vi.fn(() =>

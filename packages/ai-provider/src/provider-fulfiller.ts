@@ -70,7 +70,11 @@ export function createProviderFulfiller(
       for (let attempt = 0; ; attempt += 1) {
         try {
           const result = await raceAbort(provider.run(request, tier, signal), signal);
-          return { response: parseAiResponse(result.response), model: result.model };
+          return {
+            response: parseAiResponse(result.response),
+            model: result.model,
+            ...(result.usd === undefined ? {} : { usd: result.usd }),
+          };
         } catch (error) {
           const failure = asFlawDotError(error);
           const again = failure.retryable && !NEVER_RETRIED.has(failure.code);

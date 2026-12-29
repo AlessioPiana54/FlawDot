@@ -57,6 +57,8 @@ export interface AiAnalysisRequest {
 export interface AiFulfillment {
   response: AiAnalysisResponse;
   model: AiModel;
+  /** What the answer cost on the key of the user, in US dollars, when the provider knows it. Claude Code (the subscription) does not say it. */
+  usd?: number;
 }
 
 export type DroppedReason = "unknown_mark" | "low_confidence" | "duplicate" | "over_limit";

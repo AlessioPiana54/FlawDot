@@ -30,6 +30,8 @@ export interface ClaudeReply {
   readonly stopReason: string | null;
   /** The text blocks of the answer, joined. */
   readonly text: string;
+  /** The tokens that the service says it counted for this call. */
+  readonly usage?: { readonly inputTokens: number; readonly outputTokens: number };
 }
 
 /**
@@ -139,7 +141,13 @@ export function createClaudeProvider(options: ClaudeProviderOptions): AiProvider
           retryable: false,
         });
       }
-      return { response: parseAiResponse(parsed), model: MODEL_OF_TIER[tier] };
+      return {
+        response: parseAiResponse(parsed),
+        model: MODEL_OF_TIER[tier],
+        ...(reply.usage === undefined
+          ? {}
+          : { usd: costOf(tier, reply.usage.inputTokens, reply.usage.outputTokens) }),
+      };
     },
   };
 }

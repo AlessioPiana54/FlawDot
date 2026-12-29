@@ -123,6 +123,15 @@ const scan = (baseRef) => {
   // Assertions that were removed with the user's ok (docs/CONSTRAINTS.md section 7): the exact file and the exact
   // line. Anything else that is removed is still a violation. An entry goes when its branch is merged.
   const APPROVED_REMOVED_ASSERTIONS = [
+    // E13, approved by the user on 2026-12-29 (the cost of an answer): the reply of the transport now carries the tokens.
+    {
+      file: "packages/ai-provider/test/anthropic-transport.test.ts",
+      text: 'expect(reply).toEqual({ stopReason: "end_turn", text: \'{"findings":[]}\' });',
+    },
+    {
+      file: "packages/ai-provider/test/anthropic-transport.test.ts",
+      text: 'expect(await transport.send(CALL, signal)).toEqual({ stopReason: "refusal", text: "" });',
+    },
     // E12, approved by the user on 2026-12-29: the texts of New analysis and Running now say what the prototype says.
     {
       file: "packages/web-ui/test/new-analysis.test.tsx",

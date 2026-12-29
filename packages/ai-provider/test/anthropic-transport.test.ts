@@ -67,7 +67,11 @@ describe("the anthropic transport: the request", () => {
     const { transport, seen } = service(() => json(200, MESSAGE));
     const reply = await transport.send(CALL, signal);
 
-    expect(reply).toEqual({ stopReason: "end_turn", text: '{"findings":[]}' });
+    expect(reply).toEqual({
+      stopReason: "end_turn",
+      text: '{"findings":[]}',
+      usage: { inputTokens: 10, outputTokens: 5 },
+    });
     const [request] = seen;
     expect(request?.url).toBe(`${BASE}/v1/messages`);
     expect(request?.headers.get("authorization")).toBe(`Bearer ${KEY}`);
@@ -114,7 +118,11 @@ describe("the anthropic transport: the request", () => {
     const { transport } = service(() =>
       json(200, { ...MESSAGE, content: [], stop_reason: "refusal" }),
     );
-    expect(await transport.send(CALL, signal)).toEqual({ stopReason: "refusal", text: "" });
+    expect(await transport.send(CALL, signal)).toEqual({
+      stopReason: "refusal",
+      text: "",
+      usage: { inputTokens: 10, outputTokens: 5 },
+    });
   });
 });
 

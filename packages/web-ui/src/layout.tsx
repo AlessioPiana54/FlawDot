@@ -1,9 +1,11 @@
-import { NavLink, Outlet, useLoaderData, useMatch } from "react-router";
+import { NavLink, Outlet, useLoaderData, useMatch, useNavigate } from "react-router";
 import type { Project, RunSummary } from "@flawdot/core-model";
 
 /** What the side bar shows besides the three places: the site that was analyzed last and its latest analyses. */
 export interface LayoutData {
   readonly project: Project | null;
+  /** Every site that was analyzed: with more than one, the card of the site is a menu to go to another. */
+  readonly projects?: readonly Project[];
   readonly runs: readonly RunSummary[];
 }
 
@@ -54,7 +56,8 @@ const DATE = new Intl.DateTimeFormat("en", {
  * with the color alone.
  */
 export function Layout() {
-  const { project, runs } = (useLoaderData() as LayoutData | undefined) ?? NONE;
+  const { project, projects = [], runs } = (useLoaderData() as LayoutData | undefined) ?? NONE;
+  const navigate = useNavigate();
   const live = useMatch("/runs/:id/live");
   const latest = runs[0];
   return (
@@ -70,7 +73,26 @@ export function Layout() {
           </svg>
           FlawDot
         </p>
-        {project === null ? null : (
+        {project === null ? null : projects.length > 1 ? (
+          <div className="project">
+            <label>
+              <span className="visually-hidden">Site</span>
+              <select
+                value={project.id}
+                onChange={(event) => {
+                  void navigate(`/history?project=${encodeURIComponent(event.target.value)}`);
+                }}
+              >
+                {projects.map((one) => (
+                  <option key={one.id} value={one.id}>
+                    {hostOf(one.origin)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <small>Local project</small>
+          </div>
+        ) : (
           <p className="project" aria-label="Site">
             {hostOf(project.origin)}
             <small>Local project</small>

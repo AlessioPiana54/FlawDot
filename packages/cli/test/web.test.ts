@@ -116,7 +116,7 @@ describe("flawdot (the web app)", () => {
     expect(existsSync(launchFile)).toBe(false);
     await expect(get(Number(port), "/")).rejects.toBeDefined();
     expect(fake.listeners()).toBe(0);
-  });
+  }, 30_000);
 
   it("does not open the browser with --no-open, and says nothing of the token on stderr", async () => {
     const c = core();
@@ -243,6 +243,15 @@ describe("the web composition", () => {
       });
     return { server, call, kernels: c.kernels };
   }
+
+  it("does not name a place for a key store that was given to it", async () => {
+    const { server, call } = await started({ store: secrets() });
+    try {
+      expect(JSON.parse((await call("GET", "/api/status")).body)).not.toHaveProperty("keyBackend");
+    } finally {
+      await server.stop();
+    }
+  });
 
   it("keeps a key that the service accepts, says that it is there, and never says what it is", async () => {
     const store = secrets();

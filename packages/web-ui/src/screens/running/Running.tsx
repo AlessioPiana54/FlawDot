@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import type { ViewportName } from "@flawdot/core-model";
 import { ApiError, type ApiClient } from "../../api-client.js";
-import { axes, seedProgress, summarize, type Cell } from "./progress.js";
+import { axes, seedProgress, spentUsd, summarize, type Cell } from "./progress.js";
 import { useRunEvents, type EventSourceLike } from "./use-run-events.js";
 
 const VIEWPORT_LABEL: Record<ViewportName, string> = {
@@ -97,6 +97,9 @@ export function Running({
   const cell = (url: string, viewport: ViewportName): Cell | undefined =>
     progress.cells.find((candidate) => candidate.url === url && candidate.viewport === viewport);
   const aboutKey = keyProblem(progress.cells);
+  // The cost is told only for a run that has a price: with the key of the person. Before the first capture is done it is nothing yet.
+  const spent = spentUsd(progress);
+  const priced = spent !== null || (handoff.costUsd !== null && handoff.costUsd !== undefined);
 
   async function retry(url: string, viewport: ViewportName): Promise<void> {
     setProblem(null);
@@ -139,12 +142,13 @@ export function Running({
           <span aria-hidden="true">
             <b>{done}</b> of <b>{total}</b> captures done
           </span>
-          {handoff.minutes === undefined ? null : (
+          {handoff.minutes === undefined && !priced ? null : (
             <span>
-              about {String(handoff.minutes)} min estimated
-              {handoff.costUsd === null || handoff.costUsd === undefined
+              {handoff.minutes === undefined
                 ? ""
-                : ` · ~$${handoff.costUsd.toFixed(2)} API cost estimated`}
+                : `about ${String(handoff.minutes)} min estimated`}
+              {handoff.minutes !== undefined && priced ? " · " : ""}
+              {priced ? `$${(spent ?? 0).toFixed(2)} API cost so far` : ""}
             </span>
           )}
         </p>
@@ -230,6 +234,18 @@ export function Running({
                               Not checked by: {current.analysisFailures.join(", ")}.
                             </span>
                           )}
+                          {current.phase === "done" ? (
+                            <Link
+                              className="view"
+                              to={`/runs/${id}?page=${String(pages.indexOf(url) * viewports.length + viewports.indexOf(viewport))}`}
+                            >
+                              View
+                              <span className="visually-hidden">
+                                {" "}
+                                {url}, {VIEWPORT_LABEL[viewport]}
+                              </span>
+                            </Link>
+                          ) : null}
                           {current.phase === "failed" && finished !== null ? (
                             <button
                               type="button"

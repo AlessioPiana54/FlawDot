@@ -36,6 +36,26 @@ describe("GET /api/status", () => {
   });
 });
 
+describe("GET /api/status and the place of the key", () => {
+  it.each(["keyring", "file"] as const)(
+    "says that the key is kept in the %s, when the store says it",
+    async (place) => {
+      const local = await makeApiHarness({ keyBackend: place });
+      try {
+        const body = await asJson(await local.ask("/api/status"));
+        expect(body).toMatchObject({ hasKey: true, keyBackend: place });
+      } finally {
+        await local.cleanup();
+      }
+    },
+  );
+
+  it("says nothing of a place when the store does not say it", async () => {
+    const body = await asJson(await h.ask("/api/status"));
+    expect(body).not.toHaveProperty("keyBackend");
+  });
+});
+
 describe("the key", () => {
   it("tests it, tells valid or rejected, and does not send it back", async () => {
     h.apiKey.set.mockResolvedValueOnce("rejected");

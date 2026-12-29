@@ -60,12 +60,13 @@ export async function probeWithAnthropic(
  * is needed and never kept anywhere else; the files, the settings and the history are the ones of the core.
  */
 export function composeWeb(core: CoreGraph, options: WebOptions): WebServer {
-  let opened: Promise<SecretStore> | undefined;
-  const secrets = (): Promise<SecretStore> =>
+  let opened: Promise<{ store: SecretStore; backend: "keyring" | "file" | null }> | undefined;
+  const opening = (): Promise<{ store: SecretStore; backend: "keyring" | "file" | null }> =>
     (opened ??=
       options.secrets === undefined
-        ? createSecretStore({ home: options.home }).then((made) => made.store)
-        : Promise.resolve(options.secrets));
+        ? createSecretStore({ home: options.home })
+        : Promise.resolve({ store: options.secrets, backend: null }));
+  const secrets = async (): Promise<SecretStore> => (await opening()).store;
   const probe = options.probeKey ?? probeWithAnthropic;
 
   // The fulfiller is made when the first request is asked, because the key is looked for then; a client is made again
@@ -121,6 +122,8 @@ export function composeWeb(core: CoreGraph, options: WebOptions): WebServer {
         system: {
           version: options.version,
           browserInstalled: options.browserInstalled ?? (async () => true),
+          // A store that was given (a test) has no place to say: the page then says nothing of it.
+          keyBackend: async () => (await opening()).backend ?? undefined,
         },
       }),
   });

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { defaultSettings } from "@flawdot/core-model";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -87,6 +87,34 @@ describe("the side bar", () => {
     ]);
     expect(runs[0]?.textContent).toContain("72");
     expect(runs[1]?.textContent).toContain("—");
+  });
+
+  it("is a menu of the sites when there are several, and goes to the history of the one that is chosen", async () => {
+    const two = {
+      ...(withRuns() as unknown as Record<string, unknown>),
+      projects: vi.fn(() =>
+        Promise.resolve([
+          {
+            id: "example.com",
+            origin: "https://example.com",
+            createdAt: "2026-12-01T10:00:00.000Z",
+          },
+          { id: "other.org", origin: "https://other.org", createdAt: "2026-12-02T10:00:00.000Z" },
+        ]),
+      ),
+    } as unknown as ApiClient;
+    const { router } = await open("/", two);
+    const menu = screen.getByRole("combobox", { name: "Site" });
+    expect(
+      within(menu)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["example.com", "other.org"]);
+    await act(async () => {
+      fireEvent.change(menu, { target: { value: "other.org" } });
+    });
+    expect(router.state.location.pathname).toBe("/history");
+    expect(router.state.location.search).toBe("?project=other.org");
   });
 
   it("has nothing but the places when there is no analysis yet, and when it cannot ask", async () => {
