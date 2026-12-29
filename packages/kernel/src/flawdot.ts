@@ -2,6 +2,7 @@ import {
   FlawDotError,
   analysisPlanSchema,
   parseOrThrow,
+  projectIdSchema,
   settingsPatchSchema,
   type AiFulfiller,
   type AbortSignalLike,
@@ -10,6 +11,7 @@ import {
   type DiscoverOptions,
   type DiscoveryResult,
   type Annotator,
+  type ArtifactStore,
   type Clock,
   type IdGenerator,
   type InputPlugin,
@@ -99,6 +101,12 @@ export interface FlawDot {
     signal?: AbortSignalLike,
   ): Promise<{ readonly saved: boolean; readonly projectId: ProjectId }>;
   /**
+   * Forgets the saved login of a site: the next analyses of it go in as a visitor who never logged in. It does nothing, and
+   * is not an error, when there was no login. A login window that is open for the site is refused (INVALID_INPUT): it
+   * would save the login again when it closes.
+   */
+  forgetLogin(projectId: ProjectId): Promise<void>;
+  /**
    * What a plan comes to before it starts: captures, minutes, cost and up to how many AI tasks. It is pure, so it is not a
    * promise, and it is made again for every change of the plan. A plan that is not valid throws INVALID_INPUT.
    */
@@ -136,6 +144,8 @@ export interface FlawDotDeps {
   readonly discovery: Pick<InputPlugin, "discover">;
   /** The browser in which the user logs in by hand. It comes from the composition root too. */
   readonly login: LoginSession;
+  /** Where the saved logins are: the kernel only forgets them. */
+  readonly sessions: Pick<ArtifactStore, "clearSession">;
   readonly analyzers: readonly AnalyzerPlugin[];
   readonly repos: RunRepositories;
   readonly annotator: Annotator;
@@ -321,6 +331,24 @@ export function createFlawDot(deps: FlawDotDeps): FlawDot {
         address,
         signal ?? new AbortController().signal,
       ),
+    forgetLogin: async (projectId) => {
+      const id = parseOrThrow(projectIdSchema, projectId, { what: "project id" });
+      if (openLogins.has(id)) {
+        throw new FlawDotError(
+          "INVALID_INPUT",
+          "A login window for this site is open: finish it, or close it, first.",
+        );
+      }
+      try {
+        await deps.sessions.clearSession(id);
+      } catch (error) {
+        throw error instanceof FlawDotError
+          ? error
+          : new FlawDotError("INTERNAL", "The saved login could not be forgotten.", {
+              cause: error,
+            });
+      }
+    },
     discover: async (input, opts, signal) => {
       try {
         return await deps.discovery.discover(input, opts, signal ?? new AbortController().signal);

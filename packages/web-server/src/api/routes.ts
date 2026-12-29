@@ -212,5 +212,11 @@ export function createApi(deps: ApiDeps): Hono {
     return c.json(await deps.flawdot.login(url, c.req.raw.signal));
   });
 
+  api.delete("/login-sessions/:projectId", async (c) => {
+    const projectId = readParam(projectIdSchema, c.req.param("projectId"), "project id");
+    await deps.flawdot.forgetLogin(projectId);
+    return c.json({ forgotten: true });
+  });
+
   return api;
 }

@@ -134,6 +134,7 @@ export function composeCore(options: CoreOptions): CoreGraph {
         inputs: [input],
         discovery,
         login,
+        sessions: artifacts,
         analyzers: [analyzer, ...aiAnalyzers],
         repos: storage,
         annotator,

@@ -9,6 +9,7 @@ export type ApiFlawDot = Pick<
   | "retryCapture"
   | "discover"
   | "login"
+  | "forgetLogin"
   | "estimate"
   | "report"
   | "history"

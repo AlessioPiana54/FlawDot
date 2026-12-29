@@ -245,6 +245,12 @@ export function createApiClient(options: ApiClientOptions = {}) {
         body: { url },
         ...(signal === undefined ? {} : { signal }),
       }),
+    forgetLogin: (projectId: string): Promise<void> =>
+      call(
+        "DELETE",
+        `/api/login-sessions/${encodeURIComponent(projectId)}`,
+        z.object({ forgotten: z.literal(true) }),
+      ).then(() => undefined),
     settings: {
       get: (signal?: AbortSignal): Promise<Settings> =>
         call("GET", "/api/settings", settingsSchema, signal === undefined ? {} : { signal }),
