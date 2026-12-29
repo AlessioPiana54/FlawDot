@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["node", "vite/client"]
+  },
+  "include": ["src", "test", "vite.config.ts"],
+  "references": [
+    {
+      "path": "../core-model"
+    },
+    {
+      "path": "../report-view"
+    },
+    {
+      "path": "../web-server"
+    }
+  ]
+}

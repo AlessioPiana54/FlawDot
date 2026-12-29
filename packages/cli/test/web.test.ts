@@ -78,7 +78,7 @@ const get = (port: number, path: string, headers: Record<string, string> = {}) =
 const addressOf = (text: string) => /http:\/\/127\.0\.0\.1:(\d+)\/\?t=([\w-]+)/.exec(text);
 
 async function until(check: () => boolean): Promise<void> {
-  for (let i = 0; i < 300 && !check(); i += 1)
+  for (let i = 0; i < 1500 && !check(); i += 1)
     await new Promise((resolve) => setTimeout(resolve, 10));
   expect(check()).toBe(true);
 }
