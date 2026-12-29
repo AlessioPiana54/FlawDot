@@ -73,6 +73,11 @@ export interface AiSession {
    * pages that ask together cannot both take what is left.
    */
   reserve(counts: readonly number[]): readonly AiVerdict[];
+  /**
+   * What the AI has cost so far for one page at one viewport, in US dollars, or `null` when nothing was priced (rules only,
+   * or Claude Code, which does not say what it costs). Only an answer that was given counts.
+   */
+  costOf(url: string, viewport: string): number | null;
 }
 
 /** A signal that aborts when either of two does. */
@@ -103,6 +108,7 @@ export function createAiSession(
   let refusalTold = false;
   const told = new Set<string>();
   let runUsed = 0;
+  const priced = new Map<string, number>();
   // The AI of Claude Code closes at the first timeout: the answers are one queue that nobody is reading. With the key of
   // the user a timeout is the provider's, and one slow request must not close the AI of the run.
   const closes = fulfiller.mode === "subscription";
@@ -125,7 +131,12 @@ export function createAiSession(
         }
         const both = linked(signal, stop.signal);
         try {
-          return await fulfiller.fulfill(request, both.signal);
+          const answer = await fulfiller.fulfill(request, both.signal);
+          if (answer !== "not_analyzed" && answer.usd !== undefined) {
+            const key = `${request.pageUrl}\n${request.viewport}`;
+            priced.set(key, (priced.get(key) ?? 0) + answer.usd);
+          }
+          return answer;
         } catch (error) {
           const code = isFlawDotError(error) ? error.code : undefined;
           const own = !signal.aborted; // a cancel of the user is not the breaker
@@ -141,6 +152,7 @@ export function createAiSession(
           both.dispose();
         }
       }),
+    costOf: (url, viewport) => priced.get(`${url}\n${viewport}`) ?? null,
     claimAuthReport() {
       const first = !refusalTold;
       refusalTold = true;

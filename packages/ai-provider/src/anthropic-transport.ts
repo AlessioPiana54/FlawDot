@@ -142,6 +142,10 @@ export function createAnthropicTransport(options: AnthropicTransportOptions): Cl
           text: message.content
             .flatMap((block) => (block.type === "text" ? [block.text] : []))
             .join(""),
+          usage: {
+            inputTokens: message.usage.input_tokens,
+            outputTokens: message.usage.output_tokens,
+          },
         };
       } catch (error) {
         throw classifyFailure(error);

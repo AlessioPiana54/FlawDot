@@ -86,7 +86,11 @@ export interface ApiHarness extends Harness {
 }
 
 export async function makeApiHarness(
-  options: { exporters?: ApiDeps["exporters"]; withExporters?: boolean } = {},
+  options: {
+    exporters?: ApiDeps["exporters"];
+    withExporters?: boolean;
+    keyBackend?: "keyring" | "file";
+  } = {},
 ): Promise<ApiHarness> {
   const clock = { now: 1_000_000 };
   const flawdot = {
@@ -155,7 +159,13 @@ export async function makeApiHarness(
       },
     },
     exporters: options.exporters ?? (options.withExporters === false ? {} : { png }),
-    system: { version: "9.9.9", browserInstalled: () => Promise.resolve(true) },
+    system: {
+      version: "9.9.9",
+      browserInstalled: () => Promise.resolve(true),
+      ...(options.keyBackend === undefined
+        ? {}
+        : { keyBackend: () => Promise.resolve(options.keyBackend) }),
+    },
     now: () => clock.now,
   });
   const h = await makeHarness(api);

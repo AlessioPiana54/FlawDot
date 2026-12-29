@@ -6,7 +6,7 @@ import { RouterProvider } from "react-router/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError, type ApiClient } from "../src/api-client.js";
 import { createRoutes } from "../src/routes.js";
-import { applyEvent, seedProgress, summarize } from "../src/screens/running/progress.js";
+import { applyEvent, seedProgress, spentUsd, summarize } from "../src/screens/running/progress.js";
 import type { EventSourceLike } from "../src/screens/running/use-run-events.js";
 import { expectNoViolations } from "./support/axe.js";
 
@@ -28,6 +28,12 @@ const phase = (
 ): ProgressEvent => ({ type: "phase", runId: RUN, url, viewport, phase: p }) as ProgressEvent;
 const done = (url: string, viewport: "desktop" | "mobile", findings: number): ProgressEvent =>
   ({ type: "capture_done", runId: RUN, url, viewport, findings, costUsd: null }) as ProgressEvent;
+const pricedDone = (
+  url: string,
+  viewport: "desktop" | "mobile",
+  costUsd: number | null,
+): ProgressEvent =>
+  ({ type: "capture_done", runId: RUN, url, viewport, findings: 0, costUsd }) as ProgressEvent;
 const failed = (
   url: string,
   viewport: "desktop" | "mobile",
@@ -67,6 +73,16 @@ describe("the progress of a run", () => {
       [B, "mobile", "failed", null],
     ]);
     expect(summarize(progress)).toEqual({ done: 3, failed: 1, total: 4 });
+  });
+
+  it("adds up what the captures that are done cost, and says nothing when none was priced", () => {
+    const seeded = seedProgress([A, B], ["desktop"]);
+    expect(spentUsd(seeded)).toBeNull();
+    const one = applyEvent(seeded, pricedDone(A, "desktop", 0.25));
+    expect(spentUsd(one)).toBe(0.25);
+    const two = applyEvent(one, pricedDone(B, "desktop", 0.5));
+    expect(spentUsd(two)).toBe(0.75);
+    expect(spentUsd(applyEvent(seeded, pricedDone(A, "desktop", null)))).toBeNull();
   });
 
   it("knows the rows before the first event, and does not change them when the run starts", () => {
@@ -164,7 +180,10 @@ function fakeApi(
   };
 }
 
-async function open(api = fakeApi(), state?: { pages: string[]; viewports: string[] }) {
+async function open(
+  api = fakeApi(),
+  state?: { pages: string[]; viewports: string[]; minutes?: number; costUsd?: number | null },
+) {
   const sources = fakeSources();
   const router = createMemoryRouter(
     createRoutes(api as unknown as ApiClient, { createSource: sources.create }),
@@ -191,6 +210,21 @@ async function emit(
 }
 
 describe("the Running screen", () => {
+  it("says what the AI has cost so far when the run has a price, and nothing when it is free", async () => {
+    const priced = await open(fakeApi(), {
+      pages: [A],
+      viewports: ["desktop"],
+      minutes: 1,
+      costUsd: 0.6,
+    });
+    expect(screen.getByText(/\$0\.00 API cost so far/)).toBeTruthy();
+    await emit(priced, pricedDone(A, "desktop", 0.25));
+    expect(screen.getByText(/\$0\.25 API cost so far/)).toBeTruthy();
+    cleanup();
+    await open(fakeApi(), { pages: [A], viewports: ["desktop"], minutes: 1, costUsd: null });
+    expect(screen.queryByText(/API cost so far/)).toBeNull();
+  });
+
   it("opens the stream of the run, and shows the rows that it was given before any event", async () => {
     const run = await open(fakeApi(), { pages: [A, B], viewports: ["desktop", "mobile"] });
     expect(run.sources[0]?.url).toBe(`/api/runs/${RUN}/events`);

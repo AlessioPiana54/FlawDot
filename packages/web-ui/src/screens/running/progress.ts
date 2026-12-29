@@ -9,6 +9,8 @@ export interface Cell {
   readonly phase: CellPhase;
   /** For a capture that is done: how many problems it has. */
   readonly findings: number | null;
+  /** For a capture that is done: what its AI checks cost on the key of the person, in dollars; null when nothing was priced. */
+  readonly costUsd: number | null;
   /** For a capture that failed: what the server said. */
   readonly error: {
     readonly code: string;
@@ -33,6 +35,7 @@ const emptyCell = (url: string, viewport: ViewportName): Cell => ({
   viewport,
   phase: "waiting",
   findings: null,
+  costUsd: null,
   error: null,
   analysisFailures: [],
 });
@@ -86,6 +89,7 @@ export function applyEvent(progress: Progress, event: ProgressEvent): Progress {
         ...cell,
         phase: "done",
         findings: event.findings,
+        costUsd: event.costUsd,
         error: null,
       }));
     case "capture_failed":
@@ -118,6 +122,12 @@ export function summarize(progress: Progress): Summary {
     failed: progress.cells.filter((cell) => cell.phase === "failed").length,
     total: Math.max(progress.total ?? 0, progress.cells.length),
   };
+}
+
+/** What the AI checks of the captures that are done have cost so far, in dollars; null when no capture priced anything. */
+export function spentUsd(progress: Progress): number | null {
+  const priced = progress.cells.flatMap((cell) => (cell.costUsd === null ? [] : [cell.costUsd]));
+  return priced.length === 0 ? null : priced.reduce((sum, usd) => sum + usd, 0);
 }
 
 /** The distinct pages and viewports of the table, in the order they were first seen. */

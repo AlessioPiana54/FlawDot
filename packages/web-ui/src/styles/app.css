@@ -950,3 +950,22 @@ button.pill[aria-pressed="true"] {
   font-size: 13.5px;
   color: var(--ink-muted);
 }
+
+.progress a.view {
+  margin-left: 8px;
+  font-size: 14px;
+}
+
+.project select {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rail-ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.project select option {
+  color: var(--ink);
+}

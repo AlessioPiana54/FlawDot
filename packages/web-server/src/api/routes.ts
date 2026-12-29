@@ -61,14 +61,17 @@ export function createApi(deps: ApiDeps): Hono {
   // Where the discovery that is going on is, for the screen that waits for it. One person uses this server, so one is enough.
   let discovering: DiscoverProgress | null = null;
 
-  api.get("/status", async (c) =>
-    c.json({
+  api.get("/status", async (c) => {
+    const keyBackend = (await deps.system.keyBackend?.()) ?? null;
+    return c.json({
       version: deps.system.version,
       hasKey: await deps.apiKey.isSet(),
       node: process.versions.node,
       browserInstalled: await deps.system.browserInstalled(),
-    }),
-  );
+      // Only said when the key store can say it, and only for a key that is there: the place says nothing of its value.
+      ...(keyBackend === null ? {} : { keyBackend }),
+    });
+  });
 
   // The key goes in, to the store, and never comes back: not in an answer, not in an error, not in an event.
   api.put("/key", async (c) => {

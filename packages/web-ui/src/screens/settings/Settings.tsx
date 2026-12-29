@@ -104,6 +104,13 @@ export function Settings({ api }: { api: ApiClient }) {
         {status.hasKey ? (
           <>
             <p>A key is saved. FlawDot never shows it again.</p>
+            {status.keyBackend === undefined ? null : (
+              <p className="meta">
+                {status.keyBackend === "keyring"
+                  ? "It is kept in the keychain of your system."
+                  : "It is kept in a file that only you can read, in the folder of FlawDot, because the keychain of this system could not be used."}
+              </p>
+            )}
             <div className="actions">
               <button
                 type="button"

@@ -296,7 +296,7 @@ const doneStep: Step = {
       type: "capture_done",
       ...locate(task, ctx.runId),
       findings: task.visible.length,
-      costUsd: null,
+      costUsd: ctx.ai.costOf(task.capture?.page.url ?? task.target.url, task.viewport.name),
     });
   },
 };

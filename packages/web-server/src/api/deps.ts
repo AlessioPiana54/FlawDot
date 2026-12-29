@@ -36,6 +36,8 @@ export interface ApiDeps {
   readonly system: {
     readonly version: string;
     browserInstalled(): Promise<boolean>;
+    /** Where the key is kept, for the Settings page: the keychain of the system, or a file that only the user can read. */
+    keyBackend?(): Promise<"keyring" | "file" | undefined>;
   };
   /** For a test: the clock of the limit on the attempts with the key. */
   readonly now?: () => number;
