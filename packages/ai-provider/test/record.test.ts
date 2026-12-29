@@ -1,4 +1,4 @@
-import { readdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { sampleAiRequest, sampleAiResponse } from "@flawdot/test-support";
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
@@ -6,6 +6,7 @@ import { FlawDotError, type AiFulfillment, type AiProvider } from "@flawdot/core
 import {
   createFakeProvider,
   createProviderFulfiller,
+  fixtureKey,
   RecordInterrupted,
   recordFixtures,
   writeFixture,
@@ -179,6 +180,56 @@ describe("recordFixtures", () => {
     expect(failure).toMatchObject({ code: "INTERNAL", retryable: false });
     expect((failure as RecordInterrupted).partial.written).toEqual([]);
     expect((failure as RecordInterrupted).message).not.toContain(notAFolder);
+  });
+
+  it("refuses an answer that is not valid before it is written, and keeps the money it cost in the error", async () => {
+    const run = vi.fn<AiProvider["run"]>(() =>
+      Promise.resolve({
+        response: { findings: "not a list" } as unknown as AiFulfillment["response"],
+        model: "claude-haiku-5-5",
+      }),
+    );
+    const provider: AiProvider = { ...realLooking().provider, run };
+    const temp = await folder();
+
+    const failure = await recordFixtures({
+      provider,
+      tier: "accurate",
+      requests: [sampleAiRequest()],
+      outDir: temp,
+      confirmSpend: true,
+      signal,
+    }).catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(RecordInterrupted);
+    expect(failure).toMatchObject({ code: "AI_BAD_RESPONSE" });
+    expect(await readdir(temp)).toEqual([]);
+  });
+
+  it("says what the system said (not where), keeps the answer that was paid for, and leaves no half file", async () => {
+    const { provider } = realLooking();
+    const temp = await folder();
+    // A folder where the file of the fixture should go: the write cannot succeed.
+    const blocked = join(temp, "out");
+    await mkdir(blocked);
+    const key = fixtureKey(sampleAiRequest());
+    await mkdir(join(blocked, `${key}.json`));
+
+    const failure = await recordFixtures({
+      provider,
+      tier: "accurate",
+      requests: [sampleAiRequest()],
+      outDir: blocked,
+      confirmSpend: true,
+      overwrite: true,
+      signal,
+    }).catch((error: unknown) => error as RecordInterrupted);
+
+    expect(failure).toBeInstanceOf(RecordInterrupted);
+    expect((failure as RecordInterrupted).message).toMatch(/\([A-Z]{3,}\)/);
+    expect((failure as RecordInterrupted).message).not.toContain(blocked);
+    expect((failure as RecordInterrupted).unsaved).toEqual(answer);
+    expect((await readdir(blocked)).filter((name) => name.endsWith(".tmp"))).toEqual([]);
   });
 
   it("stops when it is cancelled, and keeps what it has already saved", async () => {

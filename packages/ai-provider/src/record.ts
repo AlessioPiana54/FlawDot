@@ -2,7 +2,9 @@ import {
   FlawDotError,
   isFlawDotError,
   type AbortSignalLike,
+  parseAiResponse,
   type AiAnalysisRequest,
+  type AiFulfillment,
   type AiProvider,
   type AiTier,
   type CostEstimate,
@@ -38,15 +40,28 @@ export interface RecordResult {
  */
 export class RecordInterrupted extends FlawDotError {
   readonly partial: RecordResult;
+  /**
+   * The answer that was paid for and could not be saved (a full disk, a folder that cannot be written): the caller can
+   * save it somewhere else, so the money is not lost.
+   */
+  readonly unsaved: AiFulfillment | undefined;
 
-  constructor(failure: FlawDotError, partial: RecordResult) {
+  constructor(failure: FlawDotError, partial: RecordResult, unsaved?: AiFulfillment) {
     super(
       failure.code,
       `${failure.message} ${String(partial.written.length)} fixture(s) were saved before it stopped; a new run skips them.`,
       { retryable: failure.retryable, cause: failure },
     );
     this.partial = partial;
+    this.unsaved = unsaved;
   }
+}
+
+/** ` (ENOSPC)`: what the system said, without the path that its message has. */
+function systemCode(error: unknown): string {
+  const code =
+    typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+  return typeof code === "string" && /^[A-Z0-9_]{3,20}$/.test(code) ? ` (${code})` : "";
 }
 
 /**
@@ -71,6 +86,7 @@ export async function recordFixtures(options: RecordOptions): Promise<RecordResu
   const estimate = await options.provider.estimate(options.requests, options.tier);
   const written: string[] = [];
   let skipped = 0;
+  let unsaved: AiFulfillment | undefined;
   try {
     for (const request of options.requests) {
       throwIfAborted(options.signal);
@@ -79,22 +95,26 @@ export async function recordFixtures(options: RecordOptions): Promise<RecordResu
         continue;
       }
       const answer = await options.provider.run(request, options.tier, options.signal);
+      // An answer that is not valid is found now, and not when the fake provider loads it in some later test.
+      const response = parseAiResponse(answer.response);
+      unsaved = answer;
       written.push(
         await writeFixture(options.outDir, request, {
           kind: "answer",
-          response: answer.response,
+          response,
           model: answer.model,
         }),
       );
+      unsaved = undefined;
     }
   } catch (error) {
     const failure = isFlawDotError(error)
       ? error
-      : new FlawDotError("INTERNAL", "Recording failed in an unexpected way.", {
+      : new FlawDotError("INTERNAL", `Recording failed in an unexpected way${systemCode(error)}.`, {
           retryable: false,
           cause: error,
         });
-    throw new RecordInterrupted(failure, { estimate, written, skipped });
+    throw new RecordInterrupted(failure, { estimate, written, skipped }, unsaved);
   }
   return { estimate, written, skipped };
 }
