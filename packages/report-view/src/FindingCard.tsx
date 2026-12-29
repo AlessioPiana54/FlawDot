@@ -1,6 +1,7 @@
 import type { FindingId, ReportFinding } from "@flawdot/core-model";
-import { fmt, percent } from "./format.js";
+import { fmt } from "./format.js";
 import type { Labels } from "./labels/index.js";
+import { sourceLabel } from "./source-label.js";
 import { UI } from "./ui-text.js";
 
 export interface FindingCardProps {
@@ -65,9 +66,7 @@ export function FindingCard({
           <span>{labels.severity[finding.severity]}</span>
           <span>{labels.category[finding.category]}</span>
           <span className="fd-card__source" data-source={finding.source.kind}>
-            {finding.source.kind === "rule"
-              ? labels.source.rule
-              : `${labels.source.ai} · ${fmt(labels.confidence, { pct: percent(finding.source.confidence) })}`}
+            {sourceLabel(finding, labels)}
           </span>
           {badge === null ? null : <span className="fd-card__badge">{badge}</span>}
         </p>

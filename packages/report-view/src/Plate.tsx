@@ -1,14 +1,9 @@
 import { useMemo, type KeyboardEvent } from "react";
-import {
-  DEFAULT_THEME,
-  layoutAnnotation,
-  renderMarksBody,
-  type MarkTheme,
-} from "@flawdot/annotation/browser";
+import { DEFAULT_THEME, renderMarksBody, type MarkTheme } from "@flawdot/annotation/browser";
 import type { Finding, FindingId, ReportLanguage, ReportPage } from "@flawdot/core-model";
 import { moveFocus, type FocusStep } from "./focus-move.js";
 import { fmt } from "./format.js";
-import { imageOf } from "./geometry.js";
+import { layoutPlate } from "./geometry.js";
 import type { Labels } from "./labels/index.js";
 
 export interface PlateProps {
@@ -54,23 +49,12 @@ export function Plate({
   scale,
 }: PlateProps) {
   const { screenshot, viewport, viewportWidth } = page;
-  const image = useMemo(
-    () => imageOf({ screenshot, viewport, viewportWidth }, scale),
-    [screenshot, viewport, viewportWidth, scale],
+  const layout = useMemo(
+    () => layoutPlate({ screenshot, viewport, viewportWidth }, findings, language, theme, scale),
+    [screenshot, viewport, viewportWidth, findings, language, theme, scale],
   );
-  const annotation = useMemo(
-    () =>
-      image === null
-        ? null
-        : layoutAnnotation(
-            findings.filter((finding) => finding.number !== null),
-            image,
-            theme,
-            language,
-          ),
-    [findings, image, theme, language],
-  );
-  if (image === null || annotation === null) return null;
+  if (layout === null) return null;
+  const { image, annotation } = layout;
 
   const byNumber = new Map<number, Finding>();
   for (const finding of findings) {

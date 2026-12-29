@@ -8,3 +8,5 @@ docs
 CLAUDE.md
 PRODUCT.md
 DESIGN.md
+packages/report-view/src/print/*.generated.ts
+packages/report-view/test/snapshots

@@ -1,8 +1,15 @@
 import {
+  DEFAULT_WEIGHTS,
+  PENALTY,
+  REPEAT_CAP,
+  REPEAT_STEP,
+  SCORE_K,
   findingSchema,
+  reportDataSchema,
   reportPageSchema,
   type Category,
   type Finding,
+  type ReportData,
   type ReportFinding,
   type ReportPage,
   type Severity,
@@ -30,6 +37,8 @@ export interface FindingOptions {
   ai?: number;
   selector?: string;
   count?: number;
+  ruleKey?: string;
+  templateKey?: string;
 }
 
 /** A valid finding. By default a rule finding on the element at `box`, with the circle `number`. */
@@ -44,7 +53,7 @@ export function finding(
   return findingSchema.parse({
     category: options.category ?? "accessibility",
     severity,
-    ruleKey: "color-contrast",
+    ruleKey: options.ruleKey ?? "color-contrast",
     title: options.title ?? `Title ${String(seed)}`,
     explanation: options.explanation ?? "Why it matters",
     fix: options.fix ?? "How to fix it",
@@ -52,7 +61,7 @@ export function finding(
     principle: { code: "WCAG 1.4.3", label: "Contrast (Minimum)" },
     source:
       options.ai === undefined
-        ? { kind: "rule", engine: "axe-core", ruleId: "color-contrast" }
+        ? { kind: "rule", engine: "axe-core", ruleId: options.ruleKey ?? "color-contrast" }
         : { kind: "ai", confidence: options.ai, model: "claude-sonnet-5-5" },
     location: isPage
       ? { kind: "page" }
@@ -66,7 +75,7 @@ export function finding(
     id: ulid(seed),
     runId: RUN_ID,
     pageUrl: PAGE_URL,
-    templateKey: "/page",
+    templateKey: options.templateKey ?? "/page",
     viewport: "desktop",
     number: isPage ? null : number,
     fingerprint: "a".repeat(64),
@@ -95,6 +104,45 @@ export function page(items: readonly ReportFinding[], extra: Partial<ReportPage>
     score: 70,
     band: "needs_work",
     findings: items,
+    ...extra,
+  });
+}
+
+/** A valid report of a run of example.com that finished, with the pages that it is given. */
+export function reportOf(
+  pages: readonly ReportPage[],
+  extra: Partial<ReportData> = {},
+): ReportData {
+  return reportDataSchema.parse({
+    run: {
+      id: RUN_ID,
+      projectId: "example.com",
+      status: "completed",
+      entry: "web",
+      ai: { kind: "none" },
+      language: "en",
+      startedAt: "2026-12-29T10:15:30.000Z",
+      finishedAt: "2026-12-29T10:16:45.000Z",
+    },
+    weights: DEFAULT_WEIGHTS,
+    site: {
+      score: 70,
+      band: "needs_work",
+      pagesAnalyzed: pages.filter((p) => p.status === "done").length,
+      pagesTotal: pages.length,
+    },
+    pages,
+    appendix: {
+      analyzedCategories: ["accessibility"],
+      needsReview: 0,
+      models: [],
+      formula: {
+        scoreK: SCORE_K,
+        penalty: { ...PENALTY },
+        repeatStep: REPEAT_STEP,
+        repeatCap: REPEAT_CAP,
+      },
+    },
     ...extra,
   });
 }

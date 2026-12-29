@@ -1,4 +1,4 @@
-import type { Band, Category, Severity } from "@flawdot/core-model";
+import type { Band, Category, Severity, ViewportName } from "@flawdot/core-model";
 
 /**
  * The texts of the report in one language. The texts of the problems themselves (title, why, fix) are already written in
@@ -40,5 +40,61 @@ export interface Labels {
     /** The mark of a problem that is not drawn. `{n}`, `{severity}` and `{title}` are filled. */
     markNamed: string;
     legend: string;
+  };
+  viewport: Record<ViewportName, string>;
+  /** The words of the printed report. */
+  print: {
+    /** `{site}`. */
+    documentTitle: string;
+    /** `{site}`. */
+    coverTitle: string;
+    /** `{date}`. */
+    generated: string;
+    /** `{n}` captures of `{total}`. */
+    analyzed: string;
+    topTitle: string;
+    topNone: string;
+    /** `{page}`, `{viewport}` and the circle `{n}`. */
+    topWhere: string;
+    /** `{page}` and `{viewport}`, for a problem of the whole page. */
+    topWherePage: string;
+    /** `{n}` more places. */
+    alsoOn: string;
+    /** `{page}` and `{viewport}`. */
+    caption: string;
+    /** `{page}`, `{viewport}`, the part `{i}` of `{n}`. */
+    captionPart: string;
+    noProblems: string;
+    /** `{message}`. */
+    failed: string;
+    notRun: string;
+    appendixTitle: string;
+    weightsTitle: string;
+    /** `{category}` and `{pct}`. */
+    weightLine: string;
+    formulaTitle: string;
+    /** `{k}`. */
+    formulaScore: string;
+    /** `{critical}`, `{medium}` and `{low}`. */
+    formulaPenalty: string;
+    /** `{step}` percent and `{cap}` times. */
+    formulaRepeat: string;
+    formulaTotal: string;
+    sourcesTitle: string;
+    sourceRule: string;
+    sourceAi: string;
+    aiNone: string;
+    /** `{models}`. */
+    aiModels: string;
+    /** `{versions}`. */
+    promptVersions: string;
+    /** `{n}`. */
+    needsReview: string;
+    /** `{categories}`. */
+    analyzedCategories: string;
+    /** `{categories}`. */
+    notAnalyzedCategories: string;
+    dashMeaning: string;
+    naMeaning: string;
   };
 }

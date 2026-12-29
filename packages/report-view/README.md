@@ -47,3 +47,25 @@ text and background.
 
 `pnpm --filter @flawdot/report-view test`. The component tests run in jsdom with Testing Library and axe-core; jsdom has no
 layout, so the colour contrast is checked on the tokens and not by axe. One test file runs with no DOM at all.
+
+## The printed report
+
+`@flawdot/report-view/print` has `renderPrintHtml(report, { labels, imageSrc })`: one complete HTML document, A4 and light,
+with its style and its fonts inside it. It has the cover (site, date in UTC, score, top problems), every page at every
+viewport (scores, screenshot with the circles, problems) and the method (weights, formula, where the problems come from).
+It leaves out what the user ignored and the comparison with the last run, and it has no page numbers: the exporter puts
+them in the footer of the PDF.
+
+- It runs in Node with no browser and no network. It reads the date from the report, never from the clock.
+- A screenshot that is taller than a page is cut in slices by the print view itself, each with its caption "page · viewport
+  (2/3)". Each slice shows the same picture and the same drawing of the marks through a window, so a circle that a cut goes
+  through is drawn on both slices; a cut is moved above a circle when that costs little.
+- `imageSrc(path)` gives the address of a screenshot from its path in the report. The picture is written once for each
+  slice, so give a short address that the browser can load (a route that the exporter answers) and not a `data:` address.
+- The fonts (Atkinson Hyperlegible, latin and latin-ext, 400 and 700) are inside the document. `pnpm --filter
+@flawdot/report-view generate:print` writes them, and the stylesheet of the screen, into `src/print/assets.generated.ts`.
+- The page, the margins and the width of the printable area are `PRINT_PAGE` (exported); the exporter gives the same margins
+  to `page.pdf`, with `preferCSSPageSize` and `printBackground`.
+
+`@flawdot/report-view/model` has the facts behind it, with no React: `stripForPrint`, `topProblems`, `hostOf`, `utcStamp`,
+`appendixFacts`, `planSlices`. The Markdown export reads them too, so the three formats say the same numbers.
