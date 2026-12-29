@@ -49,7 +49,7 @@ describe("main: the arguments", () => {
   });
 
   it.each([
-    ["an option it does not know", ["--port", "80"]],
+    ["an option it does not know", ["--nonsense", "80"]],
     ["a command it does not know", ["serve"]],
     ["more than the command", ["mcp", "extra"]],
   ])("refuses %s with the usage on stderr, and writes nothing on stdout", async (_label, argv) => {

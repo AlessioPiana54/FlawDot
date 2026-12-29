@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
@@ -182,6 +182,49 @@ describe("the built flawdot", () => {
     expect(await exited).toBe(0);
     for (const line of out.split("\n").filter((text) => text.trim() !== "")) {
       expect(JSON.parse(line)).toMatchObject({ jsonrpc: "2.0" });
+    }
+  });
+
+  it("says without an interface that the web app is not there, and with one it serves it behind the token", async () => {
+    const bare = spawnSync(process.execPath, [CLI], { cwd: folder, env: env(), encoding: "utf8" });
+    expect(bare.status).toBe(1);
+    expect(bare.stderr).toContain("not available yet");
+
+    const ui = join(folder, "ui");
+    mkdirSync(ui);
+    writeFileSync(join(ui, "index.html"), "<!doctype html><title>From the bundle</title>");
+    const child = spawn(process.execPath, [CLI, "--no-open", "--port", "46400"], {
+      cwd: folder,
+      env: { ...env(), FLAWDOT_UI_DIR: ui },
+    });
+    let out = "";
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (chunk: string) => {
+      out += chunk;
+    });
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const give = setTimeout(() => reject(new Error(`no address. Written: ${out}`)), 20_000);
+        const wait = setInterval(() => {
+          if (/\?t=[\w-]+/.test(out)) {
+            clearTimeout(give);
+            clearInterval(wait);
+            resolve();
+          }
+        }, 20);
+      });
+      const [address] = /http:\/\/127\.0\.0\.1:\d+\/\?t=[\w-]+/.exec(out) ?? [];
+      const first = await fetch(address ?? "", { redirect: "manual" });
+      expect(first.status).toBe(303);
+      const cookie = (first.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
+      expect(cookie).toContain("flawdot_session=");
+      const page = await fetch(new URL("/", address), { headers: { cookie } });
+      expect(page.status).toBe(200);
+      expect(await page.text()).toContain("From the bundle");
+      expect((await fetch(new URL("/", address))).status).toBe(401);
+    } finally {
+      child.kill();
+      await new Promise((resolve) => child.on("close", resolve));
     }
   });
 });

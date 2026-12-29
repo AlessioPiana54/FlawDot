@@ -25,6 +25,9 @@ export default defineConfig({
       // The print view of the report (the PDF) is React rendered to a string: it goes inside, so `npx flawdot` has nothing more to install.
       "react",
       "react-dom",
+      // The local web server: small, pure JavaScript, and it must run from the same bundle.
+      "hono",
+      "@hono/node-server",
     ],
   },
 });
