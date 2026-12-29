@@ -10,3 +10,5 @@ export {
 } from "./server.js";
 export { errorBody, fail, STATUS_OF_CODE, type ErrorBody } from "./errors.js";
 export { MAX_BODY_BYTES, SESSION_COOKIE } from "./security.js";
+export { createApi } from "./api/routes.js";
+export type { ApiDeps, ApiFlawDot, ApiKeyPort } from "./api/deps.js";
