@@ -144,106 +144,158 @@ export function Settings({ api }: { api: ApiClient }) {
         )}
       </section>
 
-      <form noValidate onSubmit={(event) => void save(event)} aria-label="Settings of the analyses">
+      <form
+        className="settings-form"
+        noValidate
+        onSubmit={(event) => void save(event)}
+        aria-label="Settings of the analyses"
+      >
         <h2>Analyses</h2>
-        <label htmlFor={ids.language}>Language of the report</label>
-        <select
-          id={ids.language}
-          value={language}
-          onChange={(event) => {
-            setLanguage(event.target.value as typeof language);
-          }}
-        >
-          {REPORT_LANGUAGES.map((code) => (
-            <option key={code} value={code}>
-              {code === "it" ? "Italian" : "English"}
-            </option>
-          ))}
-        </select>
+        <p className="meta">
+          What every new analysis starts from. You can change it for one analysis on the first
+          screen.
+        </p>
 
-        <label htmlFor={ids.tier}>AI level</label>
-        <select
-          id={ids.tier}
-          value={tier}
-          onChange={(event) => {
-            setTier(event.target.value as typeof tier);
-          }}
-        >
-          <option value="accurate">Accurate</option>
-          <option value="economy">Economy (cheaper, less careful)</option>
-        </select>
+        <fieldset className="setting">
+          <legend>General</legend>
+          <div className="setting-grid">
+            <div className="field">
+              <label htmlFor={ids.language}>Language of the report</label>
+              <select
+                id={ids.language}
+                value={language}
+                onChange={(event) => {
+                  setLanguage(event.target.value as typeof language);
+                }}
+              >
+                {REPORT_LANGUAGES.map((code) => (
+                  <option key={code} value={code}>
+                    {code === "it" ? "Italian" : "English"}
+                  </option>
+                ))}
+              </select>
+              <p className="hint">The texts of the problems and of the files that you save.</p>
+            </div>
+            <div className="field">
+              <label htmlFor={ids.tier}>AI level</label>
+              <select
+                id={ids.tier}
+                value={tier}
+                onChange={(event) => {
+                  setTier(event.target.value as typeof tier);
+                }}
+              >
+                <option value="accurate">Accurate</option>
+                <option value="economy">Economy (cheaper, less careful)</option>
+              </select>
+              <p className="hint">
+                Accurate asks Claude Sonnet 5.5, Economy asks Claude Haiku 5.5. It counts only with
+                a key.
+              </p>
+            </div>
+          </div>
+        </fieldset>
 
-        <fieldset>
+        <fieldset className="setting">
           <legend>Viewports</legend>
-          <p>
+          <p className="hint">
             Saved: <span>{settings.viewports.join(", ")}</span>
           </p>
-          {VIEWPORT_NAMES.map((name) => (
-            <label key={name}>
-              <input
-                type="checkbox"
-                checked={viewports.includes(name)}
-                onChange={(event) => {
-                  setViewports(
-                    event.target.checked
-                      ? VIEWPORT_NAMES.filter((one) => one === name || viewports.includes(one))
-                      : viewports.filter((one) => one !== name),
-                  );
-                }}
-              />{" "}
-              {name[0]?.toUpperCase()}
-              {name.slice(1)}
-            </label>
-          ))}
+          <div className="chips">
+            {VIEWPORT_NAMES.map((name) => (
+              <label key={name} className="chip">
+                <input
+                  type="checkbox"
+                  checked={viewports.includes(name)}
+                  onChange={(event) => {
+                    setViewports(
+                      event.target.checked
+                        ? VIEWPORT_NAMES.filter((one) => one === name || viewports.includes(one))
+                        : viewports.filter((one) => one !== name),
+                    );
+                  }}
+                />
+                {name[0]?.toUpperCase()}
+                {name.slice(1)}
+              </label>
+            ))}
+          </div>
         </fieldset>
 
-        <fieldset>
+        <fieldset className="setting">
           <legend>Weight of each category in the total score (%)</legend>
-          {CATEGORIES.map((name) => (
-            <label key={name}>
-              {CATEGORY_LABEL[name]}
+          <p className="hint">
+            A change counts for the past analyses too: their scores are worked out again.
+          </p>
+          <ul className="weights">
+            {CATEGORIES.map((name) => (
+              <li key={name}>
+                <label>
+                  {CATEGORY_LABEL[name]}
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={weights[name]}
+                    onChange={(event) => {
+                      setWeights({ ...weights, [name]: event.target.value });
+                    }}
+                  />
+                </label>
+                <span className="unit" aria-hidden="true">
+                  %
+                </span>
+                <span className="share" aria-hidden="true">
+                  <i
+                    style={{
+                      width: `${String(Math.min(100, Math.max(0, Number(weights[name]) || 0)))}%`,
+                    }}
+                  />
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className={total === 100 ? "total" : "total off"}>Total: {String(total)}%</p>
+        </fieldset>
+
+        <fieldset className="setting">
+          <legend>How much of a page is captured</legend>
+          <div className="setting-grid">
+            <div className="field">
+              <label htmlFor={ids.elements}>Elements per page (20 to 1000)</label>
               <input
+                id={ids.elements}
                 type="number"
-                min={0}
-                max={100}
-                step={1}
-                value={weights[name]}
+                min={20}
+                max={1000}
+                value={maxElements}
                 onChange={(event) => {
-                  setWeights({ ...weights, [name]: event.target.value });
+                  setMaxElements(event.target.value);
                 }}
               />
-            </label>
-          ))}
-          <p>Total: {String(total)}%</p>
+              <p className="hint">The elements that get a circle. A longer page has more.</p>
+            </div>
+            <div className="field">
+              <label htmlFor={ids.height}>Height in pixels (1000 to 50000)</label>
+              <input
+                id={ids.height}
+                type="number"
+                min={1000}
+                max={50000}
+                value={maxHeight}
+                onChange={(event) => {
+                  setMaxHeight(event.target.value);
+                }}
+              />
+              <p className="hint">What is below this height is not captured.</p>
+            </div>
+          </div>
         </fieldset>
 
-        <fieldset>
-          <legend>How much of a page is captured</legend>
-          <label htmlFor={ids.elements}>Elements per page (20 to 1000)</label>
-          <input
-            id={ids.elements}
-            type="number"
-            min={20}
-            max={1000}
-            value={maxElements}
-            onChange={(event) => {
-              setMaxElements(event.target.value);
-            }}
-          />
-          <label htmlFor={ids.height}>Height in pixels (1000 to 50000)</label>
-          <input
-            id={ids.height}
-            type="number"
-            min={1000}
-            max={50000}
-            value={maxHeight}
-            onChange={(event) => {
-              setMaxHeight(event.target.value);
-            }}
-          />
-        </fieldset>
-
-        <button type="submit">Save the settings</button>
+        <div className="form-foot">
+          <button type="submit">Save the settings</button>
+        </div>
       </form>
     </section>
   );

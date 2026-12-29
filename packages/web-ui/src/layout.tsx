@@ -1,4 +1,11 @@
-import { NavLink, Outlet, useLoaderData, useMatch, useNavigate } from "react-router";
+import {
+  NavLink,
+  Outlet,
+  ScrollRestoration,
+  useLoaderData,
+  useMatch,
+  useNavigate,
+} from "react-router";
 import type { Project, RunSummary } from "@flawdot/core-model";
 
 /** What the side bar shows besides the three places: the site that was analyzed last and its latest analyses. */
@@ -155,6 +162,8 @@ export function Layout() {
       <main id="main" className="screen" tabIndex={-1}>
         <Outlet />
       </main>
+      {/* A screen opens at its top, and going back brings the place that was left. */}
+      <ScrollRestoration />
     </div>
   );
 }
