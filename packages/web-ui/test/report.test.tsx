@@ -101,6 +101,52 @@ describe("the report", () => {
     expect(screen.queryByText("Low contrast")).toBeNull();
   });
 
+  it("groups the captures by page: a row for each page, and in it a button for each viewport", async () => {
+    const grouped = () =>
+      reportOf([
+        page([item(contrast)], { url: "https://example.com/" }),
+        page([item(tiny)], { url: "https://example.com/", viewport: "mobile" }),
+        page([], { url: "https://example.com/about" }),
+      ]);
+    await open(fakeApi({ report: () => Promise.resolve(grouped()) }));
+    const nav = screen.getByRole("navigation", { name: "Pages of the report" });
+    const rows = within(nav).getAllByRole("listitem");
+    expect(rows).toHaveLength(2);
+    const viewports = rows.map((row) =>
+      within(row)
+        .getAllByRole("button")
+        .map((button) => button.textContent?.replace(/\s+/g, " ").trim()),
+    );
+    // Each button names the page, the viewport and how many problems there are (the ones that are not ignored).
+    expect(viewports).toEqual([
+      ["/ · Desktop 1 problem", "/ · Mobile 1 problem"],
+      ["/about · Desktop 0 problems"],
+    ]);
+    expect(within(rows[0] as HTMLElement).getByText("/", { selector: ".page-name" })).toBeTruthy();
+  });
+
+  it("says how many pages and captures there are, and finds a page by what is typed when there are many", async () => {
+    const many = reportOf(
+      ["a", "b", "c", "d", "e", "f", "g"].map((name) =>
+        page([], { url: `https://example.com/${name}` }),
+      ),
+    );
+    await open(fakeApi({ report: () => Promise.resolve(many) }));
+    const nav = screen.getByRole("navigation", { name: "Pages of the report" });
+    expect(within(nav).getByText("7 pages · 7 captures")).toBeTruthy();
+    const box = within(nav).getByRole("searchbox", { name: "Find a page" });
+    fireEvent.change(box, { target: { value: "E" } });
+    expect(within(nav).getAllByRole("listitem")).toHaveLength(1);
+    fireEvent.change(box, { target: { value: "zzz" } });
+    expect(within(nav).queryAllByRole("listitem")).toHaveLength(0);
+    expect(within(nav).getByText("No page matches that.")).toBeTruthy();
+  });
+
+  it("offers no search for a few pages", async () => {
+    await open();
+    expect(screen.queryByRole("searchbox", { name: "Find a page" })).toBeNull();
+  });
+
   it("says why a page that failed has no problems, in the message of the server", async () => {
     await open(fakeApi(), "?page=2");
     expect(screen.getByRole("alert").textContent).toBe("The page took too long.");

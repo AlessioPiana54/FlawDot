@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLoaderData, useRevalidator, useSearchParams } from "react-router";
 import {
   CATEGORIES,
@@ -18,6 +18,19 @@ const FORMATS = [
   { id: "markdown", label: "Markdown with prompts" },
   { id: "png", label: "Annotated pictures" },
 ] as const;
+
+/** The captures of the report grouped by page, in the order of the report; `at` is the place of each one in it. */
+function pagesOf(
+  pages: ReportData["pages"],
+): { url: string; items: { entry: ReportData["pages"][number]; at: number }[] }[] {
+  const groups: { url: string; items: { entry: ReportData["pages"][number]; at: number }[] }[] = [];
+  pages.forEach((entry, at) => {
+    const group = groups.find((one) => one.url === entry.url);
+    if (group === undefined) groups.push({ url: entry.url, items: [{ entry, at }] });
+    else group.items.push({ entry, at });
+  });
+  return groups;
+}
 
 const SOURCES = ["rule", "ai"] as const;
 
@@ -49,6 +62,8 @@ export function Report({ api }: { api: ApiClient }) {
   const revalidator = useRevalidator();
   const [params, setParams] = useSearchParams();
   const [note, setNote] = useState<string | null>(null);
+  const [find, setFind] = useState("");
+  const listRef = useRef<HTMLUListElement>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [reason, setReason] = useState<(typeof REASONS)[number]["id"]>("false_positive");
   const [exported, setExported] = useState<
@@ -64,6 +79,14 @@ export function Report({ api }: { api: ApiClient }) {
   const index =
     Number.isInteger(asked) && asked >= 0 && asked < report.pages.length ? asked : firstDone;
   const page = report.pages[index];
+
+  // A long list shows the page that is open: it is brought to the middle of the box, and the page itself does not move.
+  useEffect(() => {
+    const list = listRef.current;
+    const open = list?.querySelector<HTMLElement>('[aria-current="true"]')?.closest("li");
+    if (list === null || open === null || open === undefined) return;
+    list.scrollTop = Math.max(0, open.offsetTop - list.clientHeight / 2 + open.offsetHeight / 2);
+  }, [index]);
   const category = isOf<Category>(CATEGORIES, params.get("cat")) ? params.get("cat") : null;
   const severity = isOf<Severity>(SEVERITIES, params.get("sev")) ? params.get("sev") : null;
   const source = isOf<(typeof SOURCES)[number]>(SOURCES, params.get("src"))
@@ -198,22 +221,81 @@ export function Report({ api }: { api: ApiClient }) {
       {problem === null ? null : <p role="alert">{problem}</p>}
 
       <nav aria-label="Pages of the report">
-        <ul className="page-picks">
-          {report.pages.map((entry, at) => (
-            <li key={`${entry.url} ${entry.viewport}`}>
-              <button
-                type="button"
-                className={at === index ? "" : "quiet"}
-                aria-current={at === index ? "true" : undefined}
-                onClick={() => {
-                  change({ page: String(at), finding: null });
-                }}
-              >
-                {pageLabel(entry.url)} · {labels.viewport[entry.viewport]}
-              </button>
-            </li>
-          ))}
-        </ul>
+        {(() => {
+          const groups = pagesOf(report.pages);
+          const shown = groups.filter((group) =>
+            pageLabel(group.url).toLowerCase().includes(find.trim().toLowerCase()),
+          );
+          return (
+            <>
+              <div className="page-tools">
+                <p className="meta">
+                  {String(groups.length)} {groups.length === 1 ? "page" : "pages"} ·{" "}
+                  {String(report.pages.length)} {report.pages.length === 1 ? "capture" : "captures"}
+                </p>
+                {groups.length > 5 ? (
+                  <label className="page-find">
+                    <span className="visually-hidden">Find a page</span>
+                    <input
+                      type="search"
+                      placeholder="Find a page…"
+                      value={find}
+                      onChange={(event) => {
+                        setFind(event.target.value);
+                      }}
+                    />
+                  </label>
+                ) : null}
+              </div>
+              {/* One row for each page and, in it, one button for each viewport: a site of many pages stays readable, and
+                  the list scrolls (and takes the focus, to be scrolled with the keyboard) when it is long. */}
+              <ul className="page-list" tabIndex={0} ref={listRef}>
+                {shown.map((group) => (
+                  <li key={group.url}>
+                    <span className="page-name" title={group.url}>
+                      {pageLabel(group.url)}
+                    </span>
+                    <span className="page-views">
+                      {group.items.map(({ entry, at }) => {
+                        const problems = entry.findings.filter((one) => !one.ignored).length;
+                        return (
+                          <button
+                            key={entry.viewport}
+                            type="button"
+                            className={at === index ? "" : "quiet"}
+                            aria-current={at === index ? "true" : undefined}
+                            onClick={() => {
+                              change({ page: String(at), finding: null });
+                            }}
+                          >
+                            <span className="visually-hidden">{pageLabel(group.url)} · </span>
+                            {labels.viewport[entry.viewport]}{" "}
+                            {entry.status === "done" ? (
+                              <span className="count">
+                                {String(problems)}
+                                <span className="visually-hidden">
+                                  {problems === 1 ? " problem" : " problems"}
+                                </span>
+                              </span>
+                            ) : (
+                              <span className="count off">
+                                {entry.status === "failed" ? "!" : "—"}
+                                <span className="visually-hidden">
+                                  {entry.status === "failed" ? " failed" : " not analyzed"}
+                                </span>
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {shown.length === 0 ? <p role="status">No page matches that.</p> : null}
+            </>
+          );
+        })()}
       </nav>
 
       {page.status !== "done" ? (

@@ -32,6 +32,14 @@ afterAll(() => {
 });
 
 describe("the built interface", () => {
+  it("has an icon for the tab of the browser, named in the page and served by the server", async () => {
+    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg"');
+    const icon = await ask("/favicon.svg");
+    expect(icon.status).toBe(200);
+    expect(icon.headers.get("content-type")).toContain("image/svg+xml");
+    expect(await icon.text()).toContain("<svg");
+  });
+
   it("carries the styles of the report view: the plate, the legend and the cards", () => {
     const css = readdirSync(join(out, "assets"))
       .filter((name) => name.endsWith(".css"))

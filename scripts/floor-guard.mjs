@@ -122,38 +122,7 @@ const scan = (baseRef) => {
   for (const f of deleted) if (isTest(f)) flag("test-deleted", f, "file deleted");
   // Assertions that were removed with the user's ok (docs/CONSTRAINTS.md section 7): the exact file and the exact
   // line. Anything else that is removed is still a violation. An entry goes when its branch is merged.
-  const APPROVED_REMOVED_ASSERTIONS = [
-    // E13, approved by the user on 2026-12-29 (the cost of an answer): the reply of the transport now carries the tokens.
-    {
-      file: "packages/ai-provider/test/anthropic-transport.test.ts",
-      text: 'expect(reply).toEqual({ stopReason: "end_turn", text: \'{"findings":[]}\' });',
-    },
-    {
-      file: "packages/ai-provider/test/anthropic-transport.test.ts",
-      text: 'expect(await transport.send(CALL, signal)).toEqual({ stopReason: "refusal", text: "" });',
-    },
-    // E12, approved by the user on 2026-12-29: the texts of New analysis and Running now say what the prototype says.
-    {
-      file: "packages/web-ui/test/new-analysis.test.tsx",
-      text: "expect(screen.getByText(/2 captures, about 1 min/)).toBeTruthy();",
-    },
-    {
-      file: "packages/web-ui/test/new-analysis.test.tsx",
-      text: 'expect((screen.getByLabelText("Address") as HTMLInputElement).value).toBe(',
-    },
-    {
-      file: "packages/web-ui/test/new-analysis.test.tsx",
-      text: 'expect(await screen.findByRole("heading", { name: "The analysis is running" })).toBeTruthy();',
-    },
-    {
-      file: "packages/web-ui/test/running.test.tsx",
-      text: 'expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The analysis is running");',
-    },
-    {
-      file: "packages/web-ui/test/running.test.tsx",
-      text: 'expect(screen.getByRole("button", { name: "Cancel analysis" })).toBeTruthy();',
-    },
-  ];
+  const APPROVED_REMOVED_ASSERTIONS = [];
   const isApprovedRemoval = (f, text) =>
     APPROVED_REMOVED_ASSERTIONS.some((a) => a.file === f && a.text === text.trim());
   // A line that moved to ANOTHER test file in the same diff (a test file split in two) is not a lowered bar: each

@@ -64,6 +64,13 @@ describe("FindingCard", () => {
     expect(element?.querySelector("code")?.textContent).toBe("#e1");
   });
 
+  it("keeps the name of the element inside its quotes and the space outside them", () => {
+    render(<FindingCard item={item(finding(1, "low"), { name: "Buy now" })} labels={en} />);
+    const element = screen.getByText("Element").nextElementSibling;
+    expect(element?.querySelector("q")?.textContent).toBe("Buy now");
+    expect(element?.querySelector("q")?.nextSibling?.textContent).toBe(" ");
+  });
+
   it("does not count a single element, and rounds the confidence to the nearest percent", () => {
     const { container } = render(
       <FindingCard item={item(finding(1, "low", { count: 1, ai: 0.726 }))} labels={en} />,

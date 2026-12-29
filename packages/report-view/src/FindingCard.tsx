@@ -94,7 +94,11 @@ export function FindingCard({
           <>
             <dt>{labels.finding.element}</dt>
             <dd dir="auto">
-              {item.name === undefined ? null : <q>{item.name} </q>}
+              {item.name === undefined ? null : (
+                <>
+                  <q>{item.name}</q>{" "}
+                </>
+              )}
               <code>{finding.location.selector}</code>
               {finding.location.count > 1 ? (
                 <span> {fmt(labels.finding.elements, { n: finding.location.count })}</span>

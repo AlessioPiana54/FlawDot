@@ -4,6 +4,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["packages/*/test/**/*.test.{ts,tsx}"],
+    setupFiles: ["./vitest.setup.ts"],
     // B1-B6 of docs/CONSTRAINTS.md section 4. `pnpm bench` runs them; `vitest run` and `check:task` do not.
     benchmark: { include: ["packages/*/bench/**/*.bench.ts"] },
     coverage: {

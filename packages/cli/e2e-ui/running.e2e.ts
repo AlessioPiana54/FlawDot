@@ -33,10 +33,16 @@ describe("the screen of a run that goes on", () => {
     await view.waitFor({ timeout: 60_000 });
     await expectNoSeriousViolations(page, "Running with a capture done");
     const where = (await view.textContent()) ?? "";
+    // The screen of the run is long when there are many captures: the report opens at its top all the same.
+    await page.evaluate(() => {
+      document.body.style.minHeight = "4000px";
+      window.scrollTo(0, 800);
+    });
     await view.click();
 
     await page.getByRole("heading", { name: /^Report for/ }).waitFor();
     expect(page.url()).toMatch(/\/runs\/[^/?]+\?page=\d+/);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
     // The page that is open is the one that the link named: its path and its viewport.
     const named = /(https?:\/\/[^\s,]+), (Desktop|Mobile)/.exec(where);
     expect(named).not.toBeNull();
@@ -44,8 +50,9 @@ describe("the screen of a run that goes on", () => {
     const picked = page
       .getByRole("navigation", { name: "Pages of the report" })
       .locator('[aria-current="true"]');
-    expect((await picked.textContent())?.replace(/\s+/g, " ").trim()).toBe(
-      `${path} · ${named?.[2] ?? ""}`,
+    // The button says the page and the viewport first, then how many problems there are.
+    expect(((await picked.textContent()) ?? "").replace(/\s+/g, " ").trim()).toMatch(
+      new RegExp(`^${path.replace(/[/.]/g, (one) => `\\${one}`)} · ${named?.[2] ?? ""}`),
     );
   });
 });
