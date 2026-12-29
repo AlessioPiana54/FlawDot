@@ -6,20 +6,55 @@
     "types": ["node"],
     "resolveJsonModule": true
   },
-  "include": ["src", "test", "e2e", "tsdown.config.ts", "vitest.e2e.config.ts", "package.json"],
+  "include": [
+    "src",
+    "test",
+    "e2e",
+    "tsdown.config.ts",
+    "vitest.e2e.config.ts",
+    "package.json",
+    "record",
+    "vitest.record.config.ts"
+  ],
   "references": [
-    { "path": "../core-model" },
-    { "path": "../kernel" },
-    { "path": "../capture" },
-    { "path": "../discovery" },
-    { "path": "../exporters" },
-    { "path": "../web-server" },
-    { "path": "../ai-provider" },
-    { "path": "../analyzer-ai" },
-    { "path": "../analyzer-rules" },
-    { "path": "../annotation" },
-    { "path": "../storage" },
-    { "path": "../test-support" },
-    { "path": "../mcp-server" }
+    {
+      "path": "../core-model"
+    },
+    {
+      "path": "../kernel"
+    },
+    {
+      "path": "../capture"
+    },
+    {
+      "path": "../discovery"
+    },
+    {
+      "path": "../exporters"
+    },
+    {
+      "path": "../web-server"
+    },
+    {
+      "path": "../ai-provider"
+    },
+    {
+      "path": "../analyzer-ai"
+    },
+    {
+      "path": "../analyzer-rules"
+    },
+    {
+      "path": "../annotation"
+    },
+    {
+      "path": "../storage"
+    },
+    {
+      "path": "../test-support"
+    },
+    {
+      "path": "../mcp-server"
+    }
   ]
 }

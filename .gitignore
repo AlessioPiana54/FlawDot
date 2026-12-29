@@ -28,6 +28,7 @@ node_modules/
 # Build output
 dist/
 ui-dist/
+recorded-fixtures/
 build/
 out/
 .astro/

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { request } from "node:http";
 import { defaultSettings, type SecretStore } from "@flawdot/core-model";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { composeWeb } from "../src/compose-web.js";
+import { composeWeb, probeWithAnthropic } from "../src/compose-web.js";
 import type { CoreGraph } from "../src/compose-core.js";
 import { main } from "../src/main.js";
 import { fakeIo, type FakeIo } from "./support/io.js";
@@ -328,5 +328,39 @@ describe("when something does not close", () => {
     stuck.signal();
     expect(await running).toBe(0);
     stuck.cleanup();
+  });
+});
+
+describe("the test of a key", () => {
+  const answer = (status: number, body: unknown) =>
+    (() =>
+      Promise.resolve(
+        new Response(JSON.stringify(body), {
+          status,
+          headers: { "content-type": "application/json" },
+        }),
+      )) as unknown as typeof fetch;
+  const VALUE = ["a", "value", "for", "the", "tests"].join("-");
+
+  it("says valid for a key that the service counts with, and rejected for one that it refuses", async () => {
+    const baseURL = "http://fake.invalid";
+    expect(
+      await probeWithAnthropic(VALUE, { fetch: answer(200, { input_tokens: 5 }), baseURL }),
+    ).toBe("valid");
+    const refused = answer(401, {
+      type: "error",
+      error: { type: "authentication_error", message: "no" },
+    });
+    expect(await probeWithAnthropic(VALUE, { fetch: refused, baseURL })).toBe("rejected");
+  });
+
+  it("does not take a service that is down for a key that is wrong: the failure is passed on", async () => {
+    const down = (() => Promise.reject(new TypeError("fetch failed"))) as unknown as typeof fetch;
+    await expect(
+      probeWithAnthropic(VALUE, { fetch: down, baseURL: "http://fake.invalid" }),
+    ).rejects.toMatchObject({
+      code: "INTERNAL",
+      retryable: true,
+    });
   });
 });
