@@ -102,22 +102,30 @@ function legendOf(legend: PlacedLegend, theme: MarkTheme, scale: number): string
 }
 
 /**
- * The marks as an SVG exactly as big as the image. From the back to the front: the frames of the elements, the arrows,
- * the discs with their rings, the numbers, and the legend of the three sizes if the layout found room for it.
+ * The shapes of the marks, without the `<svg>` tag around them. From the back to the front: the frames of the
+ * elements, the arrows, the discs with their rings, the numbers, and the legend of the three sizes if the layout found
+ * room for it. The report puts this same text inside its own `<svg>`, so its circles are the ones of the PNG.
  */
-export function renderMarksSvg(
+export function renderMarksBody(
   { marks, legend }: Annotation,
   image: LayoutImage,
   theme: MarkTheme,
 ): string {
   const s = image.scale;
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${n(image.width)}" height="${n(image.height)}" viewBox="0 0 ${n(image.width)} ${n(image.height)}">`,
     ...marks.map((mark) => brackets(mark, theme, s)),
     ...marks.map((mark) => arrow(mark, theme, s)),
     ...marks.map((mark) => disc(mark, theme)),
     ...marks.map((mark) => numeral(mark, theme, s)),
     legend === null ? "" : legendOf(legend, theme, s),
-    "</svg>",
   ].join("");
+}
+
+/** The marks as an SVG exactly as big as the image. */
+export function renderMarksSvg(
+  annotation: Annotation,
+  image: LayoutImage,
+  theme: MarkTheme,
+): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(image.width)}" height="${n(image.height)}" viewBox="0 0 ${n(image.width)} ${n(image.height)}">${renderMarksBody(annotation, image, theme)}</svg>`;
 }

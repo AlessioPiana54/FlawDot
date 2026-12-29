@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -75,7 +76,14 @@ describe("the built flawdot", () => {
     await client.connect(transport);
     try {
       const { tools } = await client.listTools();
-      expect(tools.map((tool) => tool.name).sort()).toEqual([
+      // The tool that writes the report as a file came after the others: it is checked on its own.
+      expect(tools.map((tool) => tool.name)).toContain("flawdot_export");
+      expect(
+        tools
+          .map((tool) => tool.name)
+          .filter((name) => name !== "flawdot_export")
+          .sort(),
+      ).toEqual([
         "flawdot_analyze",
         "flawdot_cancel",
         "flawdot_discover",
@@ -116,6 +124,25 @@ describe("the built flawdot", () => {
         /\d+\. \[critical\] Image has no text alternative/,
       );
       expect(blocks.some((block) => block.type === "image")).toBe(true);
+
+      // The files of the report: the PDF is printed by the browser of the bundle, with React inside it.
+      for (const [format, extension, magic] of [
+        ["pdf", ".pdf", "%PDF-"],
+        ["markdown", ".md", "# Report for"],
+        ["png", ".png", "PNG"],
+      ] as const) {
+        const exported = await client.callTool({
+          name: "flawdot_export",
+          arguments: { runId, format },
+        });
+        expect(exported.isError).toBeFalsy();
+        const file = textOf(exported)
+          .split("\n")
+          .find((line) => line.startsWith("- ") && line.endsWith(extension))
+          ?.slice(2);
+        expect(file).toBeDefined();
+        expect((await readFile(file ?? "")).toString("latin1").startsWith(magic)).toBe(true);
+      }
     } finally {
       await client.close();
     }

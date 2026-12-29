@@ -1,4 +1,4 @@
-import type { AiMode, PageTarget, SettingsRepository } from "@flawdot/core-model";
+import type { AiMode, ExporterPlugin, PageTarget, SettingsRepository } from "@flawdot/core-model";
 import type { FlawDot } from "@flawdot/kernel";
 import type { RequestInbox } from "./request-queue.js";
 import type { Log } from "./result.js";
@@ -60,4 +60,9 @@ export interface McpServerDeps {
   readonly nextWaitMs?: number;
   /** Keeps the pages that discovery found, so that a server started later can analyze them. With none, they last as long as the server runs. */
   readonly discoveryStore?: DiscoveryStore;
+  /**
+   * The exporters that write the report as a file, by format. `flawdot_export` is in the list of tools only when there are
+   * some: the one that builds the server knows which files it can make (a PDF needs a browser).
+   */
+  readonly exporters?: Readonly<Partial<Record<ExporterPlugin["id"], ExporterPlugin>>>;
 }

@@ -81,6 +81,12 @@ export const reportPageSchema = z.object({
   templateKey: z.string().min(1),
   templateSize: z.int().positive(),
   viewport: viewportNameSchema,
+  /**
+   * The width in CSS pixels of the viewport that the page was captured with. The screenshot is this wide times the pixel
+   * ratio, so the screen works out the density of the picture from it. Absent in reports saved before it was written: the
+   * default width of the viewport is then the one to use.
+   */
+  viewportWidth: z.int().positive().optional(),
   status: z.enum(["done", "failed", "not_run"]),
   error: flawDotErrorShapeSchema.nullable(),
   screenshot: z

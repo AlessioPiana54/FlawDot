@@ -2,6 +2,7 @@ import type { ToolDefinition, ToolDeps } from "../tool.js";
 import { createAnalyzeTool } from "./analyze.js";
 import { createCancelTool } from "./cancel.js";
 import { createDiscoverTool } from "./discover.js";
+import { createExportTool } from "./export.js";
 import { createHistoryTool } from "./history.js";
 import { createLoginTool } from "./login.js";
 import { createNextTool } from "./next.js";
@@ -22,4 +23,5 @@ export const createTools = (deps: ToolDeps): ToolDefinition[] => [
   createSetFindingStateTool(deps),
   createCancelTool(deps),
   createLoginTool(deps),
+  ...(deps.exporters === undefined ? [] : [createExportTool(deps)]),
 ];

@@ -22,6 +22,9 @@ export default defineConfig({
       "tldts-core",
       "@modelcontextprotocol/server",
       "@modelcontextprotocol/core",
+      // The print view of the report (the PDF) is React rendered to a string: it goes inside, so `npx flawdot` has nothing more to install.
+      "react",
+      "react-dom",
     ],
   },
 });

@@ -27,6 +27,11 @@ function fakeCore(close: () => Promise<void> = () => Promise.resolve()) {
   const core: CoreGraph = {
     settings: { get: () => Promise.resolve(defaultSettings()) },
     discoveries: { save: () => Promise.resolve(), load: () => Promise.resolve(undefined) },
+    exporters: {
+      png: { id: "png", export: () => Promise.resolve({ files: [] }) },
+      pdf: { id: "pdf", export: () => Promise.resolve({ files: [] }) },
+      markdown: { id: "markdown", export: () => Promise.resolve({ files: [] }) },
+    },
     createKernel: () => ({
       analyze: () => ({
         runId: runId(1),

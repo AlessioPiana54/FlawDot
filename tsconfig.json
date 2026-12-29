@@ -36,6 +36,12 @@
     },
     {
       "path": "packages/discovery"
+    },
+    {
+      "path": "packages/report-view"
+    },
+    {
+      "path": "packages/exporters"
     }
   ]
 }

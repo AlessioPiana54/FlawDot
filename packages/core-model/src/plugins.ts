@@ -12,6 +12,7 @@ import type {
 } from "./domain.js";
 import type { FindingDraft } from "./finding.js";
 import type { ProjectId, RunId } from "./ids.js";
+import type { ReportData } from "./report.js";
 import type { AbortSignalLike } from "./ports.js";
 import type { CaptureLimits } from "./settings.js";
 
@@ -223,4 +224,36 @@ export interface AiProvider {
   /** It counts tokens through the API, so it is asynchronous. */
   estimate(requests: readonly AiAnalysisRequest[], tier: AiTier): Promise<CostEstimate>;
   run(request: AiAnalysisRequest, tier: AiTier, signal: AbortSignalLike): Promise<AiFulfillment>;
+}
+
+/** What to export. Without a page, the exporter takes every page of the report that it can. */
+export interface ExportOptions {
+  /** Only this page at this viewport. */
+  page?: { url: string; viewport: ViewportName };
+}
+
+/** A file that an export wrote, with its path in the exports folder of the run. */
+export interface ExportedFile {
+  path: string;
+  mediaType: string;
+}
+
+/** A page that an export could not give a file for, and why. */
+export interface SkippedPage {
+  url: string;
+  viewport: ViewportName;
+  reason: "failed" | "not_run" | "no_picture";
+}
+
+export interface ExportResult {
+  /** The files that were written, the main one first (the document, then the pictures). */
+  files: ExportedFile[];
+  /** The pages that have no picture or no result, when the export is made of pictures. */
+  skipped?: SkippedPage[];
+}
+
+/** Turns the report of a run into a file for a person: the picture, the document, the PDF. One exporter for each format. */
+export interface ExporterPlugin {
+  id: "png" | "pdf" | "markdown";
+  export(report: ReportData, options?: ExportOptions): Promise<ExportResult>;
 }

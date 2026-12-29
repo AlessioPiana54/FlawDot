@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="7553" viewBox="0 0 1040 7553" font-family="Atkinson Hyperlegible, Arial, sans-serif"><title>FlawDot module dependencies</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#648777"/></marker></defs><rect width="100%" height="100%" fill="white"/><text x="30" y="34" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/cli</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="8985" viewBox="0 0 1040 8985" font-family="Atkinson Hyperlegible, Arial, sans-serif"><title>FlawDot module dependencies</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#648777"/></marker></defs><rect width="100%" height="100%" fill="white"/><text x="30" y="34" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/cli</text>
 <text x="1010" y="34" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">8 modules</text>
 <path d="M520,92 C520,119 420,119 420,146" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>main.ts imports env.ts</title></path>
 <path d="M520,92 C520,119 620,119 620,146" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>main.ts imports run-mcp.ts</title></path>
-<path d="M620,182 C620,209 420,209 420,236" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>run-mcp.ts imports compose-mcp.ts</title></path>
 <path d="M620,182 C620,209 620,209 620,236" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>run-mcp.ts imports io.ts</title></path>
-<path d="M520,362 C520,389 620,389 620,416" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>compose-core.ts imports system.ts</title></path>
+<path d="M620,182 C620,209 420,209 420,236" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>run-mcp.ts imports compose-mcp.ts</title></path>
 <path d="M520,362 C520,389 420,389 420,416" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>compose-core.ts imports discovery-store.ts</title></path>
+<path d="M520,362 C520,389 620,389 620,416" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>compose-core.ts imports system.ts</title></path>
 <path d="M420,272 C420,299 520,299 520,326" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>compose-mcp.ts imports compose-core.ts</title></path>
 <rect x="432" y="56" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
 <text x="520" y="79" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">main.ts</text>
@@ -25,92 +25,97 @@
 <text x="620" y="439" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">system.ts</text>
 <path d="M30 485H1010" stroke="#cfdfd5"/>
 <text x="30" y="525" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/mcp-server</text>
-<text x="1010" y="525" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">25 modules</text>
-<path d="M120,943 C120,970 420,970 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding-target.ts imports format.ts</title></path>
-<path d="M520,943 C520,970 420,970 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>format-task.ts imports format.ts</title></path>
-<path d="M820,853 C820,880 720,880 720,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/next.ts imports wait.ts</title></path>
-<path d="M820,853 C820,880 520,880 520,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/next.ts imports format-task.ts</title></path>
-<path d="M820,853 C820,880 920,880 920,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/next.ts imports past-runs.ts</title></path>
-<path d="M920,943 C920,970 620,970 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>past-runs.ts imports tool.ts</title></path>
-<path d="M620,1033 C620,1060 520,1060 520,1087" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tool.ts imports discoveries.ts</title></path>
-<path d="M620,1033 C620,1060 320,1060 320,1087" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tool.ts imports runs.ts</title></path>
-<path d="M620,1033 C620,1060 720,1060 720,1087" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tool.ts imports logins.ts</title></path>
-<path d="M520,673 C520,700 820,700 820,727" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/cancel.ts</title></path>
-<path d="M520,673 C520,700 220,700 220,727" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/analyze.ts</title></path>
-<path d="M520,673 C520,700 420,700 420,727" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/discover.ts</title></path>
-<path d="M520,673 C520,700 620,700 620,727" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/history.ts</title></path>
-<path d="M620,853 C620,880 720,880 720,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/login.ts imports wait.ts</title></path>
-<path d="M220,853 C220,880 120,880 120,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/set-finding-state.ts imports finding-target.ts</title></path>
-<path d="M220,853 C220,880 320,880 320,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/set-finding-state.ts imports format-site.ts</title></path>
+<text x="1010" y="525" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">26 modules</text>
 <path d="M520,1123 C520,1150 520,1150 520,1177" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>discoveries.ts imports ports.ts</title></path>
-<path d="M320,943 C320,970 420,970 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>format-site.ts imports format.ts</title></path>
-<path d="M420,1033 C420,1060 320,1060 320,1087" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>format.ts imports runs.ts</title></path>
+<path d="M520,943 C520,970 420,970 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>past-runs.ts imports tool.ts</title></path>
+<path d="M420,1033 C420,1060 320,1060 320,1087" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tool.ts imports logins.ts</title></path>
+<path d="M420,1033 C420,1060 720,1060 720,1087" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tool.ts imports runs.ts</title></path>
+<path d="M420,1033 C420,1060 520,1060 520,1087" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tool.ts imports discoveries.ts</title></path>
+<path d="M320,853 C320,880 320,880 320,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/history.ts imports format-site.ts</title></path>
+<path d="M720,853 C720,880 920,880 920,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/login.ts imports wait.ts</title></path>
+<path d="M920,853 C920,880 720,880 720,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/next.ts imports format-task.ts</title></path>
+<path d="M920,853 C920,880 520,880 520,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/next.ts imports past-runs.ts</title></path>
+<path d="M920,853 C920,880 920,880 920,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/next.ts imports wait.ts</title></path>
+<path d="M120,853 C120,880 120,880 120,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/set-finding-state.ts imports finding-target.ts</title></path>
+<path d="M120,853 C120,880 320,880 320,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/set-finding-state.ts imports format-site.ts</title></path>
+<path d="M120,943 C120,970 620,970 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding-target.ts imports format.ts</title></path>
+<path d="M320,943 C320,970 620,970 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>format-site.ts imports format.ts</title></path>
+<path d="M720,943 C720,970 620,970 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>format-task.ts imports format.ts</title></path>
+<path d="M620,1033 C620,1060 720,1060 720,1087" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>format.ts imports runs.ts</title></path>
 <path d="M520,1213 C520,1240 620,1240 620,1267" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ports.ts imports result.ts</title></path>
 <path d="M520,1213 C520,1240 420,1240 420,1267" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ports.ts imports request-queue.ts</title></path>
-<path d="M520,583 C520,610 320,610 320,637" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>server.ts imports instructions.ts</title></path>
-<path d="M520,583 C520,610 520,610 520,637" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>server.ts imports tools/index.ts</title></path>
-<path d="M520,583 C520,610 720,610 720,637" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>server.ts imports confirm.ts</title></path>
-<path d="M620,763 C620,787 317,767 317,791 V878 C317,902 320,882 320,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/history.ts imports format-site.ts</title></path>
-<path d="M520,673 C520,697 517,677 517,701 V788 C517,812 620,792 620,817" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/login.ts</title></path>
-<path d="M520,673 C520,707 520,687 520,711 V778 C520,802 420,782 420,817" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/record-findings.ts</title></path>
-<path d="M520,673 C520,697 717,677 717,701 V788 C717,812 820,792 820,817" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/next.ts</title></path>
-<path d="M520,673 C520,707 320,687 320,711 V778 C320,802 220,782 220,817" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/set-finding-state.ts</title></path>
-<path d="M620,853 C620,877 417,857 417,881 V968 C417,992 420,972 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/login.ts imports format.ts</title></path>
-<path d="M620,853 C620,877 617,857 617,881 V968 C617,992 620,972 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/login.ts imports tool.ts</title></path>
-<path d="M420,853 C420,887 420,867 420,891 V958 C420,982 620,962 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/record-findings.ts imports tool.ts</title></path>
-<path d="M220,853 C220,877 217,857 217,881 V968 C217,992 620,972 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/set-finding-state.ts imports tool.ts</title></path>
-<path d="M220,763 C220,787 323,767 323,791 V878 C323,902 320,882 320,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/analyze.ts imports format-site.ts</title></path>
-<path d="M820,763 C820,797 720,777 720,801 V868 C720,892 320,872 320,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/cancel.ts imports format-site.ts</title></path>
-<path d="M820,763 C820,787 917,767 917,791 V878 C917,902 920,882 920,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/cancel.ts imports past-runs.ts</title></path>
-<path d="M420,763 C420,787 326,767 326,791 V878 C326,902 320,882 320,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/discover.ts imports format-site.ts</title></path>
-<path d="M620,763 C620,787 1019,767 1019,791 V968 C1019,992 620,972 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/history.ts imports tool.ts</title></path>
-<path d="M220,763 C220,787 15,767 15,791 V968 C15,992 620,972 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/analyze.ts imports tool.ts</title></path>
-<path d="M420,763 C420,797 18,777 18,801 V958 C18,982 620,962 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/discover.ts imports tool.ts</title></path>
-<path d="M720,673 C720,707 1022,687 1022,711 V958 C1022,982 620,962 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>confirm.ts imports tool.ts</title></path>
+<path d="M520,583 C520,610 320,610 320,637" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>server.ts imports confirm.ts</title></path>
+<path d="M520,583 C520,610 520,610 520,637" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>server.ts imports instructions.ts</title></path>
+<path d="M520,583 C520,610 720,610 720,637" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>server.ts imports tools/index.ts</title></path>
+<path d="M720,673 C720,700 420,700 420,727" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/discover.ts</title></path>
+<path d="M720,673 C720,700 620,700 620,727" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/cancel.ts</title></path>
+<path d="M720,673 C720,700 820,700 820,727" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/export.ts</title></path>
+<path d="M720,673 C720,700 220,700 220,727" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/analyze.ts</title></path>
+<path d="M220,763 C220,787 217,767 217,791 V878 C217,902 320,882 320,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/analyze.ts imports format-site.ts</title></path>
+<path d="M420,763 C420,787 417,767 417,791 V878 C417,902 320,882 320,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/discover.ts imports format-site.ts</title></path>
+<path d="M320,853 C320,887 420,867 420,891 V958 C420,982 420,962 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/history.ts imports tool.ts</title></path>
+<path d="M720,853 C720,877 617,857 617,881 V968 C617,992 420,972 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/login.ts imports tool.ts</title></path>
+<path d="M720,853 C720,887 620,867 620,891 V958 C620,982 620,962 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/login.ts imports format.ts</title></path>
+<path d="M520,853 C520,877 423,857 423,881 V968 C423,992 420,972 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/record-findings.ts imports tool.ts</title></path>
+<path d="M120,853 C120,887 220,867 220,891 V958 C220,982 420,962 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/set-finding-state.ts imports tool.ts</title></path>
+<path d="M620,763 C620,787 623,767 623,791 V878 C623,902 320,882 320,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/cancel.ts imports format-site.ts</title></path>
+<path d="M620,763 C620,787 626,767 626,791 V878 C626,902 520,882 520,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/cancel.ts imports past-runs.ts</title></path>
+<path d="M820,763 C820,787 817,767 817,791 V878 C817,902 520,882 520,907" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/export.ts imports past-runs.ts</title></path>
+<path d="M720,673 C720,697 117,677 117,701 V788 C117,812 120,792 120,817" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/set-finding-state.ts</title></path>
+<path d="M720,673 C720,697 317,677 317,701 V788 C317,812 320,792 320,817" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/history.ts</title></path>
+<path d="M720,673 C720,697 717,677 717,701 V788 C717,812 720,792 720,817" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/login.ts</title></path>
+<path d="M720,673 C720,697 917,677 917,701 V788 C917,812 920,792 920,817" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/next.ts</title></path>
+<path d="M720,673 C720,697 517,677 517,701 V788 C517,812 520,792 520,817" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/index.ts imports tools/record-findings.ts</title></path>
+<path d="M220,763 C220,787 223,767 223,791 V968 C223,992 420,972 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/analyze.ts imports tool.ts</title></path>
+<path d="M420,763 C420,787 426,767 426,791 V968 C426,992 420,972 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/discover.ts imports tool.ts</title></path>
+<path d="M820,763 C820,797 820,777 820,801 V958 C820,982 620,962 620,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tools/export.ts imports format.ts</title></path>
+<path d="M320,673 C320,697 15,677 15,701 V968 C15,992 420,972 420,997" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>confirm.ts imports tool.ts</title></path>
 <rect x="432" y="547" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
 <text x="520" y="570" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">server.ts</text>
-<rect x="632" y="637" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="660" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">confirm.ts</text>
 <rect x="232" y="637" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="660" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">instructions.ts</text>
+<text x="320" y="660" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">confirm.ts</text>
 <rect x="432" y="637" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="660" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/index.ts</text>
+<text x="520" y="660" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">instructions.ts</text>
+<rect x="632" y="637" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="660" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/index.ts</text>
 <rect x="132" y="727" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
 <text x="220" y="750" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/analyze.ts</text>
-<rect x="732" y="727" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="820" y="750" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/cancel.ts</text>
+<rect x="532" y="727" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="750" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/cancel.ts</text>
 <rect x="332" y="727" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
 <text x="420" y="750" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/discover.ts</text>
-<rect x="532" y="727" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="750" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/history.ts</text>
-<rect x="532" y="817" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="840" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/login.ts</text>
-<rect x="732" y="817" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="820" y="840" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/next.ts</text>
-<rect x="332" y="817" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="840" text-anchor="middle" font-size="11.2" font-weight="400" fill="#182e24">tools/record-findings.ts</text>
-<rect x="132" y="817" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="220" y="840" text-anchor="middle" font-size="10.4" font-weight="400" fill="#182e24">tools/set-finding-state.ts</text>
+<rect x="732" y="727" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="750" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/export.ts</text>
+<rect x="232" y="817" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="840" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/history.ts</text>
+<rect x="632" y="817" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="840" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/login.ts</text>
+<rect x="832" y="817" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="920" y="840" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tools/next.ts</text>
+<rect x="432" y="817" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="840" text-anchor="middle" font-size="11.2" font-weight="400" fill="#182e24">tools/record-findings.ts</text>
+<rect x="32" y="817" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="120" y="840" text-anchor="middle" font-size="10.4" font-weight="400" fill="#182e24">tools/set-finding-state.ts</text>
 <rect x="32" y="907" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
 <text x="120" y="930" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">finding-target.ts</text>
 <rect x="232" y="907" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
 <text x="320" y="930" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">format-site.ts</text>
-<rect x="432" y="907" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="930" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">format-task.ts</text>
-<rect x="832" y="907" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="920" y="930" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">past-runs.ts</text>
 <rect x="632" y="907" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="930" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">wait.ts</text>
-<rect x="332" y="997" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="1020" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">format.ts</text>
+<text x="720" y="930" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">format-task.ts</text>
+<rect x="432" y="907" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="930" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">past-runs.ts</text>
+<rect x="832" y="907" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="920" y="930" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">wait.ts</text>
 <rect x="532" y="997" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="1020" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tool.ts</text>
+<text x="620" y="1020" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">format.ts</text>
+<rect x="332" y="997" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="1020" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tool.ts</text>
 <rect x="432" y="1087" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
 <text x="520" y="1110" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">discoveries.ts</text>
-<rect x="632" y="1087" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="1110" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">logins.ts</text>
 <rect x="232" y="1087" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="1110" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">runs.ts</text>
+<text x="320" y="1110" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">logins.ts</text>
+<rect x="632" y="1087" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="1110" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">runs.ts</text>
 <rect x="432" y="1177" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
 <text x="520" y="1200" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ports.ts</text>
 <rect x="332" y="1267" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
@@ -118,592 +123,723 @@
 <rect x="532" y="1267" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
 <text x="620" y="1290" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">result.ts</text>
 <path d="M30 1336H1010" stroke="#cfdfd5"/>
-<text x="30" y="1376" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/kernel</text>
-<text x="1010" y="1376" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">27 modules</text>
-<path d="M620,1614 C620,1641 820,1641 820,1668" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>login.ts imports run.ts</title></path>
-<path d="M320,2064 C320,2091 620,2091 620,2118" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ai-session.ts imports limiter.ts</title></path>
-<path d="M520,2064 C520,2091 420,2091 420,2118" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>compare.ts imports number-visible.ts</title></path>
-<path d="M420,1434 C420,1461 720,1461 720,1488" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports finding-state.ts</title></path>
-<path d="M420,1434 C420,1461 520,1461 520,1488" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports cancel-run.ts</title></path>
-<path d="M420,1434 C420,1461 320,1461 320,1488" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports estimate.ts</title></path>
-<path d="M420,1614 C420,1641 820,1641 820,1668" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>history.ts imports run.ts</title></path>
-<path d="M520,1794 C520,1821 520,1821 520,1848" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>load-report.ts imports kept-findings.ts</title></path>
-<path d="M520,1794 C520,1821 720,1821 720,1848" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>load-report.ts imports liveness.ts</title></path>
-<path d="M720,1974 C720,2001 520,2001 520,2028" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>report.ts imports compare.ts</title></path>
-<path d="M720,1974 C720,2001 720,2001 720,2028" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>report.ts imports report-groups.ts</title></path>
-<path d="M820,1614 C820,1641 820,1641 820,1668" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>retry.ts imports run.ts</title></path>
-<path d="M820,1704 C820,1731 520,1731 520,1758" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>run.ts imports load-report.ts</title></path>
-<path d="M820,1704 C820,1731 320,1731 320,1758" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>run.ts imports scheduler.ts</title></path>
-<path d="M820,1704 C820,1731 720,1731 720,1758" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>run.ts imports event-channel.ts</title></path>
-<path d="M320,1794 C320,1821 320,1821 320,1848" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>scheduler.ts imports errors.ts</title></path>
-<path d="M220,1614 C220,1641 220,1641 220,1668" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>steps.ts imports dedupe.ts</title></path>
-<path d="M220,1614 C220,1641 420,1641 420,1668" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>steps.ts imports names.ts</title></path>
-<path d="M220,1614 C220,1641 620,1641 620,1668" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>steps.ts imports ai-analysis.ts</title></path>
-<path d="M320,1974 C320,2001 320,2001 320,2028" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>task.ts imports ai-session.ts</title></path>
-<path d="M620,1704 C620,1728 417,1708 417,1732 V1819 C417,1843 320,1823 320,1848" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ai-analysis.ts imports errors.ts</title></path>
-<path d="M520,1974 C520,1998 617,1978 617,2002 V2089 C617,2113 620,2093 620,2118" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pool.ts imports limiter.ts</title></path>
-<path d="M520,1524 C520,1548 517,1528 517,1552 V1639 C517,1663 820,1643 820,1668" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>cancel-run.ts imports run.ts</title></path>
-<path d="M720,1524 C720,1548 717,1528 717,1552 V1639 C717,1663 820,1643 820,1668" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding-state.ts imports run.ts</title></path>
-<path d="M420,1434 C420,1458 217,1438 217,1462 V1549 C217,1573 220,1553 220,1578" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports steps.ts</title></path>
-<path d="M420,1434 C420,1468 420,1448 420,1472 V1539 C420,1563 420,1543 420,1578" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports history.ts</title></path>
-<path d="M420,1434 C420,1458 817,1438 817,1462 V1549 C817,1573 820,1553 820,1578" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports retry.ts</title></path>
-<path d="M420,1434 C420,1468 620,1448 620,1472 V1539 C620,1563 620,1543 620,1578" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports login.ts</title></path>
-<path d="M520,1794 C520,1818 623,1798 623,1822 V1909 C623,1933 720,1913 720,1938" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>load-report.ts imports report.ts</title></path>
-<path d="M320,1794 C320,1828 220,1808 220,1832 V1899 C220,1923 320,1903 320,1938" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>scheduler.ts imports task.ts</title></path>
-<path d="M320,1794 C320,1818 423,1798 423,1822 V1909 C423,1933 520,1913 520,1938" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>scheduler.ts imports pool.ts</title></path>
-<path d="M620,1704 C620,1728 426,1708 426,1732 V1999 C426,2023 320,2003 320,2028" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ai-analysis.ts imports ai-session.ts</title></path>
-<path d="M220,1614 C220,1638 117,1618 117,1642 V1909 C117,1933 320,1913 320,1938" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>steps.ts imports task.ts</title></path>
-<path d="M320,1524 C320,1558 120,1538 120,1562 V1989 C120,2013 320,1993 320,2028" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>estimate.ts imports ai-session.ts</title></path>
-<path d="M220,1614 C220,1638 123,1618 123,1642 V2089 C123,2113 420,2093 420,2118" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>steps.ts imports number-visible.ts</title></path>
-<rect x="332" y="1398" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="420" y="1421" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">flawdot.ts</text>
-<rect x="532" y="1398" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="1421" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">no-ai-fulfiller.ts</text>
-<rect x="432" y="1488" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="1511" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">cancel-run.ts</text>
-<rect x="232" y="1488" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="1511" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">estimate.ts</text>
-<rect x="632" y="1488" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="1511" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">finding-state.ts</text>
+<text x="30" y="1376" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/exporters</text>
+<text x="1010" y="1376" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">9 modules</text>
+<path d="M420,1524 C420,1551 420,1551 420,1578" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>markdown-render.ts imports markdown-text.ts</title></path>
+<path d="M420,1524 C420,1551 620,1551 620,1578" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>markdown-render.ts imports pictures.ts</title></path>
+<path d="M320,1434 C320,1461 420,1461 420,1488" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>markdown.ts imports markdown-render.ts</title></path>
+<path d="M520,1434 C520,1461 620,1461 620,1488" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pdf-playwright.ts imports pdf.ts</title></path>
+<path d="M620,1614 C620,1641 420,1641 420,1668" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pictures.ts imports file-names.ts</title></path>
+<path d="M620,1614 C620,1641 620,1641 620,1668" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pictures.ts imports files.ts</title></path>
+<path d="M620,1524 C620,1548 517,1528 517,1552 V1639 C517,1663 420,1643 420,1668" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pdf.ts imports file-names.ts</title></path>
+<path d="M620,1524 C620,1548 717,1528 717,1552 V1639 C717,1663 620,1643 620,1668" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pdf.ts imports files.ts</title></path>
+<path d="M720,1434 C720,1468 720,1448 720,1472 V1539 C720,1563 620,1543 620,1578" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>png.ts imports pictures.ts</title></path>
+<rect x="232" y="1398" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="320" y="1421" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">markdown.ts</text>
+<rect x="432" y="1398" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="520" y="1421" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pdf-playwright.ts</text>
+<rect x="632" y="1398" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="720" y="1421" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">png.ts</text>
+<rect x="332" y="1488" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="1511" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">markdown-render.ts</text>
+<rect x="532" y="1488" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="1511" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pdf.ts</text>
 <rect x="332" y="1578" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="1601" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">history.ts</text>
+<text x="420" y="1601" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">markdown-text.ts</text>
 <rect x="532" y="1578" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="1601" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">login.ts</text>
-<rect x="732" y="1578" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="820" y="1601" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">retry.ts</text>
-<rect x="132" y="1578" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="220" y="1601" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">steps.ts</text>
-<rect x="532" y="1668" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="1691" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ai-analysis.ts</text>
-<rect x="132" y="1668" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="220" y="1691" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">dedupe.ts</text>
+<text x="620" y="1601" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pictures.ts</text>
 <rect x="332" y="1668" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="1691" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">names.ts</text>
-<rect x="732" y="1668" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="820" y="1691" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">run.ts</text>
-<rect x="632" y="1758" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="1781" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">event-channel.ts</text>
-<rect x="432" y="1758" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="1781" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">load-report.ts</text>
-<rect x="232" y="1758" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="1781" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">scheduler.ts</text>
-<rect x="232" y="1848" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="1871" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">errors.ts</text>
-<rect x="432" y="1848" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="1871" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">kept-findings.ts</text>
-<rect x="632" y="1848" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="1871" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">liveness.ts</text>
-<rect x="432" y="1938" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="1961" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pool.ts</text>
-<rect x="632" y="1938" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="1961" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">report.ts</text>
-<rect x="232" y="1938" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="1961" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">task.ts</text>
-<rect x="232" y="2028" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="2051" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ai-session.ts</text>
-<rect x="432" y="2028" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="2051" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">compare.ts</text>
-<rect x="632" y="2028" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="2051" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">report-groups.ts</text>
-<rect x="532" y="2118" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="2141" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">limiter.ts</text>
-<rect x="332" y="2118" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="2141" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">number-visible.ts</text>
-<path d="M30 2187H1010" stroke="#cfdfd5"/>
-<text x="30" y="2227" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/analyzer-ai</text>
-<text x="1010" y="2227" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">7 modules</text>
-<path d="M420,2465 C420,2492 520,2492 520,2519" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>build-requests.ts imports pack.ts</title></path>
-<path d="M620,2375 C620,2402 420,2402 420,2429" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>create-ai-analyzer.ts imports build-requests.ts</title></path>
-<path d="M620,2375 C620,2402 620,2402 620,2429" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>create-ai-analyzer.ts imports merge-tiles.ts</title></path>
-<path d="M420,2285 C420,2312 620,2312 620,2339" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analyzers.ts imports create-ai-analyzer.ts</title></path>
-<path d="M420,2285 C420,2312 420,2312 420,2339" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analyzers.ts imports pack.generated.ts</title></path>
-<path d="M420,2375 C420,2399 517,2379 517,2403 V2490 C517,2514 520,2494 520,2519" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pack.generated.ts imports pack.ts</title></path>
-<path d="M620,2285 C620,2319 520,2299 520,2323 V2480 C520,2504 520,2484 520,2519" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>parse-pack.ts imports pack.ts</title></path>
-<rect x="332" y="2249" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="420" y="2272" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">analyzers.ts</text>
-<rect x="532" y="2249" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="620" y="2272" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">parse-pack.ts</text>
-<rect x="532" y="2339" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="2362" text-anchor="middle" font-size="12.9" font-weight="400" fill="#182e24">create-ai-analyzer.ts</text>
-<rect x="332" y="2339" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="2362" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pack.generated.ts</text>
-<rect x="332" y="2429" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="2452" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">build-requests.ts</text>
-<rect x="532" y="2429" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="2452" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">merge-tiles.ts</text>
-<rect x="432" y="2519" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="2542" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pack.ts</text>
+<text x="420" y="1691" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">file-names.ts</text>
+<rect x="532" y="1668" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="1691" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">files.ts</text>
+<path d="M30 1737H1010" stroke="#cfdfd5"/>
+<text x="30" y="1777" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/kernel</text>
+<text x="1010" y="1777" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">27 modules</text>
+<path d="M520,2465 C520,2492 420,2492 420,2519" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>compare.ts imports number-visible.ts</title></path>
+<path d="M420,2015 C420,2042 820,2042 820,2069" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>history.ts imports run.ts</title></path>
+<path d="M520,2195 C520,2222 520,2222 520,2249" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>load-report.ts imports kept-findings.ts</title></path>
+<path d="M520,2195 C520,2222 720,2222 720,2249" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>load-report.ts imports liveness.ts</title></path>
+<path d="M320,2195 C320,2222 320,2222 320,2249" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>scheduler.ts imports errors.ts</title></path>
+<path d="M220,2015 C220,2042 620,2042 620,2069" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>steps.ts imports ai-analysis.ts</title></path>
+<path d="M220,2015 C220,2042 220,2042 220,2069" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>steps.ts imports dedupe.ts</title></path>
+<path d="M220,2015 C220,2042 420,2042 420,2069" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>steps.ts imports names.ts</title></path>
+<path d="M320,2375 C320,2402 320,2402 320,2429" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>task.ts imports ai-session.ts</title></path>
+<path d="M820,2015 C820,2042 820,2042 820,2069" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>retry.ts imports run.ts</title></path>
+<path d="M820,2105 C820,2132 520,2132 520,2159" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>run.ts imports load-report.ts</title></path>
+<path d="M820,2105 C820,2132 320,2132 320,2159" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>run.ts imports scheduler.ts</title></path>
+<path d="M820,2105 C820,2132 720,2132 720,2159" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>run.ts imports event-channel.ts</title></path>
+<path d="M420,1835 C420,1862 320,1862 320,1889" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports estimate.ts</title></path>
+<path d="M420,1835 C420,1862 720,1862 720,1889" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports finding-state.ts</title></path>
+<path d="M420,1835 C420,1862 520,1862 520,1889" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports cancel-run.ts</title></path>
+<path d="M620,2015 C620,2042 820,2042 820,2069" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>login.ts imports run.ts</title></path>
+<path d="M320,2465 C320,2492 620,2492 620,2519" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ai-session.ts imports limiter.ts</title></path>
+<path d="M720,2375 C720,2402 520,2402 520,2429" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>report.ts imports compare.ts</title></path>
+<path d="M720,2375 C720,2402 720,2402 720,2429" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>report.ts imports report-groups.ts</title></path>
+<path d="M720,1925 C720,1949 717,1929 717,1953 V2040 C717,2064 820,2044 820,2069" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding-state.ts imports run.ts</title></path>
+<path d="M520,2195 C520,2219 617,2199 617,2223 V2310 C617,2334 720,2314 720,2339" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>load-report.ts imports report.ts</title></path>
+<path d="M620,2105 C620,2129 417,2109 417,2133 V2220 C417,2244 320,2224 320,2249" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ai-analysis.ts imports errors.ts</title></path>
+<path d="M320,2195 C320,2219 217,2199 217,2223 V2310 C217,2334 320,2314 320,2339" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>scheduler.ts imports task.ts</title></path>
+<path d="M320,2195 C320,2229 420,2209 420,2233 V2300 C420,2324 520,2304 520,2339" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>scheduler.ts imports pool.ts</title></path>
+<path d="M520,1925 C520,1949 517,1929 517,1953 V2040 C517,2064 820,2044 820,2069" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>cancel-run.ts imports run.ts</title></path>
+<path d="M420,1835 C420,1869 220,1849 220,1873 V1940 C220,1964 220,1944 220,1979" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports steps.ts</title></path>
+<path d="M420,1835 C420,1859 817,1839 817,1863 V1950 C817,1974 820,1954 820,1979" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports retry.ts</title></path>
+<path d="M420,1835 C420,1869 620,1849 620,1873 V1940 C620,1964 620,1944 620,1979" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports login.ts</title></path>
+<path d="M420,1835 C420,1859 423,1839 423,1863 V1950 C423,1974 420,1954 420,1979" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>flawdot.ts imports history.ts</title></path>
+<path d="M520,2375 C520,2399 623,2379 623,2403 V2490 C623,2514 620,2494 620,2519" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pool.ts imports limiter.ts</title></path>
+<path d="M620,2105 C620,2129 426,2109 426,2133 V2400 C426,2424 320,2404 320,2429" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ai-analysis.ts imports ai-session.ts</title></path>
+<path d="M220,2015 C220,2039 117,2019 117,2043 V2310 C117,2334 320,2314 320,2339" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>steps.ts imports task.ts</title></path>
+<path d="M220,2015 C220,2049 120,2029 120,2053 V2480 C120,2504 420,2484 420,2519" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>steps.ts imports number-visible.ts</title></path>
+<path d="M320,1925 C320,1949 123,1929 123,1953 V2400 C123,2424 320,2404 320,2429" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>estimate.ts imports ai-session.ts</title></path>
+<rect x="332" y="1799" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="420" y="1822" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">flawdot.ts</text>
+<rect x="532" y="1799" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="1822" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">no-ai-fulfiller.ts</text>
+<rect x="432" y="1889" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="1912" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">cancel-run.ts</text>
+<rect x="232" y="1889" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="1912" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">estimate.ts</text>
+<rect x="632" y="1889" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="1912" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">finding-state.ts</text>
+<rect x="332" y="1979" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="2002" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">history.ts</text>
+<rect x="532" y="1979" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="2002" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">login.ts</text>
+<rect x="732" y="1979" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="2002" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">retry.ts</text>
+<rect x="132" y="1979" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="2002" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">steps.ts</text>
+<rect x="532" y="2069" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="2092" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ai-analysis.ts</text>
+<rect x="132" y="2069" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="2092" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">dedupe.ts</text>
+<rect x="332" y="2069" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="2092" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">names.ts</text>
+<rect x="732" y="2069" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="2092" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">run.ts</text>
+<rect x="632" y="2159" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="2182" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">event-channel.ts</text>
+<rect x="432" y="2159" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="2182" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">load-report.ts</text>
+<rect x="232" y="2159" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="2182" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">scheduler.ts</text>
+<rect x="232" y="2249" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="2272" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">errors.ts</text>
+<rect x="432" y="2249" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="2272" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">kept-findings.ts</text>
+<rect x="632" y="2249" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="2272" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">liveness.ts</text>
+<rect x="432" y="2339" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="2362" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pool.ts</text>
+<rect x="632" y="2339" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="2362" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">report.ts</text>
+<rect x="232" y="2339" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="2362" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">task.ts</text>
+<rect x="232" y="2429" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="2452" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ai-session.ts</text>
+<rect x="432" y="2429" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="2452" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">compare.ts</text>
+<rect x="632" y="2429" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="2452" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">report-groups.ts</text>
+<rect x="532" y="2519" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="2542" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">limiter.ts</text>
+<rect x="332" y="2519" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="2542" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">number-visible.ts</text>
 <path d="M30 2588H1010" stroke="#cfdfd5"/>
-<text x="30" y="2628" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/analyzer-rules</text>
-<text x="1010" y="2628" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">12 modules</text>
-<path d="M420,2956 C420,2983 520,2983 520,3010" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>severity.ts imports axe-results.ts</title></path>
-<path d="M620,2686 C620,2713 320,2713 320,2740" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analyzer.ts imports adapter.ts</title></path>
-<path d="M620,2686 C620,2713 520,2713 520,2740" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analyzer.ts imports axe-runner.ts</title></path>
-<path d="M620,2686 C620,2713 720,2713 720,2740" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analyzer.ts imports deadline.ts</title></path>
-<path d="M520,3046 C520,3073 520,3073 520,3100" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>axe-results.ts imports text.ts</title></path>
-<path d="M720,2866 C720,2893 620,2893 620,2920" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>principle.ts imports wcag-criteria.ts</title></path>
-<path d="M720,2866 C720,2893 420,2893 420,2920" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>principle.ts imports severity.ts</title></path>
-<path d="M320,2776 C320,2803 520,2803 520,2830" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>adapter.ts imports evidence.ts</title></path>
-<path d="M320,2776 C320,2803 720,2803 720,2830" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>adapter.ts imports principle.ts</title></path>
-<path d="M320,2776 C320,2803 320,2803 320,2830" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>adapter.ts imports catalog.ts</title></path>
-<path d="M520,2866 C520,2890 517,2870 517,2894 V2981 C517,3005 520,2985 520,3010" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>evidence.ts imports axe-results.ts</title></path>
-<path d="M420,2686 C420,2710 417,2690 417,2714 V2801 C417,2825 320,2805 320,2830" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>default-catalog.ts imports catalog.ts</title></path>
-<rect x="532" y="2650" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="620" y="2673" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">analyzer.ts</text>
+<text x="30" y="2628" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/report-view</text>
+<text x="1010" y="2628" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">27 modules</text>
+<path d="M420,3496 C420,3523 520,3523 520,3550" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>labels/en.ts imports labels/types.ts</title></path>
+<path d="M620,3406 C620,3433 420,3433 420,3460" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>labels/index.ts imports labels/en.ts</title></path>
+<path d="M620,3406 C620,3433 620,3433 620,3460" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>labels/index.ts imports labels/it.ts</title></path>
+<path d="M620,3496 C620,3523 520,3523 520,3550" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>labels/it.ts imports labels/types.ts</title></path>
+<path d="M220,3226 C220,3253 420,3253 420,3280" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>model/fix-prompt.ts imports source-label.ts</title></path>
+<path d="M520,3046 C520,3073 720,3073 720,3100" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>model/index.ts imports model/appendix.ts</title></path>
+<path d="M620,2866 C620,2893 720,2893 720,2920" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>print/Cover.tsx imports Scores.tsx</title></path>
+<path d="M220,2866 C220,2893 720,2893 720,2920" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>print/PrintSection.tsx imports Scores.tsx</title></path>
+<path d="M220,2866 C220,2893 320,2893 320,2920" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>print/PrintSection.tsx imports FindingList.tsx</title></path>
+<path d="M220,2866 C220,2893 520,2893 520,2920" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>print/PrintSection.tsx imports Legend.tsx</title></path>
+<path d="M620,2686 C620,2713 520,2713 520,2740" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>print/index.ts imports print/render.tsx</title></path>
+<path d="M520,2776 C520,2803 220,2803 220,2830" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>print/render.tsx imports print/PrintSection.tsx</title></path>
+<path d="M520,2776 C520,2803 820,2803 820,2830" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>print/render.tsx imports print/style.ts</title></path>
+<path d="M520,2776 C520,2803 420,2803 420,2830" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>print/render.tsx imports print/Appendix.tsx</title></path>
+<path d="M520,2776 C520,2803 620,2803 620,2830" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>print/render.tsx imports print/Cover.tsx</title></path>
+<path d="M420,3316 C420,3343 620,3343 620,3370" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>source-label.ts imports labels/index.ts</title></path>
+<path d="M420,3316 C420,3343 420,3343 420,3370" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>source-label.ts imports format.ts</title></path>
+<path d="M520,3136 C520,3160 517,3140 517,3164 V3251 C517,3275 620,3255 620,3280" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>FindingCard.tsx imports ui-text.ts</title></path>
+<path d="M520,3136 C520,3170 520,3150 520,3174 V3241 C520,3265 420,3245 420,3280" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>FindingCard.tsx imports source-label.ts</title></path>
+<path d="M320,2956 C320,2980 417,2960 417,2984 V3071 C417,3095 520,3075 520,3100" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>FindingList.tsx imports FindingCard.tsx</title></path>
+<path d="M320,2956 C320,2980 217,2960 217,2984 V3071 C217,3095 320,3075 320,3100" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>FindingList.tsx imports focus-move.ts</title></path>
+<path d="M520,3046 C520,3080 420,3060 420,3084 V3151 C420,3175 420,3155 420,3190" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>model/index.ts imports model/cover.ts</title></path>
+<path d="M520,3046 C520,3070 617,3050 617,3074 V3161 C617,3185 820,3165 820,3190" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>model/index.ts imports model/slices.ts</title></path>
+<path d="M520,3046 C520,3080 220,3060 220,3084 V3151 C220,3175 220,3155 220,3190" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>model/index.ts imports model/fix-prompt.ts</title></path>
+<path d="M520,3046 C520,3080 620,3060 620,3084 V3151 C620,3175 620,3155 620,3190" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>model/index.ts imports model/strip.ts</title></path>
+<path d="M420,2866 C420,2890 423,2870 423,2894 V2981 C423,3005 520,2985 520,3010" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>print/Appendix.tsx imports model/index.ts</title></path>
+<path d="M620,2866 C620,2890 623,2870 623,2894 V2981 C623,3005 520,2985 520,3010" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>print/Cover.tsx imports model/index.ts</title></path>
+<path d="M220,2866 C220,2890 223,2870 223,2894 V2981 C223,3005 320,2985 320,3010" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>print/PrintSection.tsx imports geometry.ts</title></path>
+<path d="M220,2866 C220,2890 117,2870 117,2894 V2981 C117,3005 520,2985 520,3010" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>print/PrintSection.tsx imports model/index.ts</title></path>
+<path d="M820,2866 C820,2890 817,2870 817,2894 V2981 C817,3005 720,2985 720,3010" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>print/style.ts imports print/assets.generated.ts</title></path>
+<path d="M420,2686 C420,2720 120,2700 120,2724 V2971 C120,2995 320,2975 320,3010" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>Plate.tsx imports geometry.ts</title></path>
+<path d="M820,2866 C820,2900 820,2880 820,2904 V3151 C820,3175 820,3155 820,3190" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>print/style.ts imports model/slices.ts</title></path>
+<path d="M520,2956 C520,2980 917,2960 917,2984 V3341 C917,3365 620,3345 620,3370" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>Legend.tsx imports labels/index.ts</title></path>
+<path d="M420,2686 C420,2710 123,2690 123,2714 V3071 C123,3095 320,3075 320,3100" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>Plate.tsx imports focus-move.ts</title></path>
+<path d="M720,2956 C720,2990 920,2970 920,2994 V3331 C920,3355 620,3335 620,3370" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>Scores.tsx imports labels/index.ts</title></path>
+<path d="M720,2956 C720,2980 923,2960 923,2984 V3341 C923,3365 420,3345 420,3370" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>Scores.tsx imports format.ts</title></path>
+<path d="M420,2686 C420,2710 15,2690 15,2714 V3341 C15,3365 620,3345 620,3370" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>Plate.tsx imports labels/index.ts</title></path>
+<path d="M420,2686 C420,2710 126,2690 126,2714 V3341 C126,3365 420,3345 420,3370" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>Plate.tsx imports format.ts</title></path>
 <rect x="332" y="2650" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="420" y="2673" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">default-catalog.ts</text>
-<rect x="232" y="2740" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="2763" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">adapter.ts</text>
+<text x="420" y="2673" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">Plate.tsx</text>
+<rect x="532" y="2650" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="620" y="2673" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">print/index.ts</text>
 <rect x="432" y="2740" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="2763" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">axe-runner.ts</text>
-<rect x="632" y="2740" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="2763" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">deadline.ts</text>
-<rect x="232" y="2830" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="2853" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">catalog.ts</text>
-<rect x="432" y="2830" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="2853" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">evidence.ts</text>
-<rect x="632" y="2830" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="2853" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">principle.ts</text>
-<rect x="332" y="2920" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="2943" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">severity.ts</text>
-<rect x="532" y="2920" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="2943" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">wcag-criteria.ts</text>
+<text x="520" y="2763" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">print/render.tsx</text>
+<rect x="332" y="2830" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="2853" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">print/Appendix.tsx</text>
+<rect x="532" y="2830" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="2853" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">print/Cover.tsx</text>
+<rect x="132" y="2830" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="2853" text-anchor="middle" font-size="12.3" font-weight="400" fill="#182e24">print/PrintSection.tsx</text>
+<rect x="732" y="2830" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="2853" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">print/style.ts</text>
+<rect x="232" y="2920" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="2943" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">FindingList.tsx</text>
+<rect x="432" y="2920" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="2943" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">Legend.tsx</text>
+<rect x="632" y="2920" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="2943" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">Scores.tsx</text>
+<rect x="232" y="3010" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="3033" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">geometry.ts</text>
 <rect x="432" y="3010" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="3033" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">axe-results.ts</text>
+<text x="520" y="3033" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">model/index.ts</text>
+<rect x="632" y="3010" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="3033" text-anchor="middle" font-size="10.8" font-weight="400" fill="#182e24">print/assets.generated.ts</text>
 <rect x="432" y="3100" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="3123" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">text.ts</text>
-<path d="M30 3169H1010" stroke="#cfdfd5"/>
-<text x="30" y="3209" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/ai-provider</text>
-<text x="1010" y="3209" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">7 modules</text>
-<path d="M620,3267 C620,3294 620,3294 620,3321" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>fake-provider.ts imports fixture-file.ts</title></path>
-<path d="M620,3267 C620,3294 420,3294 420,3321" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>fake-provider.ts imports abort.ts</title></path>
-<path d="M620,3357 C620,3384 520,3384 520,3411" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>fixture-file.ts imports fixture-key.ts</title></path>
-<path d="M220,3267 C220,3294 420,3294 420,3321" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>mcp-fulfiller.ts imports abort.ts</title></path>
-<path d="M420,3267 C420,3294 420,3294 420,3321" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>provider-fulfiller.ts imports abort.ts</title></path>
-<path d="M820,3267 C820,3294 620,3294 620,3321" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>record.ts imports fixture-file.ts</title></path>
-<path d="M820,3267 C820,3294 420,3294 420,3321" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>record.ts imports abort.ts</title></path>
-<rect x="532" y="3231" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="620" y="3254" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">fake-provider.ts</text>
-<rect x="132" y="3231" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="220" y="3254" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">mcp-fulfiller.ts</text>
-<rect x="332" y="3231" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="420" y="3254" text-anchor="middle" font-size="12.9" font-weight="400" fill="#182e24">provider-fulfiller.ts</text>
-<rect x="732" y="3231" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="820" y="3254" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">record.ts</text>
-<rect x="332" y="3321" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="3344" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">abort.ts</text>
-<rect x="532" y="3321" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="3344" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">fixture-file.ts</text>
-<rect x="432" y="3411" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="3434" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">fixture-key.ts</text>
-<path d="M30 3480H1010" stroke="#cfdfd5"/>
-<text x="30" y="3520" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/annotation</text>
-<text x="1010" y="3520" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">8 modules</text>
-<path d="M520,3668 C520,3695 520,3695 520,3722" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>svg.ts imports layout.ts</title></path>
-<path d="M420,3578 C420,3605 520,3605 520,3632" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>annotator.ts imports svg.ts</title></path>
-<path d="M520,3758 C520,3785 520,3785 520,3812" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>layout.ts imports legend.ts</title></path>
-<path d="M520,3848 C520,3875 520,3875 520,3902" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>legend.ts imports glyphs.ts</title></path>
-<path d="M520,3848 C520,3875 720,3875 720,3902" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>legend.ts imports theme.ts</title></path>
-<path d="M520,3848 C520,3875 320,3875 320,3902" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>legend.ts imports geometry.ts</title></path>
-<rect x="332" y="3542" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="420" y="3565" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">annotator.ts</text>
-<rect x="532" y="3542" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="3565" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">shrink.ts</text>
-<rect x="432" y="3632" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="3655" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">svg.ts</text>
-<rect x="432" y="3722" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="3745" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">layout.ts</text>
-<rect x="432" y="3812" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="3835" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">legend.ts</text>
-<rect x="232" y="3902" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="3925" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">geometry.ts</text>
-<rect x="432" y="3902" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="3925" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">glyphs.ts</text>
-<rect x="632" y="3902" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="3925" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">theme.ts</text>
-<path d="M30 3971H1010" stroke="#cfdfd5"/>
-<text x="30" y="4011" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/storage</text>
-<text x="1010" y="4011" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">31 modules</text>
-<path d="M620,4519 C620,4546 720,4546 720,4573" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/db.ts imports sqlite/migrations.ts</title></path>
-<path d="M320,4339 C320,4366 520,4366 520,4393" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/projects.ts imports project-id.ts</title></path>
-<path d="M620,4699 C620,4726 620,4726 620,4753" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/tx.ts imports sqlite/errors.ts</title></path>
-<path d="M220,4519 C220,4546 320,4546 320,4573" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/keyring.ts imports secrets/api-key.ts</title></path>
-<path d="M420,4519 C420,4546 520,4546 520,4573" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/file.ts imports secrets/private-file.ts</title></path>
-<path d="M420,4519 C420,4546 320,4546 320,4573" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/file.ts imports secrets/api-key.ts</title></path>
-<path d="M420,4159 C420,4186 720,4186 720,4213" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/storage.ts imports memory/projects.ts</title></path>
-<path d="M420,4159 C420,4186 320,4186 320,4213" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/storage.ts imports memory/runs.ts</title></path>
-<path d="M420,4159 C420,4186 120,4186 120,4213" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/storage.ts imports memory/findings.ts</title></path>
-<path d="M420,4159 C420,4186 920,4186 920,4213" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/storage.ts imports memory/settings.ts</title></path>
-<path d="M220,4159 C220,4186 520,4186 520,4213" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/key-vault.ts imports secrets/create.ts</title></path>
-<path d="M520,4609 C520,4636 420,4636 420,4663" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/private-file.ts imports secrets/restrict.ts</title></path>
-<path d="M420,4699 C420,4726 420,4726 420,4753" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/restrict.ts imports secrets/errors.ts</title></path>
-<path d="M720,4609 C720,4636 620,4636 620,4663" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/migrations.ts imports sqlite/tx.ts</title></path>
-<path d="M620,4519 C620,4543 417,4523 417,4547 V4634 C417,4658 420,4638 420,4663" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/db.ts imports secrets/restrict.ts</title></path>
-<path d="M520,4339 C520,4363 617,4343 617,4367 V4454 C617,4478 620,4458 620,4483" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/findings.ts imports sqlite/db.ts</title></path>
-<path d="M320,4339 C320,4373 420,4353 420,4377 V4444 C420,4468 620,4448 620,4483" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/projects.ts imports sqlite/db.ts</title></path>
-<path d="M920,4339 C920,4363 817,4343 817,4367 V4454 C817,4478 620,4458 620,4483" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/settings.ts imports sqlite/db.ts</title></path>
-<path d="M920,4339 C920,4363 917,4343 917,4367 V4454 C917,4478 820,4458 820,4483" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/settings.ts imports settings-merge.ts</title></path>
-<path d="M820,4159 C820,4193 820,4173 820,4197 V4264 C820,4288 720,4268 720,4303" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/storage.ts imports sqlite/runs.ts</title></path>
-<path d="M820,4159 C820,4193 620,4173 620,4197 V4264 C620,4288 520,4268 520,4303" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/storage.ts imports sqlite/findings.ts</title></path>
-<path d="M820,4159 C820,4183 823,4163 823,4187 V4274 C823,4298 920,4278 920,4303" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/storage.ts imports sqlite/settings.ts</title></path>
-<path d="M820,4159 C820,4183 423,4163 423,4187 V4274 C423,4298 320,4278 320,4303" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/storage.ts imports sqlite/projects.ts</title></path>
-<path d="M120,4249 C120,4273 217,4253 217,4277 V4364 C217,4388 320,4368 320,4393" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/findings.ts imports compare.ts</title></path>
-<path d="M720,4249 C720,4273 623,4253 623,4277 V4364 C623,4388 520,4368 520,4393" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/projects.ts imports project-id.ts</title></path>
-<path d="M720,4249 C720,4273 426,4253 426,4277 V4364 C426,4388 320,4368 320,4393" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/projects.ts imports compare.ts</title></path>
-<path d="M320,4249 C320,4283 220,4263 220,4287 V4354 C220,4378 320,4358 320,4393" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/runs.ts imports compare.ts</title></path>
-<path d="M520,4249 C520,4273 626,4253 626,4277 V4364 C626,4388 720,4368 720,4393" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/create.ts imports secrets/file-lock.ts</title></path>
-<path d="M220,4159 C220,4183 223,4163 223,4187 V4274 C223,4298 120,4278 120,4303" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/key-vault.ts imports session-crypto.ts</title></path>
-<path d="M720,4339 C720,4363 614,4343 614,4367 V4454 C614,4478 620,4458 620,4483" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/runs.ts imports sqlite/db.ts</title></path>
-<path d="M220,4519 C220,4543 117,4523 117,4547 V4724 C117,4748 420,4728 420,4753" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/keyring.ts imports secrets/errors.ts</title></path>
-<path d="M920,4249 C920,4273 1019,4253 1019,4277 V4454 C1019,4478 820,4458 820,4483" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/settings.ts imports settings-merge.ts</title></path>
-<path d="M720,4069 C720,4093 15,4073 15,4097 V4274 C15,4298 120,4278 120,4303" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>artifact-store.ts imports session-crypto.ts</title></path>
-<path d="M320,4069 C320,4103 18,4083 18,4107 V4264 C18,4288 120,4268 120,4303" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/key-vault.ts imports session-crypto.ts</title></path>
-<path d="M520,4249 C520,4273 414,4253 414,4277 V4454 C414,4478 420,4458 420,4483" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/create.ts imports secrets/file.ts</title></path>
-<path d="M520,4249 C520,4273 226,4253 226,4277 V4454 C226,4478 220,4458 220,4483" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/create.ts imports secrets/keyring.ts</title></path>
-<path d="M720,4069 C720,4103 1022,4083 1022,4107 V4354 C1022,4378 520,4358 520,4393" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>artifact-store.ts imports project-id.ts</title></path>
-<path d="M720,4069 C720,4093 1025,4073 1025,4097 V4364 C1025,4388 720,4368 720,4393" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>artifact-store.ts imports secrets/file-lock.ts</title></path>
-<path d="M620,4159 C620,4183 1028,4163 1028,4187 V4544 C1028,4568 520,4548 520,4573" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>private-text-files.ts imports secrets/private-file.ts</title></path>
-<path d="M520,4069 C520,4093 21,4073 21,4097 V4544 C21,4568 320,4548 320,4573" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/secret-store.ts imports secrets/api-key.ts</title></path>
-<path d="M720,4069 C720,4093 1016,4073 1016,4097 V4544 C1016,4568 520,4548 520,4573" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>artifact-store.ts imports secrets/private-file.ts</title></path>
-<rect x="632" y="4033" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="720" y="4056" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">artifact-store.ts</text>
-<rect x="232" y="4033" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="320" y="4056" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/key-vault.ts</text>
-<rect x="432" y="4033" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="520" y="4056" text-anchor="middle" font-size="12.3" font-weight="400" fill="#182e24">memory/secret-store.ts</text>
-<rect x="332" y="4123" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="420" y="4146" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/storage.ts</text>
-<rect x="532" y="4123" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="620" y="4146" text-anchor="middle" font-size="12.9" font-weight="400" fill="#182e24">private-text-files.ts</text>
-<rect x="132" y="4123" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="220" y="4146" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/key-vault.ts</text>
-<rect x="732" y="4123" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="820" y="4146" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/storage.ts</text>
-<rect x="32" y="4213" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="120" y="4236" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/findings.ts</text>
-<rect x="632" y="4213" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="4236" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/projects.ts</text>
-<rect x="232" y="4213" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="4236" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/runs.ts</text>
-<rect x="832" y="4213" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="920" y="4236" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/settings.ts</text>
-<rect x="432" y="4213" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="4236" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/create.ts</text>
-<rect x="32" y="4303" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="120" y="4326" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">session-crypto.ts</text>
-<rect x="432" y="4303" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="4326" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/findings.ts</text>
-<rect x="232" y="4303" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="4326" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/projects.ts</text>
-<rect x="632" y="4303" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="4326" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/runs.ts</text>
-<rect x="832" y="4303" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="920" y="4326" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/settings.ts</text>
-<rect x="232" y="4393" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="4416" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">compare.ts</text>
-<rect x="432" y="4393" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="4416" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">project-id.ts</text>
-<rect x="632" y="4393" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="4416" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/file-lock.ts</text>
-<rect x="332" y="4483" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="4506" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/file.ts</text>
-<rect x="132" y="4483" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="220" y="4506" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/keyring.ts</text>
-<rect x="732" y="4483" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="820" y="4506" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">settings-merge.ts</text>
-<rect x="532" y="4483" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="4506" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/db.ts</text>
-<rect x="232" y="4573" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="4596" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/api-key.ts</text>
-<rect x="432" y="4573" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="4596" text-anchor="middle" font-size="11.7" font-weight="400" fill="#182e24">secrets/private-file.ts</text>
-<rect x="632" y="4573" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="4596" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/migrations.ts</text>
-<rect x="332" y="4663" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="4686" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/restrict.ts</text>
-<rect x="532" y="4663" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="4686" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/tx.ts</text>
+<text x="520" y="3123" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">FindingCard.tsx</text>
+<rect x="232" y="3100" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="3123" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">focus-move.ts</text>
+<rect x="632" y="3100" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="3123" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">model/appendix.ts</text>
+<rect x="332" y="3190" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="3213" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">model/cover.ts</text>
+<rect x="132" y="3190" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="3213" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">model/fix-prompt.ts</text>
+<rect x="732" y="3190" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="3213" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">model/slices.ts</text>
+<rect x="532" y="3190" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="3213" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">model/strip.ts</text>
+<rect x="332" y="3280" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="3303" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">source-label.ts</text>
+<rect x="532" y="3280" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="3303" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ui-text.ts</text>
+<rect x="332" y="3370" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="3393" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">format.ts</text>
+<rect x="532" y="3370" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="3393" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">labels/index.ts</text>
+<rect x="332" y="3460" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="3483" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">labels/en.ts</text>
+<rect x="532" y="3460" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="3483" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">labels/it.ts</text>
+<rect x="432" y="3550" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="3573" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">labels/types.ts</text>
+<path d="M30 3619H1010" stroke="#cfdfd5"/>
+<text x="30" y="3659" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/analyzer-ai</text>
+<text x="1010" y="3659" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">7 modules</text>
+<path d="M420,3717 C420,3744 420,3744 420,3771" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analyzers.ts imports pack.generated.ts</title></path>
+<path d="M420,3717 C420,3744 620,3744 620,3771" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analyzers.ts imports create-ai-analyzer.ts</title></path>
+<path d="M420,3897 C420,3924 520,3924 520,3951" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>build-requests.ts imports pack.ts</title></path>
+<path d="M620,3807 C620,3834 620,3834 620,3861" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>create-ai-analyzer.ts imports merge-tiles.ts</title></path>
+<path d="M620,3807 C620,3834 420,3834 420,3861" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>create-ai-analyzer.ts imports build-requests.ts</title></path>
+<path d="M420,3807 C420,3831 517,3811 517,3835 V3922 C517,3946 520,3926 520,3951" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pack.generated.ts imports pack.ts</title></path>
+<path d="M620,3717 C620,3751 520,3731 520,3755 V3912 C520,3936 520,3916 520,3951" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>parse-pack.ts imports pack.ts</title></path>
+<rect x="332" y="3681" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="420" y="3704" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">analyzers.ts</text>
+<rect x="532" y="3681" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="620" y="3704" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">parse-pack.ts</text>
+<rect x="532" y="3771" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="3794" text-anchor="middle" font-size="12.9" font-weight="400" fill="#182e24">create-ai-analyzer.ts</text>
+<rect x="332" y="3771" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="3794" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pack.generated.ts</text>
+<rect x="332" y="3861" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="3884" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">build-requests.ts</text>
+<rect x="532" y="3861" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="3884" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">merge-tiles.ts</text>
+<rect x="432" y="3951" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="3974" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pack.ts</text>
+<path d="M30 4020H1010" stroke="#cfdfd5"/>
+<text x="30" y="4060" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/analyzer-rules</text>
+<text x="1010" y="4060" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">12 modules</text>
+<path d="M720,4298 C720,4325 620,4325 620,4352" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>principle.ts imports wcag-criteria.ts</title></path>
+<path d="M720,4298 C720,4325 420,4325 420,4352" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>principle.ts imports severity.ts</title></path>
+<path d="M420,4388 C420,4415 520,4415 520,4442" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>severity.ts imports axe-results.ts</title></path>
+<path d="M320,4208 C320,4235 320,4235 320,4262" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>adapter.ts imports catalog.ts</title></path>
+<path d="M320,4208 C320,4235 720,4235 720,4262" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>adapter.ts imports principle.ts</title></path>
+<path d="M320,4208 C320,4235 520,4235 520,4262" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>adapter.ts imports evidence.ts</title></path>
+<path d="M620,4118 C620,4145 320,4145 320,4172" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analyzer.ts imports adapter.ts</title></path>
+<path d="M620,4118 C620,4145 520,4145 520,4172" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analyzer.ts imports axe-runner.ts</title></path>
+<path d="M620,4118 C620,4145 720,4145 720,4172" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analyzer.ts imports deadline.ts</title></path>
+<path d="M520,4478 C520,4505 520,4505 520,4532" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>axe-results.ts imports text.ts</title></path>
+<path d="M420,4118 C420,4142 417,4122 417,4146 V4233 C417,4257 320,4237 320,4262" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>default-catalog.ts imports catalog.ts</title></path>
+<path d="M520,4298 C520,4322 517,4302 517,4326 V4413 C517,4437 520,4417 520,4442" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>evidence.ts imports axe-results.ts</title></path>
+<rect x="532" y="4082" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="620" y="4105" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">analyzer.ts</text>
+<rect x="332" y="4082" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="420" y="4105" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">default-catalog.ts</text>
+<rect x="232" y="4172" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="4195" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">adapter.ts</text>
+<rect x="432" y="4172" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="4195" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">axe-runner.ts</text>
+<rect x="632" y="4172" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="4195" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">deadline.ts</text>
+<rect x="232" y="4262" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="4285" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">catalog.ts</text>
+<rect x="432" y="4262" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="4285" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">evidence.ts</text>
+<rect x="632" y="4262" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="4285" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">principle.ts</text>
+<rect x="332" y="4352" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="4375" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">severity.ts</text>
+<rect x="532" y="4352" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="4375" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">wcag-criteria.ts</text>
+<rect x="432" y="4442" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="4465" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">axe-results.ts</text>
+<rect x="432" y="4532" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="4555" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">text.ts</text>
+<path d="M30 4601H1010" stroke="#cfdfd5"/>
+<text x="30" y="4641" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/ai-provider</text>
+<text x="1010" y="4641" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">7 modules</text>
+<path d="M620,4699 C620,4726 620,4726 620,4753" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>fake-provider.ts imports fixture-file.ts</title></path>
+<path d="M620,4699 C620,4726 420,4726 420,4753" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>fake-provider.ts imports abort.ts</title></path>
+<path d="M620,4789 C620,4816 520,4816 520,4843" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>fixture-file.ts imports fixture-key.ts</title></path>
+<path d="M220,4699 C220,4726 420,4726 420,4753" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>mcp-fulfiller.ts imports abort.ts</title></path>
+<path d="M420,4699 C420,4726 420,4726 420,4753" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>provider-fulfiller.ts imports abort.ts</title></path>
+<path d="M820,4699 C820,4726 620,4726 620,4753" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>record.ts imports fixture-file.ts</title></path>
+<path d="M820,4699 C820,4726 420,4726 420,4753" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>record.ts imports abort.ts</title></path>
+<rect x="532" y="4663" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="620" y="4686" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">fake-provider.ts</text>
+<rect x="132" y="4663" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="220" y="4686" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">mcp-fulfiller.ts</text>
+<rect x="332" y="4663" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="420" y="4686" text-anchor="middle" font-size="12.9" font-weight="400" fill="#182e24">provider-fulfiller.ts</text>
+<rect x="732" y="4663" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="820" y="4686" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">record.ts</text>
 <rect x="332" y="4753" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="4776" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/errors.ts</text>
+<text x="420" y="4776" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">abort.ts</text>
 <rect x="532" y="4753" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="4776" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/errors.ts</text>
-<path d="M30 4822H1010" stroke="#cfdfd5"/>
-<text x="30" y="4862" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/discovery</text>
-<text x="1010" y="4862" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">19 modules</text>
-<path d="M520,5460 C520,5487 720,5487 720,5514" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports languages.ts</title></path>
-<path d="M520,5460 C520,5487 520,5487 520,5514" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports links.ts</title></path>
-<path d="M520,5460 C520,5487 320,5487 320,5514" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports http.ts</title></path>
-<path d="M520,5280 C520,5307 720,5307 720,5334" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sample.ts imports skeleton.ts</title></path>
-<path d="M520,5280 C520,5307 320,5307 320,5334" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sample.ts imports pool.ts</title></path>
-<path d="M320,5280 C320,5307 720,5307 720,5334" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>crawl.ts imports skeleton.ts</title></path>
-<path d="M320,5280 C320,5307 520,5307 520,5334" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>crawl.ts imports rendered.ts</title></path>
-<path d="M320,5280 C320,5307 320,5307 320,5334" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>crawl.ts imports pool.ts</title></path>
-<path d="M620,4920 C620,4947 520,4947 520,4974" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>discover.ts imports inspect.ts</title></path>
-<path d="M520,5190 C520,5217 520,5217 520,5244" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>find-pages.ts imports sample.ts</title></path>
-<path d="M520,5190 C520,5217 720,5217 720,5244" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>find-pages.ts imports pattern.ts</title></path>
-<path d="M520,5190 C520,5217 320,5217 320,5244" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>find-pages.ts imports crawl.ts</title></path>
-<path d="M520,5010 C520,5037 520,5037 520,5064" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>inspect.ts imports templates.ts</title></path>
-<path d="M520,5370 C520,5397 520,5397 520,5424" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered.ts imports sources.ts</title></path>
-<path d="M720,5640 C720,5667 520,5667 520,5694" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sitemap.ts imports markup.ts</title></path>
-<path d="M520,5100 C520,5127 520,5127 520,5154" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>templates.ts imports find-pages.ts</title></path>
-<path d="M520,5460 C520,5484 617,5464 617,5488 V5575 C617,5599 720,5579 720,5604" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports sitemap.ts</title></path>
-<path d="M520,5460 C520,5484 417,5464 417,5488 V5575 C417,5599 320,5579 320,5604" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports normalize.ts</title></path>
-<path d="M520,5460 C520,5494 420,5474 420,5498 V5565 C420,5589 520,5569 520,5604" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports robots.ts</title></path>
-<path d="M320,5370 C320,5394 317,5374 317,5398 V5485 C317,5509 320,5489 320,5514" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pool.ts imports http.ts</title></path>
-<path d="M520,5280 C520,5314 620,5294 620,5318 V5385 C620,5409 520,5389 520,5424" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sample.ts imports sources.ts</title></path>
-<path d="M720,5370 C720,5394 717,5374 717,5398 V5485 C717,5509 720,5489 720,5514" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>skeleton.ts imports languages.ts</title></path>
-<path d="M720,5550 C720,5574 623,5554 623,5578 V5665 C623,5689 520,5669 520,5694" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>languages.ts imports markup.ts</title></path>
-<path d="M520,5550 C520,5574 423,5554 423,5578 V5665 C423,5689 520,5669 520,5694" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>links.ts imports markup.ts</title></path>
-<path d="M720,5280 C720,5304 817,5284 817,5308 V5485 C817,5509 720,5489 720,5514" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pattern.ts imports languages.ts</title></path>
-<path d="M420,4920 C420,4944 217,4924 217,4948 V5485 C217,5509 320,5489 320,5514" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>fetch-http.ts imports http.ts</title></path>
-<rect x="532" y="4884" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="620" y="4907" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">discover.ts</text>
-<rect x="332" y="4884" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="420" y="4907" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">fetch-http.ts</text>
-<rect x="432" y="4974" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="4997" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">inspect.ts</text>
+<text x="620" y="4776" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">fixture-file.ts</text>
+<rect x="432" y="4843" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="4866" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">fixture-key.ts</text>
+<path d="M30 4912H1010" stroke="#cfdfd5"/>
+<text x="30" y="4952" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/annotation</text>
+<text x="1010" y="4952" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">9 modules</text>
+<path d="M520,5190 C520,5217 520,5217 520,5244" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>layout.ts imports legend.ts</title></path>
+<path d="M520,5280 C520,5307 720,5307 720,5334" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>legend.ts imports theme.ts</title></path>
+<path d="M520,5280 C520,5307 520,5307 520,5334" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>legend.ts imports glyphs.ts</title></path>
+<path d="M520,5280 C520,5307 320,5307 320,5334" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>legend.ts imports geometry.ts</title></path>
+<path d="M320,5010 C320,5037 520,5037 520,5064" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>annotator.ts imports svg.ts</title></path>
+<path d="M520,5010 C520,5037 520,5037 520,5064" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>browser.ts imports svg.ts</title></path>
+<path d="M520,5100 C520,5127 520,5127 520,5154" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>svg.ts imports layout.ts</title></path>
+<rect x="232" y="4974" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="320" y="4997" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">annotator.ts</text>
+<rect x="432" y="4974" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="520" y="4997" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">browser.ts</text>
+<rect x="632" y="4974" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="4997" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">shrink.ts</text>
 <rect x="432" y="5064" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="5087" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">templates.ts</text>
+<text x="520" y="5087" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">svg.ts</text>
 <rect x="432" y="5154" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="5177" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">find-pages.ts</text>
-<rect x="232" y="5244" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="5267" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">crawl.ts</text>
-<rect x="632" y="5244" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="5267" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pattern.ts</text>
+<text x="520" y="5177" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">layout.ts</text>
 <rect x="432" y="5244" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="5267" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sample.ts</text>
+<text x="520" y="5267" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">legend.ts</text>
 <rect x="232" y="5334" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="5357" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pool.ts</text>
+<text x="320" y="5357" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">geometry.ts</text>
 <rect x="432" y="5334" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="5357" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">rendered.ts</text>
+<text x="520" y="5357" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">glyphs.ts</text>
 <rect x="632" y="5334" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="5357" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">skeleton.ts</text>
-<rect x="432" y="5424" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="5447" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sources.ts</text>
-<rect x="232" y="5514" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="5537" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">http.ts</text>
-<rect x="632" y="5514" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="5537" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">languages.ts</text>
-<rect x="432" y="5514" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="5537" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">links.ts</text>
-<rect x="232" y="5604" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="5627" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">normalize.ts</text>
-<rect x="432" y="5604" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="5627" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">robots.ts</text>
-<rect x="632" y="5604" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="5627" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sitemap.ts</text>
-<rect x="432" y="5694" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="5717" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">markup.ts</text>
-<path d="M30 5763H1010" stroke="#cfdfd5"/>
-<text x="30" y="5803" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/capture</text>
-<text x="1010" y="5803" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">41 modules</text>
-<path d="M720,5861 C720,5888 620,5888 620,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports context.ts</title></path>
-<path d="M720,5861 C720,5888 420,5888 420,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports deadline.ts</title></path>
-<path d="M720,5861 C720,5888 220,5888 220,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports browser-provider.ts</title></path>
-<path d="M720,5861 C720,5888 820,5888 820,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports aria.ts</title></path>
-<path d="M520,6581 C520,6608 620,6608 620,6635" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>in-page/collect.ts imports set-of-marks.ts</title></path>
-<path d="M520,5861 C520,5888 220,5888 220,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>login.ts imports browser-provider.ts</title></path>
-<path d="M520,5861 C520,5888 420,5888 420,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>login.ts imports deadline.ts</title></path>
-<path d="M320,6131 C320,6158 220,6158 220,6185" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>navigation.ts imports in-page/languages.ts</title></path>
-<path d="M320,6131 C320,6158 420,6158 420,6185" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>navigation.ts imports in-page/login-form.ts</title></path>
-<path d="M720,6131 C720,6158 820,6158 820,6185" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>playwright-frame.ts imports frames.ts</title></path>
-<path d="M720,6131 C720,6158 620,6158 620,6185" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>playwright-frame.ts imports in-page/measure-path.ts</title></path>
-<path d="M720,6581 C720,6608 620,6608 620,6635" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>raw.ts imports set-of-marks.ts</title></path>
-<path d="M320,5861 C320,5888 220,5888 220,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports browser-provider.ts</title></path>
-<path d="M320,5861 C320,5888 620,5888 620,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports context.ts</title></path>
-<path d="M320,5861 C320,5888 420,5888 420,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports deadline.ts</title></path>
-<path d="M520,6401 C520,6428 420,6428 420,6455" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>stabilize.ts imports banner-rules.ts</title></path>
-<path d="M520,6401 C520,6428 220,6428 220,6455" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>stabilize.ts imports guard.ts</title></path>
-<path d="M520,6401 C520,6428 620,6428 620,6455" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>stabilize.ts imports in-page/apply-style.ts</title></path>
-<path d="M720,5861 C720,5885 717,5865 717,5889 V5976 C717,6000 920,5980 920,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports in-page/measure.ts</title></path>
-<path d="M720,5861 C720,5885 517,5865 517,5889 V5976 C517,6000 520,5980 520,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports document-watch.ts</title></path>
-<path d="M720,5861 C720,5885 117,5865 117,5889 V5976 C117,6000 120,5980 120,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports marked.ts</title></path>
-<path d="M720,5861 C720,5885 317,5865 317,5889 V5976 C317,6000 320,5980 320,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports measure-path.ts</title></path>
-<path d="M720,5861 C720,5895 720,5875 720,5899 V5966 C720,5990 720,5970 720,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports frame-watch.ts</title></path>
-<path d="M820,6491 C820,6515 617,6495 617,6519 V6606 C617,6630 620,6610 620,6635" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>frame-geometry.ts imports set-of-marks.ts</title></path>
-<path d="M220,6491 C220,6515 217,6495 217,6519 V6606 C217,6630 420,6610 420,6635" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>guard.ts imports navigation-errors.ts</title></path>
-<path d="M320,6041 C320,6065 417,6045 417,6069 V6156 C417,6180 620,6160 620,6185" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>measure-path.ts imports in-page/measure-path.ts</title></path>
-<path d="M520,6131 C520,6165 520,6145 520,6169 V6236 C520,6260 820,6240 820,6275" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>open-menus.ts imports rendered-raw.ts</title></path>
-<path d="M520,6131 C520,6155 523,6135 523,6159 V6246 C523,6270 620,6250 620,6275" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>open-menus.ts imports in-page/rendered-links.ts</title></path>
-<path d="M920,6401 C920,6425 917,6405 917,6429 V6516 C917,6540 920,6520 920,6545" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>session-storage.ts imports in-page/session-storage.ts</title></path>
-<path d="M520,6401 C520,6435 120,6415 120,6439 V6506 C120,6530 120,6510 120,6545" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>stabilize.ts imports in-page/banners.ts</title></path>
-<path d="M520,6401 C520,6435 320,6415 320,6439 V6506 C320,6530 320,6510 320,6545" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>stabilize.ts imports in-page/settle.ts</title></path>
-<path d="M820,6311 C820,6335 1019,6315 1019,6339 V6516 C1019,6540 720,6520 720,6545" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-raw.ts imports raw.ts</title></path>
-<path d="M720,5861 C720,5895 1022,5875 1022,5899 V6056 C1022,6080 720,6060 720,6095" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports playwright-frame.ts</title></path>
-<path d="M720,5861 C720,5885 15,5865 15,5889 V6066 C15,6090 320,6070 320,6095" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports navigation.ts</title></path>
-<path d="M720,5861 C720,5885 1025,5865 1025,5889 V6066 C1025,6090 920,6070 920,6095" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports session-use.ts</title></path>
-<path d="M820,6221 C820,6245 1028,6225 1028,6249 V6426 C1028,6450 820,6430 820,6455" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>frames.ts imports frame-geometry.ts</title></path>
-<path d="M820,6221 C820,6255 18,6235 18,6259 V6416 C18,6440 220,6420 220,6455" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>frames.ts imports guard.ts</title></path>
-<path d="M120,6041 C120,6065 21,6045 21,6069 V6246 C21,6270 220,6250 220,6275" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marked.ts imports in-page/overlay.ts</title></path>
-<path d="M120,6041 C120,6065 24,6045 24,6069 V6246 C24,6270 420,6250 420,6275" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marked.ts imports png.ts</title></path>
-<path d="M720,6131 C720,6155 723,6135 723,6159 V6336 C723,6360 520,6340 520,6365" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>playwright-frame.ts imports stabilize.ts</title></path>
-<path d="M320,5861 C320,5885 12,5865 12,5889 V6066 C12,6090 120,6070 120,6095" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports same-origin-route.ts</title></path>
-<path d="M320,5861 C320,5885 15,5865 15,5889 V6066 C15,6090 520,6070 520,6095" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports open-menus.ts</title></path>
-<path d="M320,5861 C320,5900 18,5880 18,5904 V6051 C18,6075 320,6055 320,6095" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports navigation.ts</title></path>
-<path d="M820,6221 C820,6245 1016,6225 1016,6249 V6516 C1016,6540 720,6520 720,6545" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>frames.ts imports raw.ts</title></path>
-<path d="M820,6221 C820,6245 1019,6225 1019,6249 V6516 C1019,6540 520,6520 520,6545" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>frames.ts imports in-page/collect.ts</title></path>
-<path d="M120,6041 C120,6065 21,6045 21,6069 V6336 C21,6360 320,6340 320,6365" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marked.ts imports tiles.ts</title></path>
-<path d="M120,6041 C120,6065 24,6045 24,6069 V6336 C24,6360 120,6340 120,6365" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marked.ts imports shoot.ts</title></path>
-<path d="M320,6131 C320,6155 12,6135 12,6159 V6426 C12,6450 220,6430 220,6455" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>navigation.ts imports guard.ts</title></path>
-<path d="M520,6131 C520,6155 15,6135 15,6159 V6426 C15,6450 220,6430 220,6455" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>open-menus.ts imports guard.ts</title></path>
-<path d="M620,5951 C620,5990 1022,5970 1022,5994 V6321 C1022,6345 920,6325 920,6365" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>context.ts imports session-storage.ts</title></path>
-<path d="M620,5951 C620,5975 1025,5955 1025,5979 V6336 C1025,6360 720,6340 720,6365" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>context.ts imports viewports.ts</title></path>
-<path d="M120,6041 C120,6065 18,6045 18,6069 V6426 C18,6450 220,6430 220,6455" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marked.ts imports guard.ts</title></path>
-<path d="M320,6041 C320,6065 21,6045 21,6069 V6426 C21,6450 220,6430 220,6455" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>measure-path.ts imports guard.ts</title></path>
-<path d="M520,5861 C520,5885 1028,5865 1028,5889 V6336 C1028,6360 920,6340 920,6365" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>login.ts imports session-storage.ts</title></path>
-<path d="M320,5861 C320,5885 24,5865 24,5889 V6336 C24,6360 520,6340 520,6365" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports stabilize.ts</title></path>
-<rect x="632" y="5825" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="720" y="5848" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">capture.ts</text>
-<rect x="432" y="5825" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="520" y="5848" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">login.ts</text>
-<rect x="232" y="5825" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="320" y="5848" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">rendered-links.ts</text>
-<rect x="732" y="5915" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="820" y="5938" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">aria.ts</text>
-<rect x="132" y="5915" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="220" y="5938" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">browser-provider.ts</text>
-<rect x="532" y="5915" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="5938" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">context.ts</text>
+<text x="720" y="5357" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">theme.ts</text>
+<path d="M30 5403H1010" stroke="#cfdfd5"/>
+<text x="30" y="5443" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/storage</text>
+<text x="1010" y="5443" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">31 modules</text>
+<path d="M620,5951 C620,5978 720,5978 720,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/db.ts imports sqlite/migrations.ts</title></path>
+<path d="M720,6041 C720,6068 620,6068 620,6095" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/migrations.ts imports sqlite/tx.ts</title></path>
+<path d="M320,5771 C320,5798 520,5798 520,5825" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/projects.ts imports project-id.ts</title></path>
+<path d="M620,6131 C620,6158 620,6158 620,6185" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/tx.ts imports sqlite/errors.ts</title></path>
+<path d="M420,5951 C420,5978 520,5978 520,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/file.ts imports secrets/private-file.ts</title></path>
+<path d="M420,5951 C420,5978 320,5978 320,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/file.ts imports secrets/api-key.ts</title></path>
+<path d="M220,5591 C220,5618 520,5618 520,5645" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/key-vault.ts imports secrets/create.ts</title></path>
+<path d="M220,5951 C220,5978 320,5978 320,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/keyring.ts imports secrets/api-key.ts</title></path>
+<path d="M420,6131 C420,6158 420,6158 420,6185" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/restrict.ts imports secrets/errors.ts</title></path>
+<path d="M420,5591 C420,5618 920,5618 920,5645" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/storage.ts imports memory/settings.ts</title></path>
+<path d="M420,5591 C420,5618 720,5618 720,5645" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/storage.ts imports memory/projects.ts</title></path>
+<path d="M420,5591 C420,5618 120,5618 120,5645" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/storage.ts imports memory/findings.ts</title></path>
+<path d="M420,5591 C420,5618 320,5618 320,5645" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/storage.ts imports memory/runs.ts</title></path>
+<path d="M520,6041 C520,6068 420,6068 420,6095" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/private-file.ts imports secrets/restrict.ts</title></path>
+<path d="M620,5951 C620,5975 417,5955 417,5979 V6066 C417,6090 420,6070 420,6095" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/db.ts imports secrets/restrict.ts</title></path>
+<path d="M520,5771 C520,5795 617,5775 617,5799 V5886 C617,5910 620,5890 620,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/findings.ts imports sqlite/db.ts</title></path>
+<path d="M320,5771 C320,5805 420,5785 420,5809 V5876 C420,5900 620,5880 620,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/projects.ts imports sqlite/db.ts</title></path>
+<path d="M720,5771 C720,5805 620,5785 620,5809 V5876 C620,5900 620,5880 620,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/runs.ts imports sqlite/db.ts</title></path>
+<path d="M920,5771 C920,5795 817,5775 817,5799 V5886 C817,5910 620,5890 620,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/settings.ts imports sqlite/db.ts</title></path>
+<path d="M920,5771 C920,5795 917,5775 917,5799 V5886 C917,5910 820,5890 820,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/settings.ts imports settings-merge.ts</title></path>
+<path d="M820,5591 C820,5625 820,5605 820,5629 V5696 C820,5720 520,5700 520,5735" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/storage.ts imports sqlite/findings.ts</title></path>
+<path d="M820,5591 C820,5615 823,5595 823,5619 V5706 C823,5730 920,5710 920,5735" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/storage.ts imports sqlite/settings.ts</title></path>
+<path d="M820,5591 C820,5615 826,5595 826,5619 V5706 C826,5730 720,5710 720,5735" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/storage.ts imports sqlite/runs.ts</title></path>
+<path d="M820,5591 C820,5615 423,5595 423,5619 V5706 C423,5730 320,5710 320,5735" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sqlite/storage.ts imports sqlite/projects.ts</title></path>
+<path d="M520,5681 C520,5705 623,5685 623,5709 V5796 C623,5820 720,5800 720,5825" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/create.ts imports secrets/file-lock.ts</title></path>
+<path d="M220,5591 C220,5615 217,5595 217,5619 V5706 C217,5730 120,5710 120,5735" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/key-vault.ts imports session-crypto.ts</title></path>
+<path d="M120,5681 C120,5715 220,5695 220,5719 V5786 C220,5810 320,5790 320,5825" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/findings.ts imports compare.ts</title></path>
+<path d="M720,5681 C720,5705 426,5685 426,5709 V5796 C426,5820 320,5800 320,5825" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/projects.ts imports compare.ts</title></path>
+<path d="M720,5681 C720,5705 626,5685 626,5709 V5796 C626,5820 520,5800 520,5825" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/projects.ts imports project-id.ts</title></path>
+<path d="M320,5681 C320,5705 223,5685 223,5709 V5796 C223,5820 320,5800 320,5825" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/runs.ts imports compare.ts</title></path>
+<path d="M720,5501 C720,5525 15,5505 15,5529 V5706 C15,5730 120,5710 120,5735" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>artifact-store.ts imports session-crypto.ts</title></path>
+<path d="M920,5681 C920,5705 1019,5685 1019,5709 V5886 C1019,5910 820,5890 820,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/settings.ts imports settings-merge.ts</title></path>
+<path d="M320,5501 C320,5535 18,5515 18,5539 V5696 C18,5720 120,5700 120,5735" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/key-vault.ts imports session-crypto.ts</title></path>
+<path d="M520,5681 C520,5705 414,5685 414,5709 V5886 C414,5910 420,5890 420,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/create.ts imports secrets/file.ts</title></path>
+<path d="M520,5681 C520,5705 226,5685 226,5709 V5886 C226,5910 220,5890 220,5915" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/create.ts imports secrets/keyring.ts</title></path>
+<path d="M220,5951 C220,5975 117,5955 117,5979 V6156 C117,6180 420,6160 420,6185" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>secrets/keyring.ts imports secrets/errors.ts</title></path>
+<path d="M720,5501 C720,5535 1022,5515 1022,5539 V5786 C1022,5810 720,5790 720,5825" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>artifact-store.ts imports secrets/file-lock.ts</title></path>
+<path d="M720,5501 C720,5525 1025,5505 1025,5529 V5796 C1025,5820 520,5800 520,5825" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>artifact-store.ts imports project-id.ts</title></path>
+<path d="M620,5591 C620,5615 1028,5595 1028,5619 V5976 C1028,6000 520,5980 520,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>private-text-files.ts imports secrets/private-file.ts</title></path>
+<path d="M720,5501 C720,5525 1016,5505 1016,5529 V5976 C1016,6000 520,5980 520,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>artifact-store.ts imports secrets/private-file.ts</title></path>
+<path d="M520,5501 C520,5525 21,5505 21,5529 V5976 C21,6000 320,5980 320,6005" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>memory/secret-store.ts imports secrets/api-key.ts</title></path>
+<rect x="632" y="5465" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="720" y="5488" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">artifact-store.ts</text>
+<rect x="232" y="5465" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="320" y="5488" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/key-vault.ts</text>
+<rect x="432" y="5465" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="520" y="5488" text-anchor="middle" font-size="12.3" font-weight="400" fill="#182e24">memory/secret-store.ts</text>
+<rect x="332" y="5555" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="420" y="5578" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/storage.ts</text>
+<rect x="532" y="5555" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="620" y="5578" text-anchor="middle" font-size="12.9" font-weight="400" fill="#182e24">private-text-files.ts</text>
+<rect x="132" y="5555" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="220" y="5578" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/key-vault.ts</text>
+<rect x="732" y="5555" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="820" y="5578" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/storage.ts</text>
+<rect x="32" y="5645" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="120" y="5668" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/findings.ts</text>
+<rect x="632" y="5645" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="5668" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/projects.ts</text>
+<rect x="232" y="5645" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="5668" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/runs.ts</text>
+<rect x="832" y="5645" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="920" y="5668" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">memory/settings.ts</text>
+<rect x="432" y="5645" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="5668" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/create.ts</text>
+<rect x="32" y="5735" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="120" y="5758" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">session-crypto.ts</text>
+<rect x="432" y="5735" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="5758" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/findings.ts</text>
+<rect x="232" y="5735" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="5758" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/projects.ts</text>
+<rect x="632" y="5735" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="5758" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/runs.ts</text>
+<rect x="832" y="5735" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="920" y="5758" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/settings.ts</text>
+<rect x="232" y="5825" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="5848" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">compare.ts</text>
+<rect x="432" y="5825" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="5848" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">project-id.ts</text>
+<rect x="632" y="5825" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="5848" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/file-lock.ts</text>
 <rect x="332" y="5915" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="5938" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">deadline.ts</text>
-<rect x="432" y="6005" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="6028" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">document-watch.ts</text>
-<rect x="632" y="6005" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="6028" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">frame-watch.ts</text>
-<rect x="832" y="6005" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="920" y="6028" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/measure.ts</text>
-<rect x="32" y="6005" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="120" y="6028" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">marked.ts</text>
+<text x="420" y="5938" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/file.ts</text>
+<rect x="132" y="5915" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="5938" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/keyring.ts</text>
+<rect x="732" y="5915" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="5938" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">settings-merge.ts</text>
+<rect x="532" y="5915" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="5938" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/db.ts</text>
 <rect x="232" y="6005" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="6028" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">measure-path.ts</text>
-<rect x="232" y="6095" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="6118" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">navigation.ts</text>
-<rect x="432" y="6095" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="6118" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">open-menus.ts</text>
-<rect x="632" y="6095" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="6118" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">playwright-frame.ts</text>
-<rect x="32" y="6095" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="120" y="6118" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">same-origin-route.ts</text>
-<rect x="832" y="6095" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="920" y="6118" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">session-use.ts</text>
-<rect x="732" y="6185" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="820" y="6208" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">frames.ts</text>
-<rect x="132" y="6185" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="220" y="6208" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/languages.ts</text>
+<text x="320" y="6028" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/api-key.ts</text>
+<rect x="432" y="6005" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="6028" text-anchor="middle" font-size="11.7" font-weight="400" fill="#182e24">secrets/private-file.ts</text>
+<rect x="632" y="6005" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="6028" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/migrations.ts</text>
+<rect x="332" y="6095" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="6118" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/restrict.ts</text>
+<rect x="532" y="6095" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="6118" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/tx.ts</text>
 <rect x="332" y="6185" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="6208" text-anchor="middle" font-size="12.9" font-weight="400" fill="#182e24">in-page/login-form.ts</text>
+<text x="420" y="6208" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">secrets/errors.ts</text>
 <rect x="532" y="6185" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="6208" text-anchor="middle" font-size="11.7" font-weight="400" fill="#182e24">in-page/measure-path.ts</text>
-<rect x="132" y="6275" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="220" y="6298" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/overlay.ts</text>
-<rect x="532" y="6275" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="6298" text-anchor="middle" font-size="10.8" font-weight="400" fill="#182e24">in-page/rendered-links.ts</text>
-<rect x="332" y="6275" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="6298" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">png.ts</text>
-<rect x="732" y="6275" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="820" y="6298" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">rendered-raw.ts</text>
-<rect x="832" y="6365" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="920" y="6388" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">session-storage.ts</text>
-<rect x="32" y="6365" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="120" y="6388" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">shoot.ts</text>
-<rect x="432" y="6365" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="6388" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">stabilize.ts</text>
-<rect x="232" y="6365" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="6388" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tiles.ts</text>
-<rect x="632" y="6365" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="6388" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">viewports.ts</text>
-<rect x="332" y="6455" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="6478" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">banner-rules.ts</text>
-<rect x="732" y="6455" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="820" y="6478" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">frame-geometry.ts</text>
-<rect x="132" y="6455" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="220" y="6478" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">guard.ts</text>
-<rect x="532" y="6455" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="6478" text-anchor="middle" font-size="12.3" font-weight="400" fill="#182e24">in-page/apply-style.ts</text>
-<rect x="32" y="6545" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="120" y="6568" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/banners.ts</text>
-<rect x="432" y="6545" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="6568" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/collect.ts</text>
-<rect x="832" y="6545" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="920" y="6568" text-anchor="middle" font-size="10.4" font-weight="400" fill="#182e24">in-page/session-storage.ts</text>
-<rect x="232" y="6545" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="6568" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/settle.ts</text>
-<rect x="632" y="6545" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="6568" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">raw.ts</text>
-<rect x="332" y="6635" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="6658" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">navigation-errors.ts</text>
-<rect x="532" y="6635" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="6658" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">set-of-marks.ts</text>
-<path d="M30 6704H1010" stroke="#cfdfd5"/>
-<text x="30" y="6744" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/core-model</text>
-<text x="1010" y="6744" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">22 modules</text>
-<path d="M520,7072 C520,7099 420,7099 420,7126" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ai-request.ts imports schemas.ts</title></path>
-<path d="M620,7162 C620,7189 520,7189 520,7216" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>scoring.ts imports finding.ts</title></path>
-<path d="M720,7072 C720,7099 620,7099 620,7126" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>settings.ts imports scoring.ts</title></path>
-<path d="M820,7342 C820,7369 620,7369 620,7396" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>parse.ts imports errors.ts</title></path>
-<path d="M420,7162 C420,7189 520,7189 520,7216" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>schemas.ts imports finding.ts</title></path>
-<path d="M220,7342 C220,7369 420,7369 420,7396" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>domain.ts imports ids.ts</title></path>
-<path d="M220,7342 C220,7369 620,7369 620,7396" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>domain.ts imports errors.ts</title></path>
-<path d="M520,7252 C520,7279 420,7279 420,7306" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding.ts imports element-path.ts</title></path>
-<path d="M520,7252 C520,7279 220,7279 220,7306" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding.ts imports domain.ts</title></path>
-<path d="M520,7252 C520,7279 620,7279 620,7306" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding.ts imports sha256.ts</title></path>
-<path d="M520,7252 C520,7279 820,7279 820,7306" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding.ts imports parse.ts</title></path>
-<path d="M720,6892 C720,6919 520,6919 520,6946" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>plugins.ts imports ports.ts</title></path>
-<path d="M520,6982 C520,7009 720,7009 720,7036" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ports.ts imports settings.ts</title></path>
-<path d="M520,6982 C520,7009 520,7009 520,7036" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ports.ts imports ai-request.ts</title></path>
-<path d="M520,6982 C520,7009 320,7009 320,7036" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ports.ts imports session.ts</title></path>
-<path d="M920,6892 C920,6916 617,6896 617,6920 V7097 C617,7121 620,7101 620,7126" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>report.ts imports scoring.ts</title></path>
-<path d="M320,7072 C320,7096 217,7076 217,7100 V7277 C217,7301 220,7281 220,7306" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>session.ts imports domain.ts</title></path>
-<path d="M520,6892 C520,6916 817,6896 817,6920 V7187 C817,7211 520,7191 520,7216" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>numbering.ts imports finding.ts</title></path>
-<path d="M820,6802 C820,6836 620,6816 620,6840 V7087 C620,7111 620,7091 620,7126" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analysis.ts imports scoring.ts</title></path>
-<path d="M120,6892 C120,6916 117,6896 117,6920 V7277 C117,7301 220,7281 220,7306" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marks.ts imports domain.ts</title></path>
-<path d="M320,6892 C320,6926 220,6906 220,6930 V7267 C220,7291 220,7271 220,7306" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tiles.ts imports domain.ts</title></path>
-<path d="M420,6802 C420,6826 223,6806 223,6830 V7277 C223,7301 220,7281 220,7306" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>estimate.ts imports domain.ts</title></path>
-<path d="M620,6802 C620,6826 226,6806 226,6830 V7277 C226,7301 220,7281 220,7306" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>events.ts imports domain.ts</title></path>
-<rect x="132" y="6766" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="220" y="6789" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ai-axe.ts</text>
-<rect x="732" y="6766" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="820" y="6789" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">analysis.ts</text>
-<rect x="332" y="6766" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="420" y="6789" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">estimate.ts</text>
-<rect x="532" y="6766" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="620" y="6789" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">events.ts</text>
-<rect x="32" y="6856" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="120" y="6879" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">marks.ts</text>
-<rect x="432" y="6856" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="520" y="6879" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">numbering.ts</text>
-<rect x="632" y="6856" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="720" y="6879" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">plugins.ts</text>
-<rect x="832" y="6856" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="920" y="6879" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">report.ts</text>
-<rect x="232" y="6856" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
-<text x="320" y="6879" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tiles.ts</text>
+<text x="620" y="6208" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sqlite/errors.ts</text>
+<path d="M30 6254H1010" stroke="#cfdfd5"/>
+<text x="30" y="6294" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/discovery</text>
+<text x="1010" y="6294" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">19 modules</text>
+<path d="M620,6352 C620,6379 520,6379 520,6406" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>discover.ts imports inspect.ts</title></path>
+<path d="M520,6802 C520,6829 520,6829 520,6856" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered.ts imports sources.ts</title></path>
+<path d="M320,6712 C320,6739 320,6739 320,6766" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>crawl.ts imports pool.ts</title></path>
+<path d="M320,6712 C320,6739 520,6739 520,6766" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>crawl.ts imports rendered.ts</title></path>
+<path d="M320,6712 C320,6739 720,6739 720,6766" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>crawl.ts imports skeleton.ts</title></path>
+<path d="M520,6622 C520,6649 520,6649 520,6676" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>find-pages.ts imports sample.ts</title></path>
+<path d="M520,6622 C520,6649 720,6649 720,6676" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>find-pages.ts imports pattern.ts</title></path>
+<path d="M520,6622 C520,6649 320,6649 320,6676" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>find-pages.ts imports crawl.ts</title></path>
+<path d="M520,6442 C520,6469 520,6469 520,6496" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>inspect.ts imports templates.ts</title></path>
+<path d="M520,6712 C520,6739 320,6739 320,6766" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sample.ts imports pool.ts</title></path>
+<path d="M520,6712 C520,6739 720,6739 720,6766" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sample.ts imports skeleton.ts</title></path>
+<path d="M520,6532 C520,6559 520,6559 520,6586" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>templates.ts imports find-pages.ts</title></path>
+<path d="M520,6892 C520,6919 320,6919 320,6946" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports http.ts</title></path>
+<path d="M520,6892 C520,6919 720,6919 720,6946" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports languages.ts</title></path>
+<path d="M520,6892 C520,6919 520,6919 520,6946" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports links.ts</title></path>
+<path d="M720,7072 C720,7099 520,7099 520,7126" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sitemap.ts imports markup.ts</title></path>
+<path d="M320,6802 C320,6826 317,6806 317,6830 V6917 C317,6941 320,6921 320,6946" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pool.ts imports http.ts</title></path>
+<path d="M520,6712 C520,6736 417,6716 417,6740 V6827 C417,6851 520,6831 520,6856" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sample.ts imports sources.ts</title></path>
+<path d="M720,6982 C720,7006 617,6986 617,7010 V7097 C617,7121 520,7101 520,7126" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>languages.ts imports markup.ts</title></path>
+<path d="M720,6802 C720,6826 717,6806 717,6830 V6917 C717,6941 720,6921 720,6946" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>skeleton.ts imports languages.ts</title></path>
+<path d="M520,6982 C520,7016 420,6996 420,7020 V7087 C420,7111 520,7091 520,7126" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>links.ts imports markup.ts</title></path>
+<path d="M520,6892 C520,6926 620,6906 620,6930 V6997 C620,7021 520,7001 520,7036" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports robots.ts</title></path>
+<path d="M520,6892 C520,6916 623,6896 623,6920 V7007 C623,7031 720,7011 720,7036" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports sitemap.ts</title></path>
+<path d="M520,6892 C520,6916 423,6896 423,6920 V7007 C423,7031 320,7011 320,7036" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>sources.ts imports normalize.ts</title></path>
+<path d="M720,6712 C720,6736 817,6716 817,6740 V6917 C817,6941 720,6921 720,6946" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>pattern.ts imports languages.ts</title></path>
+<path d="M420,6352 C420,6376 217,6356 217,6380 V6917 C217,6941 320,6921 320,6946" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>fetch-http.ts imports http.ts</title></path>
+<rect x="532" y="6316" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="620" y="6339" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">discover.ts</text>
+<rect x="332" y="6316" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="420" y="6339" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">fetch-http.ts</text>
+<rect x="432" y="6406" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="6429" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">inspect.ts</text>
+<rect x="432" y="6496" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="6519" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">templates.ts</text>
+<rect x="432" y="6586" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="6609" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">find-pages.ts</text>
+<rect x="232" y="6676" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="6699" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">crawl.ts</text>
+<rect x="632" y="6676" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="6699" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pattern.ts</text>
+<rect x="432" y="6676" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="6699" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sample.ts</text>
+<rect x="232" y="6766" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="6789" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">pool.ts</text>
+<rect x="432" y="6766" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="6789" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">rendered.ts</text>
+<rect x="632" y="6766" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="6789" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">skeleton.ts</text>
+<rect x="432" y="6856" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="6879" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sources.ts</text>
+<rect x="232" y="6946" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="6969" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">http.ts</text>
+<rect x="632" y="6946" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="6969" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">languages.ts</text>
 <rect x="432" y="6946" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="6969" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ports.ts</text>
-<rect x="432" y="7036" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="7059" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ai-request.ts</text>
+<text x="520" y="6969" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">links.ts</text>
 <rect x="232" y="7036" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="320" y="7059" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">session.ts</text>
+<text x="320" y="7059" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">normalize.ts</text>
+<rect x="432" y="7036" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="7059" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">robots.ts</text>
 <rect x="632" y="7036" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="720" y="7059" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">settings.ts</text>
-<rect x="332" y="7126" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="7149" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">schemas.ts</text>
-<rect x="532" y="7126" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="7149" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">scoring.ts</text>
-<rect x="432" y="7216" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="520" y="7239" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">finding.ts</text>
-<rect x="132" y="7306" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="220" y="7329" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">domain.ts</text>
-<rect x="332" y="7306" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="7329" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">element-path.ts</text>
-<rect x="732" y="7306" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="820" y="7329" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">parse.ts</text>
-<rect x="532" y="7306" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="7329" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sha256.ts</text>
-<rect x="532" y="7396" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="620" y="7419" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">errors.ts</text>
-<rect x="332" y="7396" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
-<text x="420" y="7419" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ids.ts</text>
-<path d="M30 7465H1010" stroke="#cfdfd5"/>
-<text x="30" y="7505" text-anchor="start" font-size="13" font-weight="400" fill="#1f4d3a">Arrows point to imported modules. Redundant paths and package entry barrels are omitted.</text>
-<text x="30" y="7527" text-anchor="start" font-size="13" font-weight="400" fill="#1f4d3a">The kernel diagram omits the reverse type-only import of RunRepositories from run.ts.</text></svg>
+<text x="720" y="7059" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sitemap.ts</text>
+<rect x="432" y="7126" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="7149" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">markup.ts</text>
+<path d="M30 7195H1010" stroke="#cfdfd5"/>
+<text x="30" y="7235" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/capture</text>
+<text x="1010" y="7235" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">41 modules</text>
+<path d="M520,8013 C520,8040 620,8040 620,8067" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>in-page/collect.ts imports set-of-marks.ts</title></path>
+<path d="M720,7563 C720,7590 820,7590 820,7617" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>playwright-frame.ts imports frames.ts</title></path>
+<path d="M720,7563 C720,7590 620,7590 620,7617" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>playwright-frame.ts imports in-page/measure-path.ts</title></path>
+<path d="M720,7293 C720,7320 420,7320 420,7347" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports deadline.ts</title></path>
+<path d="M720,7293 C720,7320 220,7320 220,7347" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports browser-provider.ts</title></path>
+<path d="M720,7293 C720,7320 820,7320 820,7347" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports aria.ts</title></path>
+<path d="M720,7293 C720,7320 620,7320 620,7347" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports context.ts</title></path>
+<path d="M520,7293 C520,7320 220,7320 220,7347" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>login.ts imports browser-provider.ts</title></path>
+<path d="M520,7293 C520,7320 420,7320 420,7347" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>login.ts imports deadline.ts</title></path>
+<path d="M320,7293 C320,7320 620,7320 620,7347" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports context.ts</title></path>
+<path d="M320,7293 C320,7320 420,7320 420,7347" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports deadline.ts</title></path>
+<path d="M320,7293 C320,7320 220,7320 220,7347" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports browser-provider.ts</title></path>
+<path d="M520,7833 C520,7860 620,7860 620,7887" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>stabilize.ts imports in-page/apply-style.ts</title></path>
+<path d="M520,7833 C520,7860 420,7860 420,7887" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>stabilize.ts imports banner-rules.ts</title></path>
+<path d="M520,7833 C520,7860 220,7860 220,7887" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>stabilize.ts imports guard.ts</title></path>
+<path d="M320,7563 C320,7590 220,7590 220,7617" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>navigation.ts imports in-page/languages.ts</title></path>
+<path d="M320,7563 C320,7590 420,7590 420,7617" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>navigation.ts imports in-page/login-form.ts</title></path>
+<path d="M720,8013 C720,8040 620,8040 620,8067" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>raw.ts imports set-of-marks.ts</title></path>
+<path d="M320,7473 C320,7497 417,7477 417,7501 V7588 C417,7612 620,7592 620,7617" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>measure-path.ts imports in-page/measure-path.ts</title></path>
+<path d="M820,7923 C820,7947 617,7927 617,7951 V8038 C617,8062 620,8042 620,8067" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>frame-geometry.ts imports set-of-marks.ts</title></path>
+<path d="M720,7293 C720,7317 717,7297 717,7321 V7408 C717,7432 920,7412 920,7437" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports in-page/measure.ts</title></path>
+<path d="M720,7293 C720,7327 720,7307 720,7331 V7398 C720,7422 720,7402 720,7437" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports frame-watch.ts</title></path>
+<path d="M720,7293 C720,7317 317,7297 317,7321 V7408 C317,7432 320,7412 320,7437" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports measure-path.ts</title></path>
+<path d="M720,7293 C720,7317 517,7297 517,7321 V7408 C517,7432 520,7412 520,7437" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports document-watch.ts</title></path>
+<path d="M720,7293 C720,7317 117,7297 117,7321 V7408 C117,7432 120,7412 120,7437" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports marked.ts</title></path>
+<path d="M920,7833 C920,7857 917,7837 917,7861 V7948 C917,7972 920,7952 920,7977" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>session-storage.ts imports in-page/session-storage.ts</title></path>
+<path d="M220,7923 C220,7947 217,7927 217,7951 V8038 C217,8062 420,8042 420,8067" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>guard.ts imports navigation-errors.ts</title></path>
+<path d="M520,7563 C520,7597 520,7577 520,7601 V7668 C520,7692 620,7672 620,7707" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>open-menus.ts imports in-page/rendered-links.ts</title></path>
+<path d="M520,7563 C520,7587 523,7567 523,7591 V7678 C523,7702 820,7682 820,7707" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>open-menus.ts imports rendered-raw.ts</title></path>
+<path d="M520,7833 C520,7867 120,7847 120,7871 V7938 C120,7962 120,7942 120,7977" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>stabilize.ts imports in-page/banners.ts</title></path>
+<path d="M520,7833 C520,7867 320,7847 320,7871 V7938 C320,7962 320,7942 320,7977" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>stabilize.ts imports in-page/settle.ts</title></path>
+<path d="M820,7653 C820,7677 15,7657 15,7681 V7858 C15,7882 220,7862 220,7887" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>frames.ts imports guard.ts</title></path>
+<path d="M820,7653 C820,7677 1019,7657 1019,7681 V7858 C1019,7882 820,7862 820,7887" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>frames.ts imports frame-geometry.ts</title></path>
+<path d="M720,7563 C720,7587 723,7567 723,7591 V7768 C723,7792 520,7772 520,7797" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>playwright-frame.ts imports stabilize.ts</title></path>
+<path d="M720,7293 C720,7327 18,7307 18,7331 V7488 C18,7512 320,7492 320,7527" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports navigation.ts</title></path>
+<path d="M720,7293 C720,7327 1022,7307 1022,7331 V7488 C1022,7512 920,7492 920,7527" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports session-use.ts</title></path>
+<path d="M720,7293 C720,7317 1025,7297 1025,7321 V7498 C1025,7522 720,7502 720,7527" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>capture.ts imports playwright-frame.ts</title></path>
+<path d="M320,7293 C320,7317 21,7297 21,7321 V7498 C21,7522 320,7502 320,7527" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports navigation.ts</title></path>
+<path d="M320,7293 C320,7317 24,7297 24,7321 V7498 C24,7522 120,7502 120,7527" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports same-origin-route.ts</title></path>
+<path d="M320,7293 C320,7317 12,7297 12,7321 V7498 C12,7522 520,7502 520,7527" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports open-menus.ts</title></path>
+<path d="M820,7743 C820,7767 1028,7747 1028,7771 V7948 C1028,7972 720,7952 720,7977" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-raw.ts imports raw.ts</title></path>
+<path d="M120,7473 C120,7497 15,7477 15,7501 V7678 C15,7702 220,7682 220,7707" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marked.ts imports in-page/overlay.ts</title></path>
+<path d="M120,7473 C120,7512 18,7492 18,7516 V7663 C18,7687 420,7667 420,7707" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marked.ts imports png.ts</title></path>
+<path d="M820,7653 C820,7677 1016,7657 1016,7681 V7948 C1016,7972 520,7952 520,7977" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>frames.ts imports in-page/collect.ts</title></path>
+<path d="M820,7653 C820,7677 1019,7657 1019,7681 V7948 C1019,7972 720,7952 720,7977" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>frames.ts imports raw.ts</title></path>
+<path d="M520,7563 C520,7587 21,7567 21,7591 V7858 C21,7882 220,7862 220,7887" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>open-menus.ts imports guard.ts</title></path>
+<path d="M320,7563 C320,7587 24,7567 24,7591 V7858 C24,7882 220,7862 220,7887" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>navigation.ts imports guard.ts</title></path>
+<path d="M120,7473 C120,7497 12,7477 12,7501 V7768 C12,7792 120,7772 120,7797" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marked.ts imports shoot.ts</title></path>
+<path d="M120,7473 C120,7497 15,7477 15,7501 V7768 C15,7792 320,7772 320,7797" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marked.ts imports tiles.ts</title></path>
+<path d="M320,7473 C320,7497 18,7477 18,7501 V7858 C18,7882 220,7862 220,7887" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>measure-path.ts imports guard.ts</title></path>
+<path d="M620,7383 C620,7422 1022,7402 1022,7426 V7753 C1022,7777 920,7757 920,7797" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>context.ts imports session-storage.ts</title></path>
+<path d="M620,7383 C620,7407 1025,7387 1025,7411 V7768 C1025,7792 720,7772 720,7797" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>context.ts imports viewports.ts</title></path>
+<path d="M120,7473 C120,7497 21,7477 21,7501 V7858 C21,7882 220,7862 220,7887" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marked.ts imports guard.ts</title></path>
+<path d="M520,7293 C520,7317 1028,7297 1028,7321 V7768 C1028,7792 920,7772 920,7797" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>login.ts imports session-storage.ts</title></path>
+<path d="M320,7293 C320,7317 24,7297 24,7321 V7768 C24,7792 520,7772 520,7797" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>rendered-links.ts imports stabilize.ts</title></path>
+<rect x="632" y="7257" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="720" y="7280" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">capture.ts</text>
+<rect x="432" y="7257" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="520" y="7280" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">login.ts</text>
+<rect x="232" y="7257" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="320" y="7280" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">rendered-links.ts</text>
+<rect x="732" y="7347" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="7370" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">aria.ts</text>
+<rect x="132" y="7347" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="7370" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">browser-provider.ts</text>
+<rect x="532" y="7347" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="7370" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">context.ts</text>
+<rect x="332" y="7347" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="7370" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">deadline.ts</text>
+<rect x="432" y="7437" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="7460" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">document-watch.ts</text>
+<rect x="632" y="7437" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="7460" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">frame-watch.ts</text>
+<rect x="832" y="7437" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="920" y="7460" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/measure.ts</text>
+<rect x="32" y="7437" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="120" y="7460" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">marked.ts</text>
+<rect x="232" y="7437" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="7460" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">measure-path.ts</text>
+<rect x="232" y="7527" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="7550" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">navigation.ts</text>
+<rect x="432" y="7527" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="7550" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">open-menus.ts</text>
+<rect x="632" y="7527" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="7550" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">playwright-frame.ts</text>
+<rect x="32" y="7527" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="120" y="7550" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">same-origin-route.ts</text>
+<rect x="832" y="7527" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="920" y="7550" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">session-use.ts</text>
+<rect x="732" y="7617" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="7640" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">frames.ts</text>
+<rect x="132" y="7617" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="7640" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/languages.ts</text>
+<rect x="332" y="7617" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="7640" text-anchor="middle" font-size="12.9" font-weight="400" fill="#182e24">in-page/login-form.ts</text>
+<rect x="532" y="7617" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="7640" text-anchor="middle" font-size="11.7" font-weight="400" fill="#182e24">in-page/measure-path.ts</text>
+<rect x="132" y="7707" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="7730" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/overlay.ts</text>
+<rect x="532" y="7707" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="7730" text-anchor="middle" font-size="10.8" font-weight="400" fill="#182e24">in-page/rendered-links.ts</text>
+<rect x="332" y="7707" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="7730" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">png.ts</text>
+<rect x="732" y="7707" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="7730" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">rendered-raw.ts</text>
+<rect x="832" y="7797" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="920" y="7820" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">session-storage.ts</text>
+<rect x="32" y="7797" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="120" y="7820" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">shoot.ts</text>
+<rect x="432" y="7797" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="7820" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">stabilize.ts</text>
+<rect x="232" y="7797" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="7820" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tiles.ts</text>
+<rect x="632" y="7797" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="7820" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">viewports.ts</text>
+<rect x="332" y="7887" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="7910" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">banner-rules.ts</text>
+<rect x="732" y="7887" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="7910" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">frame-geometry.ts</text>
+<rect x="132" y="7887" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="7910" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">guard.ts</text>
+<rect x="532" y="7887" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="7910" text-anchor="middle" font-size="12.3" font-weight="400" fill="#182e24">in-page/apply-style.ts</text>
+<rect x="32" y="7977" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="120" y="8000" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/banners.ts</text>
+<rect x="432" y="7977" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="8000" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/collect.ts</text>
+<rect x="832" y="7977" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="920" y="8000" text-anchor="middle" font-size="10.4" font-weight="400" fill="#182e24">in-page/session-storage.ts</text>
+<rect x="232" y="7977" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="8000" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">in-page/settle.ts</text>
+<rect x="632" y="7977" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="8000" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">raw.ts</text>
+<rect x="332" y="8067" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="8090" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">navigation-errors.ts</text>
+<rect x="532" y="8067" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="8090" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">set-of-marks.ts</text>
+<path d="M30 8136H1010" stroke="#cfdfd5"/>
+<text x="30" y="8176" text-anchor="start" font-size="18" font-weight="700" fill="#1f4d3a">packages/core-model</text>
+<text x="1010" y="8176" text-anchor="end" font-size="13" font-weight="400" fill="#1f4d3a">23 modules</text>
+<path d="M420,8414 C420,8441 520,8441 520,8468" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ports.ts imports ai-request.ts</title></path>
+<path d="M420,8414 C420,8441 720,8441 720,8468" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ports.ts imports settings.ts</title></path>
+<path d="M420,8414 C420,8441 320,8441 320,8468" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ports.ts imports session.ts</title></path>
+<path d="M220,8774 C220,8801 620,8801 620,8828" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>domain.ts imports errors.ts</title></path>
+<path d="M220,8774 C220,8801 420,8801 420,8828" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>domain.ts imports ids.ts</title></path>
+<path d="M620,8594 C620,8621 520,8621 520,8648" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>scoring.ts imports finding.ts</title></path>
+<path d="M720,8504 C720,8531 620,8531 620,8558" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>settings.ts imports scoring.ts</title></path>
+<path d="M520,8684 C520,8711 420,8711 420,8738" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding.ts imports element-path.ts</title></path>
+<path d="M520,8684 C520,8711 620,8711 620,8738" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding.ts imports sha256.ts</title></path>
+<path d="M520,8684 C520,8711 220,8711 220,8738" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding.ts imports domain.ts</title></path>
+<path d="M520,8684 C520,8711 820,8711 820,8738" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>finding.ts imports parse.ts</title></path>
+<path d="M520,8504 C520,8531 420,8531 420,8558" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>ai-request.ts imports schemas.ts</title></path>
+<path d="M820,8774 C820,8801 620,8801 620,8828" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>parse.ts imports errors.ts</title></path>
+<path d="M420,8594 C420,8621 520,8621 520,8648" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>schemas.ts imports finding.ts</title></path>
+<path d="M720,8324 C720,8351 620,8351 620,8378" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>plugins.ts imports report.ts</title></path>
+<path d="M720,8324 C720,8351 420,8351 420,8378" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>plugins.ts imports ports.ts</title></path>
+<path d="M620,8414 C620,8438 617,8418 617,8442 V8529 C617,8553 620,8533 620,8558" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>report.ts imports scoring.ts</title></path>
+<path d="M320,8504 C320,8528 217,8508 217,8532 V8709 C217,8733 220,8713 220,8738" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>session.ts imports domain.ts</title></path>
+<path d="M820,8234 C820,8258 817,8238 817,8262 V8529 C817,8553 620,8533 620,8558" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>analysis.ts imports scoring.ts</title></path>
+<path d="M520,8324 C520,8358 220,8338 220,8362 V8609 C220,8633 520,8613 520,8648" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>numbering.ts imports finding.ts</title></path>
+<path d="M120,8324 C120,8348 117,8328 117,8352 V8709 C117,8733 220,8713 220,8738" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>marks.ts imports domain.ts</title></path>
+<path d="M320,8324 C320,8348 223,8328 223,8352 V8709 C223,8733 220,8713 220,8738" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>tiles.ts imports domain.ts</title></path>
+<path d="M620,8234 C620,8258 226,8238 226,8262 V8709 C226,8733 220,8713 220,8738" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>events.ts imports domain.ts</title></path>
+<path d="M420,8234 C420,8258 214,8238 214,8262 V8709 C214,8733 220,8713 220,8738" stroke="#819e90" stroke-width="1.4" fill="none" marker-end="url(#a)"><title>estimate.ts imports domain.ts</title></path>
+<rect x="132" y="8198" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="8221" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ai-axe.ts</text>
+<rect x="732" y="8198" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="820" y="8221" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">analysis.ts</text>
+<rect x="332" y="8198" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="420" y="8221" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">estimate.ts</text>
+<rect x="532" y="8198" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="620" y="8221" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">events.ts</text>
+<rect x="32" y="8288" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="120" y="8311" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">marks.ts</text>
+<rect x="432" y="8288" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="520" y="8311" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">numbering.ts</text>
+<rect x="632" y="8288" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="720" y="8311" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">plugins.ts</text>
+<rect x="832" y="8288" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="920" y="8311" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">text.ts</text>
+<rect x="232" y="8288" width="176" height="36" rx="6" fill="#e1efe6" stroke="#32634e"/>
+<text x="320" y="8311" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">tiles.ts</text>
+<rect x="332" y="8378" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="8401" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ports.ts</text>
+<rect x="532" y="8378" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="8401" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">report.ts</text>
+<rect x="432" y="8468" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="8491" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ai-request.ts</text>
+<rect x="232" y="8468" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="320" y="8491" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">session.ts</text>
+<rect x="632" y="8468" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="720" y="8491" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">settings.ts</text>
+<rect x="332" y="8558" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="8581" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">schemas.ts</text>
+<rect x="532" y="8558" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="8581" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">scoring.ts</text>
+<rect x="432" y="8648" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="520" y="8671" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">finding.ts</text>
+<rect x="132" y="8738" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="220" y="8761" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">domain.ts</text>
+<rect x="332" y="8738" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="8761" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">element-path.ts</text>
+<rect x="732" y="8738" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="820" y="8761" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">parse.ts</text>
+<rect x="532" y="8738" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="8761" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">sha256.ts</text>
+<rect x="532" y="8828" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="620" y="8851" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">errors.ts</text>
+<rect x="332" y="8828" width="176" height="36" rx="6" fill="#f5f8f6" stroke="#32634e"/>
+<text x="420" y="8851" text-anchor="middle" font-size="13" font-weight="400" fill="#182e24">ids.ts</text>
+<path d="M30 8897H1010" stroke="#cfdfd5"/>
+<text x="30" y="8937" text-anchor="start" font-size="13" font-weight="400" fill="#1f4d3a">Arrows point to imported modules. Redundant paths and package entry barrels are omitted.</text>
+<text x="30" y="8959" text-anchor="start" font-size="13" font-weight="400" fill="#1f4d3a">The kernel diagram omits the reverse type-only import of RunRepositories from run.ts.</text></svg>

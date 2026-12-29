@@ -12,6 +12,7 @@
     { "path": "../kernel" },
     { "path": "../capture" },
     { "path": "../discovery" },
+    { "path": "../exporters" },
     { "path": "../ai-provider" },
     { "path": "../analyzer-ai" },
     { "path": "../analyzer-rules" },

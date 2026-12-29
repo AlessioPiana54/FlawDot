@@ -33,6 +33,8 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -92,6 +94,8 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-ai",
@@ -127,6 +131,8 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-ai",
@@ -179,6 +185,8 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -222,6 +230,523 @@
       }
     },
     {
+      "files": ["packages/report-view/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/storage",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/test-support",
+                  "@flawdot/annotation",
+                  "sharp",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "@anthropic-ai/*"
+                ],
+                "message": "report-view may import only core-model and @flawdot/annotation/browser (ADR-0001, A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              { "group": ["../../*"], "message": "Imports must stay inside the package." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/report-view/src/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "document",
+            "message": "The components also render in Node (the PDF): no page globals."
+          },
+          {
+            "name": "window",
+            "message": "The components also render in Node (the PDF): no page globals."
+          },
+          {
+            "name": "localStorage",
+            "message": "The components also render in Node (the PDF): no page globals."
+          },
+          {
+            "name": "navigator",
+            "message": "The components also render in Node (the PDF): no page globals."
+          }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/storage",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/test-support",
+                  "@flawdot/annotation",
+                  "sharp",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "@anthropic-ai/*"
+                ],
+                "message": "report-view may import only core-model and @flawdot/annotation/browser (ADR-0001, A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              { "group": ["../../*"], "message": "Imports must stay inside the package." },
+              {
+                "group": ["vitest", "@testing-library/*", "jsdom", "axe-core", "node:*"],
+                "message": "The source of report-view runs in a page and in Node without node: modules; test tools are for test/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/report-view/test/**/*.browser.test.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/storage",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/test-support",
+                  "@flawdot/annotation",
+                  "sharp",
+                  "playwright",
+                  "playwright/*",
+                  "@playwright/*",
+                  "@anthropic-ai/*"
+                ],
+                "message": "report-view tests may use playwright-core and nothing else of the browser stack (ADR-0001, A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              {
+                "group": ["../../*"],
+                "message": "Imports must stay inside the package."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/report-view/src/model/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/storage",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/test-support",
+                  "@flawdot/annotation",
+                  "sharp",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "@anthropic-ai/*"
+                ],
+                "message": "report-view may import only core-model and @flawdot/annotation/browser (ADR-0001, A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              {
+                "group": ["../../*"],
+                "message": "Imports must stay inside the package."
+              },
+              {
+                "group": ["vitest", "@testing-library/*", "jsdom", "axe-core", "node:*"],
+                "message": "The source of report-view runs in a page and in Node without node: modules; test tools are for test/."
+              },
+              {
+                "group": ["react", "react/*", "react-dom", "react-dom/*"],
+                "message": "The model of the report has no React: the Markdown export reads it too."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "document",
+            "message": "The components also render in Node (the PDF): no page globals."
+          },
+          {
+            "name": "window",
+            "message": "The components also render in Node (the PDF): no page globals."
+          },
+          {
+            "name": "localStorage",
+            "message": "The components also render in Node (the PDF): no page globals."
+          },
+          {
+            "name": "navigator",
+            "message": "The components also render in Node (the PDF): no page globals."
+          },
+          {
+            "name": "Intl",
+            "message": "The model gives the same text on every machine: no locale, no time zone."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/exporters/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/annotation/*",
+                  "@flawdot/report-view",
+                  "@flawdot/report-view/print",
+                  "@flawdot/report-view/report.css",
+                  "sharp",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "@anthropic-ai/*",
+                  "react",
+                  "react-dom",
+                  "react-dom/*"
+                ],
+                "message": "exporters may import only core-model and @flawdot/report-view/model and /labels (ADR-0001, A1); the PDF (a later piece) relaxes playwright-core."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              {
+                "group": ["../../*"],
+                "message": "Imports must stay inside the package."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/exporters/src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/annotation/*",
+                  "@flawdot/report-view",
+                  "@flawdot/report-view/print",
+                  "@flawdot/report-view/report.css",
+                  "sharp",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "@anthropic-ai/*",
+                  "react",
+                  "react-dom",
+                  "react-dom/*",
+                  "@flawdot/storage",
+                  "@flawdot/test-support",
+                  "vitest"
+                ],
+                "message": "exporters source may import only core-model and @flawdot/report-view/model and /labels (ADR-0001, A1); storage and test tools are for test/."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              {
+                "group": ["../../*"],
+                "message": "Imports must stay inside the package."
+              }
+            ]
+          }
+        ],
+        "no-console": "error"
+      }
+    },
+    {
+      "files": ["packages/exporters/src/pdf.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/annotation/*",
+                  "@flawdot/report-view",
+                  "@flawdot/report-view/report.css",
+                  "sharp",
+                  "playwright",
+                  "playwright-core",
+                  "playwright/*",
+                  "@playwright/*",
+                  "@anthropic-ai/*",
+                  "react",
+                  "react-dom",
+                  "react-dom/*",
+                  "@flawdot/storage",
+                  "@flawdot/test-support",
+                  "vitest"
+                ],
+                "message": "pdf.ts is the one file of the exporters that may import the print view (@flawdot/report-view/print); the rest, like the browser, is injected (ADR-0001, A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              {
+                "group": ["../../*"],
+                "message": "Imports must stay inside the package."
+              }
+            ]
+          }
+        ],
+        "no-console": "error"
+      }
+    },
+    {
+      "files": ["packages/exporters/src/pdf-playwright.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/annotation/*",
+                  "@flawdot/report-view",
+                  "@flawdot/report-view/report.css",
+                  "@flawdot/report-view/print",
+                  "sharp",
+                  "playwright",
+                  "playwright/*",
+                  "@playwright/*",
+                  "@anthropic-ai/*",
+                  "react",
+                  "react-dom",
+                  "react-dom/*",
+                  "@flawdot/storage",
+                  "@flawdot/test-support",
+                  "vitest"
+                ],
+                "message": "pdf-playwright.ts is the one source file of the exporters that may import playwright-core (the browser of the print); it takes the browser from outside (ADR-0001, A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              {
+                "group": ["../../*"],
+                "message": "Imports must stay inside the package."
+              }
+            ]
+          }
+        ],
+        "no-console": "error"
+      }
+    },
+    {
+      "files": ["packages/exporters/test/**/*.browser.test.ts", "packages/exporters/bench/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@flawdot/discovery",
+                  "@flawdot/kernel",
+                  "@flawdot/kernel/*",
+                  "@flawdot/analyzer-*",
+                  "@flawdot/ai-*",
+                  "@flawdot/web-*",
+                  "@flawdot/mcp-*",
+                  "@flawdot/cli",
+                  "@flawdot/capture",
+                  "@flawdot/capture/*",
+                  "@flawdot/annotation",
+                  "@flawdot/annotation/*",
+                  "@flawdot/report-view",
+                  "@flawdot/report-view/print",
+                  "@flawdot/report-view/report.css",
+                  "sharp",
+                  "playwright",
+                  "playwright/*",
+                  "@playwright/*",
+                  "@anthropic-ai/*",
+                  "react",
+                  "react-dom",
+                  "react-dom/*"
+                ],
+                "message": "The tests in Chromium and the benchmark of the exporters may import playwright-core (a real browser) and nothing else that the exporters may not (ADR-0001, A1)."
+              },
+              {
+                "group": ["@napi-rs/keyring"],
+                "message": "The system keyring is only for packages/storage/src/secrets: the key is read and written there and nowhere else (ADR-0001, A1)."
+              },
+              {
+                "group": ["node:sqlite", "sqlite", "better-sqlite3", "sqlite3"],
+                "message": "node:sqlite is only for packages/storage/src/sqlite: no SQL outside the storage package (ADR-0001, A1)."
+              },
+              {
+                "group": ["../../*"],
+                "message": "Imports must stay inside the package."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["packages/storage/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
@@ -231,6 +756,8 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -265,6 +792,8 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -311,6 +840,7 @@
                   "@flawdot/capture/*",
                   "@flawdot/annotation",
                   "@flawdot/storage",
+                  "@flawdot/exporters",
                   "playwright",
                   "playwright-core",
                   "playwright/*",
@@ -356,6 +886,7 @@
                   "@flawdot/capture/*",
                   "@flawdot/annotation",
                   "@flawdot/storage",
+                  "@flawdot/exporters",
                   "playwright",
                   "playwright-core",
                   "playwright/*",
@@ -399,6 +930,8 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -442,6 +975,8 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -487,6 +1022,8 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-rules",
@@ -532,6 +1069,8 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-rules",
@@ -585,6 +1124,8 @@
                   "@flawdot/ai-*",
                   "@flawdot/annotation",
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
                   "@flawdot/web-*",
                   "@flawdot/mcp-*",
                   "@flawdot/cli",
@@ -631,6 +1172,8 @@
                   "@flawdot/ai-*",
                   "@flawdot/annotation",
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
                   "@flawdot/web-*",
                   "@flawdot/mcp-*",
                   "@flawdot/cli",
@@ -678,6 +1221,8 @@
               {
                 "group": [
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
                   "@flawdot/kernel",
                   "@flawdot/kernel/*",
                   "@flawdot/analyzer-*",
@@ -755,6 +1300,8 @@
                   "@flawdot/ai-*",
                   "@flawdot/annotation",
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
                   "@flawdot/web-*",
                   "@flawdot/cli",
                   "playwright",
@@ -807,6 +1354,8 @@
                   "@flawdot/ai-*",
                   "@flawdot/annotation",
                   "@flawdot/discovery",
+                  "@flawdot/exporters",
+                  "@flawdot/report-view",
                   "@flawdot/web-*",
                   "@flawdot/cli",
                   "playwright",

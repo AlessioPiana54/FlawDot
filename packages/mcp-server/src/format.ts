@@ -1,5 +1,9 @@
 import {
   AI_MODEL_LABEL,
+  cleanText,
+  formatNumbers,
+  quoteText,
+  selectorTail,
   type AiModel,
   type AnalysisPlan,
   type Category,
@@ -52,71 +56,17 @@ const BAND_LABEL = {
   critical: "critical",
 } as const;
 
-// Control characters and format characters (zero-width, direction marks). The line and paragraph separators count
-// as spaces for the collapse below, so they are not listed here.
-const INVISIBLE = /[\p{Cc}\p{Cf}]/gu;
-
-/** One line: no control or invisible characters, every run of blanks is one space, no blank at the ends. */
-const flatten = (text: string): string => text.replace(INVISIBLE, " ").replace(/\s+/g, " ").trim();
-
-function clean(text: string, max: number): string {
-  // A page can send millions of characters: cut a generous length before the work, then at the limit by characters.
-  const flat = flatten(text.slice(0, max * 4 + 8));
-  const characters = Array.from(flat);
-  return characters.length > max ? `${characters.slice(0, max - 1).join("")}…` : flat;
-}
+// The cleaning of text that comes from a page is shared with the exporters: it lives in core-model.
+export { formatNumbers, selectorTail };
 
 /** Text from a page, in one line and between quotes (`"` and `\` escaped), at most `max` characters long. */
-export const quote = (text: string, max: number): string => JSON.stringify(clean(text, max));
+export const quote = quoteText;
 
 /** The same cleaning and cutting, with no quotes: for a piece of a page inside a sentence of ours. */
-export const plain = (text: string, max: number): string => clean(text, max);
+export const plain = cleanText;
 
 export const plural = (count: number, one: string, many: string): string =>
   `${String(count)} ${count === 1 ? one : many}`;
-
-/** Circle numbers as a person writes them: "3-8, 10". A run of three or more is a range, a shorter one is listed. */
-export function formatNumbers(numbers: readonly number[]): string {
-  const sorted = [...new Set(numbers)].sort((a, b) => a - b);
-  const parts: string[] = [];
-  let index = 0;
-  while (index < sorted.length) {
-    let end = index;
-    while (end + 1 < sorted.length && sorted[end + 1] === (sorted[end] ?? 0) + 1) end += 1;
-    const first = sorted[index] ?? 0;
-    const last = sorted[end] ?? first;
-    if (end - index >= 2) parts.push(`${String(first)}-${String(last)}`);
-    else for (let n = index; n <= end; n += 1) parts.push(String(sorted[n]));
-    index = end + 1;
-  }
-  return parts.join(", ");
-}
-
-/**
- * The end of a selector, which is the part that tells the element: whole segments (split at " > ") from the last one,
- * up to `max` characters, with a mark that the start was cut. A segment that is too long alone is cut at its start.
- * A selector is page text: it is cleaned (no lines, no invisible characters) like the rest.
- */
-export function selectorTail(selector: string, max: number): string {
-  const sliced = selector.length > max * 4 + 8;
-  const piece = flatten(selector.slice(-(max * 4 + 8)));
-  const segments = piece.split(" > ");
-  const kept: string[] = [];
-  let length = 0;
-  for (let index = segments.length - 1; index >= 0; index -= 1) {
-    const segment = segments[index] ?? "";
-    const added = Array.from(segment).length + (kept.length > 0 ? 3 : 0);
-    if (length + added > max) break;
-    kept.unshift(segment);
-    length += added;
-  }
-  if (kept.length === 0) {
-    const last = Array.from(segments[segments.length - 1] ?? "");
-    return `…${last.slice(-(max - 1)).join("")}`;
-  }
-  const whole = kept.length === segments.length && !sliced;
-  return whole ? kept.join(" > ") : `… > ${kept.join(" > ")}`;
-}
 
 /**
  * Where a problem is: the end of the selector and, when the element has one, its visible name. Both are page text and

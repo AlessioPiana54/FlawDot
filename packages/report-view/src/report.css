@@ -1,0 +1,273 @@
+/*
+ * The look of the report components (the field-guide plate of DESIGN.md). The components import no CSS, so they render
+ * in Node too; whoever shows them imports this file. The severity colours and sizes are the ones of the PNG (the
+ * DEFAULT_THEME of annotation): a test compares them. The font is Atkinson Hyperlegible when the page has it, else the
+ * system one; shipping the font file belongs to the print view and the web app.
+ */
+:root {
+  --fd-ink: #17201b;
+  --fd-ink-muted: #4b5a52;
+  --fd-ground: #eef2ef;
+  --fd-plate: #ffffff;
+  --fd-plate-tint: #f6f8f6;
+  --fd-rule: #cfd8d2;
+  --fd-rule-strong: #a9b8af;
+  --fd-selected: #eaf2ed;
+  --fd-sev-critical: #c8331f;
+  --fd-sev-medium: #9a5d00;
+  --fd-sev-low: #3a74a8;
+  --fd-on-severity: #ffffff;
+  --fd-fixed: #1f6b45;
+  --fd-disc-critical: 34px;
+  --fd-disc-medium: 28px;
+  --fd-disc-low: 22px;
+  --fd-font: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+
+.fd-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fd-plate button:focus-visible,
+.fd-card button:focus-visible,
+.fd-list button:focus-visible,
+.fd-list summary:focus-visible {
+  outline: 3px solid var(--fd-ink);
+  outline-offset: 2px;
+}
+
+/* The plate: the screenshot, the drawing of the marks over it, and the buttons over each circle. */
+.fd-plate {
+  position: relative;
+  width: 100%;
+  background: var(--fd-plate);
+  border: 1px solid var(--fd-rule);
+}
+.fd-plate__image,
+.fd-plate__marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.fd-plate__marks {
+  pointer-events: none;
+}
+.fd-plate__mark {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.fd-plate__mark[aria-current="true"] {
+  outline: 3px solid var(--fd-ink);
+  outline-offset: 2px;
+}
+
+.fd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+  color: var(--fd-ink);
+  font: 400 13.5px/1.45 var(--fd-font);
+}
+.fd-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fd-legend__disc {
+  display: inline-block;
+  border-radius: 50%;
+}
+
+.fd-scores {
+  color: var(--fd-ink);
+  font: 400 15px/1.45 var(--fd-font);
+  font-feature-settings: "tnum";
+}
+.fd-scores__total {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+}
+.fd-scores__value {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.fd-scores__band {
+  font-size: 18px;
+  font-weight: 700;
+}
+.fd-scores__categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 12px 0 0;
+}
+.fd-scores__category {
+  display: flex;
+  gap: 6px;
+}
+.fd-scores__category dt {
+  color: var(--fd-ink-muted);
+}
+.fd-scores__category dd {
+  margin: 0;
+  font-weight: 700;
+}
+.fd-scores__compared {
+  margin: 8px 0 0;
+  color: var(--fd-ink-muted);
+}
+
+.fd-list {
+  color: var(--fd-ink);
+  font: 400 15px/1.45 var(--fd-font);
+}
+.fd-list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fd-list__more button,
+.fd-card__actions button {
+  padding: 6px 12px;
+  border: 1px solid var(--fd-rule-strong);
+  border-radius: 4px;
+  background: var(--fd-plate);
+  color: var(--fd-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.fd-list details {
+  margin-top: 16px;
+}
+.fd-list summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.fd-card {
+  min-width: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--fd-rule);
+  background: var(--fd-plate);
+  overflow-wrap: anywhere;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 160px;
+}
+.fd-card[aria-current="true"] {
+  background: var(--fd-selected);
+}
+.fd-card[data-variant="ignored"] {
+  background: var(--fd-plate-tint);
+}
+.fd-card[data-variant="fixed"] .fd-card__title {
+  text-decoration: line-through;
+  color: var(--fd-fixed);
+}
+.fd-card__header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 12px;
+}
+.fd-card__number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--fd-disc-low);
+  height: var(--fd-disc-low);
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--fd-sev-low);
+  color: var(--fd-on-severity);
+  font-weight: 700;
+  font-feature-settings: "tnum";
+}
+.fd-card__number[data-severity="critical"] {
+  min-width: var(--fd-disc-critical);
+  height: var(--fd-disc-critical);
+  background: var(--fd-sev-critical);
+}
+.fd-card__number[data-severity="medium"] {
+  min-width: var(--fd-disc-medium);
+  height: var(--fd-disc-medium);
+  background: var(--fd-sev-medium);
+}
+.fd-card__title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.fd-card__title button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.fd-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  grid-column: 2;
+  margin: 4px 0 0;
+  color: var(--fd-ink-muted);
+  font-size: 12.5px;
+}
+.fd-card__badge {
+  font-weight: 700;
+  color: var(--fd-ink);
+}
+.fd-card__body {
+  margin: 8px 0 0;
+}
+.fd-card__body dt {
+  margin-top: 8px;
+  color: var(--fd-ink-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.fd-card__body dd {
+  margin: 2px 0 0;
+}
+.fd-card__body code {
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}
+.fd-card__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-plate *,
+  .fd-card * {
+    transition: none;
+    animation: none;
+  }
+}
